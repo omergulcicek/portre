@@ -1,3 +1,4 @@
+import { BUBBLE_TIME } from "@/features/portraits/helpers/bubble"
 import type {
   ClickAnswer,
   ExpressionName,
@@ -33,15 +34,17 @@ export const CLICK_TIMES: Record<ClickAnswer, number> = {
   dizzy: 2200
 }
 
-/** Holding the portrait longer than this blows up its cheeks. Shorter is a click. */
+/** Holding the portrait longer than this blows a gum bubble. Shorter is a click. */
 export const HOLD_AFTER = 400
 
-export const HOLD: Step = { kind: "hold", expression: "puffed", time: 3000 }
+export const HOLD: Step = { kind: "hold", expression: "puffed", time: BUBBLE_TIME }
 
 /** The smile afterwards is no longer part of holding, so a click may follow at once. */
-export const BLOW: readonly Step[] = [
-  { kind: "hold", expression: "blowing", time: 480 },
-  { kind: "copy", expression: "happy", time: 900 }
+export const POP: readonly Step[] = [
+  { kind: "hold", expression: "startled", time: 450 },
+  { kind: "hold", expression: "blinking", time: 150 },
+  { kind: "hold", expression: "startled", time: 250 },
+  { kind: "copy", expression: "smile", time: 900 }
 ]
 
 export const CHEER: readonly Step[] = [{ kind: "copy", expression: "happy", time: 1300 }]
@@ -54,6 +57,7 @@ const LOOKS: Record<PartName, LookName> = {
   eyes: "ahead",
   eyeColor: "ahead",
   nose: "inward",
+  mouth: "down",
   beard: "down",
   hair: "up",
   hairColor: "up",

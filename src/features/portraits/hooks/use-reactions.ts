@@ -6,22 +6,23 @@ import {
   countClick,
   isStillClicking
 } from "@/features/portraits/helpers/answer-clicks"
+import { bubbleSize, SMALLEST_POP } from "@/features/portraits/helpers/bubble"
 import { isHidden } from "@/features/portraits/helpers/is-hidden"
 import { decodePortrait, encodePortrait } from "@/features/portraits/helpers/portrait-code"
 import { prefersStill } from "@/features/portraits/helpers/prefers-still"
 import {
   answerChange,
-  BLOW,
   CHEER,
   chooseFace,
   CLICK_TIMES,
   HOLD,
-  mayStart
+  mayStart,
+  POP
 } from "@/features/portraits/helpers/reactions"
 import type { Face, ReactionKind, Step } from "@/features/portraits/helpers/reactions"
 import { GLIDE_TIME } from "@/features/portraits/hooks/use-expression"
 import { useMomentsAlone } from "@/features/portraits/hooks/use-moments-alone"
-import type { ClickAnswer, EffectName, Portrait } from "@/features/portraits/types/portrait.types"
+import type { ClickAnswer, Effect, Portrait } from "@/features/portraits/types/portrait.types"
 
 /** As long as the animations in tailwind.css. */
 const EFFECT_TIME = 1000
@@ -29,9 +30,14 @@ const EFFECT_TIME = 1000
 type ReactionOptions = {
   /** Holds the portrait. Off the screen it has no moments on its own. */
   frame: RefObject<HTMLElement | null>
-  portrait: Portrait
+  /** `null` is the ghost: a click always startles it, and holding it does nothing. */
+  portrait: Portrait | null
   /** Goes up by one every time the code is copied. */
   copies: number
+  /** Off, it answers nothing and only has its own moments. */
+  reactions?: boolean
+  /** Off, the face stays calm. */
+  animated?: boolean
   /** Runs whenever the portrait starts to answer a click or to cheer. */
   onAnswer: (answer: ClickAnswer | "cheer") => void
 }
@@ -40,12 +46,22 @@ type ReactionOptions = {
  * Decides what the face does now, by the rules in reactions.ts. Clicks made during an answer never
  * cut it short: they are counted, and choose what follows it.
  */
-export function useReactions({ frame, portrait, copies, onAnswer }: ReactionOptions) {
+export function useReactions({
+  frame,
+  portrait,
+  copies,
+  reactions = true,
+  animated = true,
+  onAnswer
+}: ReactionOptions) {
   const [hovered, setHovered] = useState(false)
   const [reaction, setReaction] = useState<Face | null>(null)
-  const [effect, setEffect] = useState<EffectName>()
-  const music = portrait.headphones !== "none" && !isHidden("headphones", portrait)
-  const alone = useMomentsAlone(frame, !hovered && reaction === null, music)
+  const [effect, setEffect] = useState<Effect>()
+  const answers = reactions && animated
+  const answering = answers && (hovered || reaction !== null)
+  const music =
+    portrait !== null && portrait.headphones !== "none" && !isHidden("headphones", portrait)
+  const alone = useMomentsAlone(frame, animated && !answering, music)
   const kind = useRef<ReactionKind | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const effectTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -53,6 +69,7 @@ export function useReactions({ frame, portrait, copies, onAnswer }: ReactionOpti
   /** An answer to a click is still showing, or on its way back to calm. */
   const busy = useRef(false)
   const waiting = useRef(false)
+  const heldSince = useRef(0)
 
   useEffect(
     () => () => {
@@ -83,15 +100,17 @@ export function useReactions({ frame, portrait, copies, onAnswer }: ReactionOpti
     show(step, () => play(rest))
   }
 
-  const addEffect = (name: EffectName) => {
+  const addEffect = (next: Effect) => {
     if (prefersStill()) return
     clearTimeout(effectTimer.current)
-    setEffect(name)
+    setEffect(next)
+    // A bubble stays until it pops or shrinks.
+    if (next.name === "bubble") return
     effectTimer.current = setTimeout(() => setEffect(undefined), EFFECT_TIME)
   }
 
   const answer = () => {
-    const next = answerClicks(clicks.current)
+    const next = portrait ? answerClicks(clicks.current) : "surprised"
     busy.current = true
     waiting.current = false
     show({ kind: "click", expression: next, time: CLICK_TIMES[next] }, () =>
@@ -120,25 +139,34 @@ export function useReactions({ frame, portrait, copies, onAnswer }: ReactionOpti
     else answer()
   }
 
-  const blow = () => {
-    play(BLOW)
-    addEffect("breath")
+  const pop = () => {
+    play(POP)
+    addEffect({ name: "pop", size: bubbleSize(performance.now() - heldSince.current) })
+  }
+
+  const shrink = () => {
+    calmDown()
+    addEffect({ name: "bubbleShrink", size: bubbleSize(performance.now() - heldSince.current) })
   }
 
   const hold = () => {
+    if (!portrait) return
     clicks.current = []
     busy.current = false
     waiting.current = false
-    show(HOLD, blow)
+    heldSince.current = performance.now()
+    show(HOLD, pop)
+    addEffect({ name: "bubble" })
   }
 
-  const isPuffed = () => reaction?.expression === HOLD.expression
+  const isBlowing = () => reaction?.expression === HOLD.expression
 
   const cheer = useEffectEvent(() => {
+    if (!answers) return
     // Copying again during the cheer is one cheer.
     if (kind.current === "copy" || !mayStart("copy", kind.current)) return
     play(CHEER)
-    addEffect("confetti")
+    addEffect({ name: "confetti" })
     onAnswer("cheer")
   })
 
@@ -149,30 +177,34 @@ export function useReactions({ frame, portrait, copies, onAnswer }: ReactionOpti
     cheer()
   }, [copies])
 
-  const code = encodePortrait(portrait)
+  const code = portrait && encodePortrait(portrait)
   const lastCode = useRef(code)
   const notice = useEffectEvent((before: string, after: string) => {
-    const step = answerChange(decodePortrait(before), decodePortrait(after))
-    if (step && mayStart("choice", kind.current)) play([step])
+    const from = decodePortrait(before)
+    const to = decodePortrait(after)
+    const step = from && to && answerChange(from, to)
+    if (answers && step && mayStart("choice", kind.current)) play([step])
   })
   useEffect(() => {
     if (lastCode.current === code) return
-    notice(lastCode.current, code)
+    if (lastCode.current && code) notice(lastCode.current, code)
     lastCode.current = code
   }, [code])
 
   return {
-    ...chooseFace(reaction, hovered, alone),
-    effect,
+    ...chooseFace(answers ? reaction : null, answers && hovered, animated ? alone : null),
+    effect: answers ? effect : undefined,
     setHovered,
     click,
-    /** Blows up the cheeks, until `release` blows the air out or `letGo` lets it out quietly. */
+    /** Blows a gum bubble, until `release` pops it or `letGo` takes it back quietly. */
     hold,
     release: () => {
-      if (isPuffed()) blow()
+      if (!isBlowing()) return
+      if (bubbleSize(performance.now() - heldSince.current) < SMALLEST_POP) shrink()
+      else pop()
     },
     letGo: () => {
-      if (isPuffed()) calmDown()
+      if (isBlowing()) shrink()
     }
   }
 }

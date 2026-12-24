@@ -8,8 +8,9 @@ import type { Portrait } from "@/features/portraits/types/portrait.types"
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => void vi.useRealTimers())
 
-function setup(look: Partial<Portrait> = {}) {
-  const portrait: Portrait = { ...DEFAULT_PORTRAIT, headphones: "none", ...look }
+/** `null` is the ghost. */
+function setup(look: Partial<Portrait> | null = {}) {
+  const portrait: Portrait | null = look && { ...DEFAULT_PORTRAIT, headphones: "none", ...look }
   const onAnswer = vi.fn<(answer: string) => void>()
   const frame = { current: document.createElement("div") }
   const { result, unmount, rerender } = renderHook(
@@ -29,7 +30,7 @@ function setup(look: Partial<Portrait> = {}) {
   const answers = () => onAnswer.mock.calls.map(([answer]) => answer)
 
   const wear = (next: Partial<Portrait>, copies = 0) =>
-    rerender({ portrait: { ...portrait, ...next }, copies })
+    rerender({ portrait: portrait && { ...portrait, ...next }, copies })
 
   return { face: () => result.current.expression, result, unmount, wait, click, answers, wear }
 }
@@ -160,40 +161,61 @@ it("looks at a new choice for a moment, and goes on to the last of many", () => 
   expect(result.current.look).toBeUndefined()
 })
 
-it("blows out its cheeks when it is let go, and smiles", () => {
+it("blows a bubble while it is held, and pops it at the size it has", () => {
   const { face, result, wait, answers } = setup()
 
   act(() => result.current.hold())
   expect(face()).toBe("puffed")
-  wait(1000)
+  expect(result.current.effect).toEqual({ name: "bubble" })
+  wait(1350)
+  expect(result.current.effect).toEqual({ name: "bubble" })
   act(() => result.current.release())
-  expect(face()).toBe("blowing")
-  expect(result.current.effect).toBe("breath")
-  wait(480)
-  expect(face()).toBe("happy")
+  expect(face()).toBe("startled")
+  expect(result.current.effect).toEqual({ name: "pop", size: 0.75 })
+  wait(450)
+  expect(face()).toBe("blinking")
+  wait(400)
+  expect(face()).toBe("smile")
   wait(900)
   expect(face()).toBe("calm")
   expect(result.current.effect).toBeUndefined()
   expect(answers()).toEqual([])
 })
 
-it("cannot hold its breath for longer than three seconds", () => {
+it("pops on its own in the end, and letting go afterwards does nothing", () => {
   const { face, result, wait } = setup()
 
   act(() => result.current.hold())
-  wait(3000)
-  expect(face()).toBe("blowing")
+  wait(2700)
+  expect(face()).toBe("startled")
+  expect(result.current.effect).toEqual({ name: "pop", size: 1 })
+  wait(450)
   act(() => result.current.release())
-  wait(480)
-  expect(face()).toBe("happy")
+  expect(face()).toBe("blinking")
+  wait(5000)
+  expect(face()).toBe("calm")
+  expect(result.current.effect).toBeUndefined()
 })
 
-it("lets the air out quietly when the pointer leaves", () => {
-  const { face, result } = setup()
+it("takes a tiny bubble back instead of popping it", () => {
+  const { face, result, wait } = setup()
 
   act(() => result.current.hold())
+  wait(100)
+  act(() => result.current.release())
+  expect(face()).toBe("calm")
+  expect(result.current.effect?.name).toBe("bubbleShrink")
+})
+
+it("takes the bubble back quietly when the pointer leaves, and leaves nothing behind", () => {
+  const { face, result, wait } = setup()
+
+  act(() => result.current.hold())
+  wait(1350)
   act(() => result.current.letGo())
   expect(face()).toBe("calm")
+  expect(result.current.effect).toEqual({ name: "bubbleShrink", size: 0.75 })
+  wait(1000)
   expect(result.current.effect).toBeUndefined()
 })
 
@@ -202,7 +224,7 @@ it("cheers once for a copy, and a click goes first", () => {
 
   wear({}, 1)
   expect(face()).toBe("happy")
-  expect(result.current.effect).toBe("confetti")
+  expect(result.current.effect).toEqual({ name: "confetti" })
   wear({}, 2)
   expect(answers()).toEqual(["cheer"])
 
@@ -214,13 +236,17 @@ it("cheers once for a copy, and a click goes first", () => {
   expect(face()).toBe("calm")
 })
 
-it("shows no confetti and no cloud with reduced motion, but the face still changes", () => {
+it("shows no confetti and no bubble with reduced motion, but the face still changes", () => {
   const matchMedia = vi.spyOn(window, "matchMedia")
   matchMedia.mockReturnValue({ ...window.matchMedia(""), matches: true })
   const { face, result, wear } = setup()
 
   wear({}, 1)
   expect(face()).toBe("happy")
+  expect(result.current.effect).toBeUndefined()
+
+  act(() => result.current.hold())
+  expect(face()).toBe("puffed")
   expect(result.current.effect).toBeUndefined()
   matchMedia.mockRestore()
 })
@@ -291,4 +317,48 @@ it("has no moments on its own while it is off the screen", () => {
   wait(7000)
   expect(face()).toBe("smile")
   vi.unstubAllGlobals()
+})
+
+it.each([
+  ["reactions", "smile"],
+  ["animated", "calm"]
+])("answers nothing with %s turned off", (option, aloneFace) => {
+  const frame = { current: document.createElement("div") }
+  const { result } = renderHook(() =>
+    useReactions({
+      frame,
+      portrait: { ...DEFAULT_PORTRAIT, headphones: "none" },
+      copies: 0,
+      onAnswer: () => {},
+      [option]: false
+    })
+  )
+
+  act(() => result.current.click())
+  expect(result.current.expression).toBe("calm")
+  act(() => result.current.hold())
+  expect(result.current.expression).toBe("calm")
+  expect(result.current.effect).toBeUndefined()
+
+  // The small moments are not answers, so only `animated` stops them.
+  act(() => void vi.advanceTimersByTime(7000))
+  expect(result.current.expression).toBe(aloneFace)
+})
+
+it("always startles the ghost with a click, and holding it does nothing", () => {
+  const { face, result, wait, click, answers } = setup(null)
+
+  click()
+  expect(face()).toBe("surprised")
+  wait(5000)
+  click(3, 200)
+  wait(5000)
+  expect(new Set(answers())).toEqual(new Set(["surprised"]))
+
+  act(() => result.current.hold())
+  expect(face()).toBe("calm")
+  expect(result.current.effect).toBeUndefined()
+
+  act(() => result.current.setHovered(true))
+  expect(face()).toBe("smile")
 })
