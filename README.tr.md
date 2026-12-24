@@ -8,31 +8,20 @@
   <img src=".github/assets/portre-hero.webp" alt="Çizim portrelerden oluşan bir duvar. Ortadaki göz kırpıp gülüyor, diğerleri ona bakıp gülümsüyor" width="840" />
 </p>
 
-Portre küçük bir avatar oluşturucu. Yüzü, saçı, kıyafeti ve birkaç ayrıntıyı seçiyorsun, portre sayfada canlanıyor: göz kırpıyor, imlecini izliyor ve yaptıklarına tepki veriyor. Ücretsiz, üyelik gerekmiyor.
+Yüzü, saçı ve kıyafeti seç ya da **Karıştır**'a bas. Portre göz kırpar, imlecini izler, yaptıklarına tepki verir. Ücretsiz, üyelik gerekmiyor.
 
-## Tepki verir
+## Dene
 
-- **İmlecini gezdir**, gözleriyle izler. Yaklaşınca gülümser.
-- **Tıkla**, göz kırpar. Birkaç kez daha tıkla, güler. Hiç durmadan hızlı tıklarsan önce şaşırır, sonra başı döner.
-- **Basılı tut**, yanaklarını şişirir. Bırakınca havayı üfler.
-- **Yeni bir şey seç**, ona bakar: şapkaya yukarı, kazağa aşağı.
+- **Yaklaş**, gülümser.
+- **Tıkla**, göz kırpar. Hızlı hızlı tıklarsan başı döner.
+- **Basılı tut**, sakız balonu şişirir.
 - **Kulaklık tak**, arada bir müzikle başını sallar.
 
-Cihazında hareketi azalttıysan zıplama ve sallanma kapalı kalır.
+## Paylaş
 
-## Kendine benzet
+Portrenin tamamı sayfa adresindeki kısa koda sığar. Bağlantıyı açan herkes aynı yüzü görür, hiçbir şey saklanmaz.
 
-Kelden çok kısaya, örgüden uzun dalgalıya 15 saç var. Sekiz sakal ve bıyık, dört gözlük, sekiz kıyafet, yedi başlık ve altı renkte takı seçebilirsin. Şapkalar her saça oturur, gür sakal yüzün biçimini izler, uzun küpeler baş oynayınca sallanır.
-
-Hazır bir portreyle başlayabilir ya da beğendiğin biri çıkana kadar **Karıştır**'a basabilirsin.
-
-## Bağlantıyla paylaş
-
-Portrenin tamamı sayfa adresindeki kısa bir koda sığar. Bağlantıyı kopyala, açan herkes aynı yüzü görür. Portre seninle ilgili hiçbir şey saklamaz, veritabanı yok.
-
-## Sırada ne var
-
-Aynı canlı portreyi kendi sitene koyabileceğin bir React bileşeni.
+Aynı portreyi kendi sitene koyabilmen için HTML, React ve Vue ile çalışan npm paketi yakında geliyor.
 
 ---
 
