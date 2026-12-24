@@ -69,7 +69,7 @@ export function PortraitClothes({ clothes, color, skin, clipId, layer }: Portrai
     return (
       <>
         <path d={TORSO} fill={OVER_A_TOP.includes(clothes) ? innerTop(color) : fill} />
-        <path d={TORSO} fill="none" {...line} />
+        {clothes !== "sweater" && <path d={TORSO} fill="none" {...line} />}
         {clothes === "sweater" && (
           <>
             <clipPath id={clipId}>

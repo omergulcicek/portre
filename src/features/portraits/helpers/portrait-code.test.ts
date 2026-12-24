@@ -15,85 +15,53 @@ describe("portrait code", () => {
     }
   })
 
-  it("falls back to the default for a missing or broken code", () => {
+  it("opens the default portrait without a code", () => {
     expect(decodePortrait(undefined)).toEqual(DEFAULT_PORTRAIT)
-    expect(decodePortrait("nope")).toEqual(DEFAULT_PORTRAIT)
-    expect(decodePortrait("azz")).toEqual(DEFAULT_PORTRAIT)
+    expect(decodePortrait("")).toEqual(DEFAULT_PORTRAIT)
   })
 
-  it("keeps the parts it can read from a short code", () => {
-    expect(decodePortrait("b25")).toEqual({ ...DEFAULT_PORTRAIT, face: "square", skin: "espresso" })
+  it.each([
+    "ahmet",
+    "olmayan-kod",
+    "123",
+    "a",
+    "a01zz11000405200020",
+    "b0121110004052000200",
+    "a012111000405200020",
+    "a012111000405200020z",
+    "a0121110004052000200-",
+    "A0121110004052000200"
+  ])("finds nobody for %s", (code) => {
+    expect(decodePortrait(code)).toBeNull()
   })
 
-  it("keeps the face of links shared before new options were added", () => {
-    expect(decodePortrait("b344423941201112347")).toEqual({
-      face: "heart",
-      skin: "cocoa",
-      hair: "curly",
-      hairColor: "blonde",
-      eyes: "lashes",
-      eyeColor: "green",
-      nose: "button",
-      beard: "goatee",
-      glasses: "round",
-      clothes: "shirt",
-      clothesColor: "white",
-      background: "yellow",
-      headwearColor: "cream",
-      earrings: "stud",
-      necklace: "pearls",
-      hairpin: "flower",
-      accessoryColor: "turquoise",
-      headwear: "headscarf",
-      headphones: "none"
+  it("opens a longer code from a newer version, without the parts it does not know", () => {
+    expect(decodePortrait("a012111000405200020000zz9")).toEqual(DEFAULT_PORTRAIT)
+  })
+
+  it("opens a code from before the mouths as it was, and writes it the same", () => {
+    const old = "a1125111727617000220"
+    const portrait = decodePortrait(old)
+
+    expect(portrait).toMatchObject({
+      beard: "short",
+      headwear: "cap",
+      mouth: "smile"
     })
-    expect(decodePortrait("b25b702982653412300")).toEqual({
-      face: "square",
-      skin: "espresso",
-      hair: "long",
-      hairColor: "pink",
-      eyes: "dot",
-      eyeColor: "hazel",
-      nose: "button",
-      beard: "full",
-      glasses: "square",
-      clothes: "varsity",
-      clothesColor: "green",
-      background: "lilac",
-      headwearColor: "turquoise",
-      earrings: "stud",
-      necklace: "pearls",
-      hairpin: "flower",
-      accessoryColor: "pearl",
-      headwear: "none",
-      headphones: "none"
-    })
-    expect(decodePortrait("b120615120465733130")).toEqual({
-      face: "oval",
-      skin: "honey",
-      hair: "bald",
-      hairColor: "turquoise",
-      eyes: "round",
-      eyeColor: "gray",
-      nose: "long",
-      beard: "mustache",
-      glasses: "none",
-      clothes: "sweater",
-      clothesColor: "navy",
-      background: "turquoise",
-      headwearColor: "black",
-      earrings: "drop",
-      necklace: "pendant",
-      hairpin: "clip",
-      accessoryColor: "roseGold",
-      headwear: "none",
-      headphones: "none"
-    })
+    expect(portrait && encodePortrait(portrait)).toBe(old)
+  })
+
+  it("only makes a code longer for a mouth that was chosen", () => {
+    const code = (changes: object) => encodePortrait({ ...DEFAULT_PORTRAIT, ...changes })
+
+    expect(code({ mouth: "grin" })).toBe("a01211100040520002003")
+    expect(decodePortrait("a01211100040520002003")).toEqual({ ...DEFAULT_PORTRAIT, mouth: "grin" })
+    expect(decodePortrait("a0121110004052000200z")).toBeNull()
   })
 
   it("stores every part in one character", () => {
-    expect(encodePortrait(DEFAULT_PORTRAIT)).toBe("b0121110004052000200")
-    expect(decodePortrait("b00a0110141552000222")).toMatchObject({
+    expect(encodePortrait(DEFAULT_PORTRAIT)).toBe("a0121110004052000200")
+    expect(decodePortrait("a00a0110141552000222")).toMatchObject({
       hair: "braids",
       beard: "stubble",
       glasses: "sun",
@@ -104,25 +72,34 @@ describe("portrait code", () => {
     })
   })
 
-  it("reads an option from its place in the list", () => {
-    expect(decodePortrait("b0121110000052000200")).toEqual({
+  it("reads an option from its place in the stored list", () => {
+    expect(decodePortrait("a0121110000052000200")).toEqual({
       ...DEFAULT_PORTRAIT,
       clothes: "sleeveless"
     })
-    expect(decodePortrait("b01c")).toEqual({ ...DEFAULT_PORTRAIT, hair: "wavy" })
-    expect(decodePortrait("b019")).toEqual({ ...DEFAULT_PORTRAIT, hair: "lowPonytail" })
-    expect(decodePortrait("b01d")).toEqual({ ...DEFAULT_PORTRAIT, hair: "extraLong" })
-    expect(decodePortrait("b01e")).toEqual({ ...DEFAULT_PORTRAIT, hair: "sideSwept" })
-    expect(decodePortrait("b0121110004052040200")).toEqual({
+    expect(decodePortrait("a01c1110004052000200")).toEqual({ ...DEFAULT_PORTRAIT, hair: "wavy" })
+    expect(decodePortrait("a0191110004052000200")).toEqual({
+      ...DEFAULT_PORTRAIT,
+      hair: "lowPonytail"
+    })
+    expect(decodePortrait("a01d1110004052000200")).toEqual({
+      ...DEFAULT_PORTRAIT,
+      hair: "extraLong"
+    })
+    expect(decodePortrait("a01e1110004052000200")).toEqual({
+      ...DEFAULT_PORTRAIT,
+      hair: "sideSwept"
+    })
+    expect(decodePortrait("a0121110004052040200")).toEqual({
       ...DEFAULT_PORTRAIT,
       necklace: "layered"
     })
-    expect(decodePortrait("b0121110004052000250")).toEqual({
+    expect(decodePortrait("a0121110004052000250")).toEqual({
       ...DEFAULT_PORTRAIT,
       headwear: "turban"
     })
-    expect(decodePortrait("b0121110004052000230")).toEqual({ ...DEFAULT_PORTRAIT, headwear: "fez" })
-    expect(decodePortrait("b0121110004752000200")).toEqual({
+    expect(decodePortrait("a0121110004052000230")).toEqual({ ...DEFAULT_PORTRAIT, headwear: "fez" })
+    expect(decodePortrait("a0121110004752000200")).toEqual({
       ...DEFAULT_PORTRAIT,
       clothesColor: "black"
     })
@@ -161,5 +138,10 @@ describe("portrait code", () => {
       expect(portrait.beard).toBe("none")
       expect(portrait.headwear).not.toBe("headscarf")
     }
+  })
+
+  it("shuffles every mouth", () => {
+    const portraits = Array.from({ length: 1000 }, () => randomPortrait())
+    expect(new Set(portraits.map(({ mouth }) => mouth)).size).toBe(4)
   })
 })

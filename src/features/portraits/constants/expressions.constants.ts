@@ -1,4 +1,4 @@
-import type { ExpressionName, LookName } from "@/features/portraits/types/portrait.types"
+import type { ExpressionName, LookName, Portrait } from "@/features/portraits/types/portrait.types"
 
 /**
  * A face described only by numbers, so any expression can glide into any other.
@@ -33,6 +33,8 @@ export type Expression = {
   mouthUpper: number
   mouthLower: number
   tongue: number
+  /** How far the upper teeth come down: 0 hides them, 1 fills the mouth. */
+  teeth: number
   /** Lifts one half of the mouth and lowers the other, so the line turns into a wave. */
   mouthWave: number
   /** 1 turns the pupils into spirals and lets the head sway. */
@@ -41,6 +43,64 @@ export type Expression = {
   cheeks: number
   /** 1 lets the head move to the music. */
   groove: number
+}
+
+type Mouth = Pick<
+  Expression,
+  | "mouthX"
+  | "mouthWidth"
+  | "mouthLeft"
+  | "mouthRight"
+  | "mouthRoundness"
+  | "mouthUpper"
+  | "mouthLower"
+  | "tongue"
+  | "teeth"
+  | "mouthWave"
+>
+
+export const CALM_MOUTH: Mouth = {
+  mouthX: 200,
+  mouthWidth: 20,
+  mouthLeft: 245,
+  mouthRight: 245,
+  mouthRoundness: 0.6,
+  mouthUpper: 257,
+  mouthLower: 257,
+  tongue: 0,
+  teeth: 0,
+  mouthWave: 0
+}
+
+/** The mouth at rest. Every reaction has one of its own, and glides back to this. */
+export const MOUTHS: Record<Portrait["mouth"], Mouth> = {
+  smile: CALM_MOUTH,
+  flat: {
+    ...CALM_MOUTH,
+    mouthWidth: 17,
+    mouthLeft: 253,
+    mouthRight: 253,
+    mouthUpper: 253,
+    mouthLower: 253
+  },
+  smirk: {
+    ...CALM_MOUTH,
+    mouthX: 204,
+    mouthLeft: 254,
+    mouthRight: 245,
+    mouthRoundness: 0.45,
+    mouthUpper: 260,
+    mouthLower: 260
+  },
+  grin: {
+    ...CALM_MOUTH,
+    mouthWidth: 26,
+    mouthLeft: 242,
+    mouthRight: 242,
+    mouthUpper: 246,
+    mouthLower: 271,
+    teeth: 1
+  }
 }
 
 export const CALM: Expression = {
@@ -59,15 +119,7 @@ export const CALM: Expression = {
   irisY: 0,
   irisCross: 0,
   gaze: 1,
-  mouthX: 200,
-  mouthWidth: 20,
-  mouthLeft: 245,
-  mouthRight: 245,
-  mouthRoundness: 0.6,
-  mouthUpper: 257,
-  mouthLower: 257,
-  tongue: 0,
-  mouthWave: 0,
+  ...CALM_MOUTH,
   dizzy: 0,
   cheeks: 0,
   groove: 0
@@ -91,8 +143,45 @@ const SMILE: Expression = {
   tongue: 0.6
 }
 
+const SURPRISED: Expression = {
+  ...CALM,
+  leftBrowOuter: 152,
+  leftBrowMiddle: 138,
+  leftBrowInner: 149,
+  rightBrowInner: 149,
+  rightBrowMiddle: 138,
+  rightBrowOuter: 152,
+  eyeSize: 1.14,
+  mouthWidth: 10,
+  mouthLeft: 254,
+  mouthRight: 254,
+  mouthRoundness: 1,
+  mouthUpper: 237,
+  mouthLower: 271
+}
+
 export const EXPRESSIONS: Record<ExpressionName, Expression> = {
   calm: CALM,
+  // The calm face of the ghost: worried brows and a glance to the side, even while it looks around.
+  sheepish: {
+    ...CALM,
+    leftBrowOuter: 167,
+    leftBrowMiddle: 157,
+    leftBrowInner: 152,
+    rightBrowInner: 152,
+    rightBrowMiddle: 157,
+    rightBrowOuter: 167,
+    irisX: -5,
+    irisY: 3,
+    gaze: 1.2,
+    mouthWidth: 15,
+    mouthLeft: 250,
+    mouthRight: 249,
+    mouthRoundness: 0.3,
+    mouthUpper: 250,
+    mouthLower: 250,
+    mouthWave: 17
+  },
   // The eyes stay open, so the face keeps looking at the pointer.
   smile: SMILE,
   wink: {
@@ -127,22 +216,7 @@ export const EXPRESSIONS: Record<ExpressionName, Expression> = {
     mouthLower: 277,
     tongue: 1
   },
-  surprised: {
-    ...CALM,
-    leftBrowOuter: 152,
-    leftBrowMiddle: 138,
-    leftBrowInner: 149,
-    rightBrowInner: 149,
-    rightBrowMiddle: 138,
-    rightBrowOuter: 152,
-    eyeSize: 1.14,
-    mouthWidth: 10,
-    mouthLeft: 254,
-    mouthRight: 254,
-    mouthRoundness: 1,
-    mouthUpper: 237,
-    mouthLower: 271
-  },
+  surprised: SURPRISED,
   dizzy: {
     ...CALM,
     leftBrowOuter: 160,
@@ -171,6 +245,7 @@ export const EXPRESSIONS: Record<ExpressionName, Expression> = {
     rightBrowMiddle: 146,
     rightBrowOuter: 159
   },
+  // The mouth closes around a gum bubble, see bubble.ts, and the eyes watch it grow.
   puffed: {
     ...CALM,
     leftBrowOuter: 160,
@@ -179,27 +254,19 @@ export const EXPRESSIONS: Record<ExpressionName, Expression> = {
     rightBrowInner: 157,
     rightBrowMiddle: 148,
     rightBrowOuter: 160,
-    eyeSize: 1.08,
-    mouthWidth: 5,
-    mouthLeft: 252,
-    mouthRight: 252,
+    irisY: 10,
+    irisCross: 4,
+    gaze: 0,
+    mouthWidth: 9,
+    mouthLeft: 250,
+    mouthRight: 250,
     mouthRoundness: 1,
-    mouthUpper: 246,
-    mouthLower: 258,
-    cheeks: 1
+    mouthUpper: 242,
+    mouthLower: 256,
+    cheeks: 0.45
   },
-  blowing: {
-    ...CALM,
-    eyeCorner: 4,
-    eyeUpper: -14,
-    eyeLower: -14,
-    mouthWidth: 8,
-    mouthLeft: 253,
-    mouthRight: 253,
-    mouthRoundness: 1,
-    mouthUpper: 241,
-    mouthLower: 265
-  },
+  startled: { ...SURPRISED, gaze: 0 },
+  blinking: { ...SURPRISED, eyeCorner: 2, eyeUpper: 10, eyeLower: 10, gaze: 0 },
   groove: { ...SMILE, groove: 1 },
   blissful: {
     ...SMILE,

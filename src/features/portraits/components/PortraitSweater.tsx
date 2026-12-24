@@ -1,3 +1,4 @@
+import { TORSO } from "@/features/portraits/constants/drawing.constants"
 import {
   CLOTHES_COLORS,
   clothesDetail,
@@ -12,29 +13,29 @@ type PortraitSweaterProps = {
   clipId: string
 }
 
-/** A round of the yoke, `down` below the first one. It runs from shoulder to shoulder. */
-const round = (down: number) =>
-  `M66 ${330 + down}C132 ${372 + down} 268 ${372 + down} 334 ${330 + down}`
+/** A zigzag around the yoke, from shoulder to shoulder. */
+const ZIGZAG =
+  "M69 331L76 346L84 339L92 353L100 345L108 359L116 351L124 364L132 354L141 367L149 357L158 369L166 359L174 371L183 361L192 372L200 361L208 372L217 361L226 371L234 359L242 369L251 357L259 367L268 354L276 364L284 351L292 359L300 345L308 353L316 339L324 346L331 331"
 
 const COLLAR = "M164 316C172 344 228 344 236 316L248 318.5C240 358 160 358 152 318.5Z"
 
 const RIBS =
   "M164 331L160 335M174 338L171 343M187 342L185 347M200 343V349M213 342L215 347M226 338L229 343M236 331L240 335"
 
-/** A knitted sweater with a ribbed collar and a band of small diamonds around the yoke. */
+/** A knitted sweater with a ribbed collar and a zigzag around the yoke. */
 export function PortraitSweater({ color, clipId }: PortraitSweaterProps) {
-  const pattern = sweaterPattern(color)
-
   return (
     <>
-      <g clipPath={`url(#${clipId})`} fill="none" stroke={pattern}>
-        <path d={round(-4)} strokeWidth="2.5" />
-        {/* Dashes in three rows, the outer two between those in the middle, make the stitches. */}
-        <path d={round(0.5)} strokeWidth="3" strokeDasharray="4 8" />
-        <path d={round(3.5)} strokeWidth="3" strokeDasharray="8 4" strokeDashoffset="10" />
-        <path d={round(6.5)} strokeWidth="3" strokeDasharray="4 8" />
-        <path d={round(11)} strokeWidth="2.5" />
-      </g>
+      <path
+        d={ZIGZAG}
+        clipPath={`url(#${clipId})`}
+        fill="none"
+        stroke={sweaterPattern(color)}
+        strokeWidth="5"
+        strokeLinejoin="round"
+      />
+      {/* The outline comes after the pattern, or the pattern runs over it at the shoulders. */}
+      <path d={TORSO} fill="none" stroke={INK} strokeWidth="7" strokeLinejoin="round" />
       <path
         d={COLLAR}
         fill={CLOTHES_COLORS[color]}

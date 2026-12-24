@@ -1,11 +1,17 @@
+import { CODE_ORDER } from "@/features/portraits/constants/code-order.constants"
 import { LOOKS } from "@/features/portraits/constants/looks.constants"
 import { PARTS } from "@/features/portraits/constants/parts.constants"
 import type { PartName, Portrait } from "@/features/portraits/types/portrait.types"
 
 /** Marks the code format, and keeps an all-digit code from being read as a number in the URL. */
-const FORMAT = "b"
+const FORMAT = "a"
 
-const PART_NAMES = Object.keys(PARTS) as PartName[]
+/** The parts of the first shared links. It never grows, or a new part would turn old links into ghosts. */
+const FIRST_PARTS = 19
+
+const PATTERN = new RegExp(`^${FORMAT}[0-9a-z]{${FIRST_PARTS},}$`)
+
+const PART_NAMES = Object.keys(CODE_ORDER) as PartName[]
 
 export const DEFAULT_PORTRAIT: Portrait = {
   face: "round",
@@ -26,7 +32,8 @@ export const DEFAULT_PORTRAIT: Portrait = {
   hairpin: "none",
   accessoryColor: "gold",
   headwear: "none",
-  headphones: "none"
+  headphones: "none",
+  mouth: "smile"
 }
 
 function buildPortrait(pick: (part: PartName, position: number) => string | undefined) {
@@ -37,18 +44,34 @@ function buildPortrait(pick: (part: PartName, position: number) => string | unde
   return Object.fromEntries(entries) as Portrait
 }
 
+/**
+ * One code per portrait: the newer parts are only written up to the last one that is not the default,
+ * so a face without them keeps the short code it was first shared with.
+ */
 export function encodePortrait(portrait: Portrait) {
-  const indexes = PART_NAMES.map((part) =>
-    (PARTS[part] as readonly string[]).indexOf(portrait[part]).toString(36)
+  const lastNew = PART_NAMES.map((part) => portrait[part] !== DEFAULT_PORTRAIT[part]).lastIndexOf(
+    true
   )
+  const written = PART_NAMES.slice(0, Math.max(FIRST_PARTS, lastNew + 1))
+  const indexes = written.map((part) => CODE_ORDER[part].indexOf(portrait[part]).toString(36))
   return FORMAT + indexes.join("")
 }
 
-/** Unknown or missing characters fall back to the default part, so an old or broken link opens. */
-export function decodePortrait(code: string | undefined) {
-  if (!code?.startsWith(FORMAT)) return DEFAULT_PORTRAIT
+/**
+ * The default portrait without a code, and `null` for a code that nobody has. A code from before the
+ * newest parts gets their defaults, and the parts of a newer one that are not known here are left out.
+ */
+export function decodePortrait(code: string | undefined): Portrait | null {
+  if (!code) return DEFAULT_PORTRAIT
+  if (!PATTERN.test(code)) return null
 
-  return buildPortrait((part, position) => PARTS[part][parseInt(code[position + 1] ?? "", 36)])
+  const indexes = code.slice(FORMAT.length)
+  const optionAt = (part: PartName, position: number) =>
+    CODE_ORDER[part][parseInt(indexes[position] ?? "", 36)]
+  const known = PART_NAMES.every(
+    (part, position) => position >= indexes.length || optionAt(part, position) !== undefined
+  )
+  return known ? buildPortrait(optionAt) : null
 }
 
 export function randomPortrait(random: () => number = Math.random) {

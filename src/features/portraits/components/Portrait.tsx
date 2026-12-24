@@ -2,8 +2,8 @@ import { useId } from "react"
 import type { CSSProperties } from "react"
 
 import { PortraitBeard } from "@/features/portraits/components/PortraitBeard"
-import { PortraitBreath } from "@/features/portraits/components/PortraitBreath"
 import { PortraitBrows } from "@/features/portraits/components/PortraitBrows"
+import { PortraitBubble } from "@/features/portraits/components/PortraitBubble"
 import { PortraitClothes } from "@/features/portraits/components/PortraitClothes"
 import { PortraitConfetti } from "@/features/portraits/components/PortraitConfetti"
 import { PortraitEarbuds } from "@/features/portraits/components/PortraitEarbuds"
@@ -14,9 +14,12 @@ import { PortraitHair } from "@/features/portraits/components/PortraitHair"
 import { PortraitHairpin } from "@/features/portraits/components/PortraitHairpin"
 import { PortraitHeadphones } from "@/features/portraits/components/PortraitHeadphones"
 import { PortraitHeadwear } from "@/features/portraits/components/PortraitHeadwear"
+import { PortraitHem } from "@/features/portraits/components/PortraitHem"
 import { PortraitHood } from "@/features/portraits/components/PortraitHood"
 import { PortraitMouth } from "@/features/portraits/components/PortraitMouth"
 import { PortraitNecklace } from "@/features/portraits/components/PortraitNecklace"
+import { PortraitPop } from "@/features/portraits/components/PortraitPop"
+import type { FRAMES } from "@/features/portraits/constants/frames.constants"
 import { HAT_FITS, HAT_LINE } from "@/features/portraits/constants/hat-fit.constants"
 import { HOOD_GIVE, HOOD_OPENING } from "@/features/portraits/constants/hood.constants"
 import {
@@ -25,25 +28,37 @@ import {
   SKIN_TONES
 } from "@/features/portraits/constants/palette.constants"
 import { fitHat } from "@/features/portraits/helpers/fit-hat"
+import { openEdge } from "@/features/portraits/helpers/frame-edge"
+import { hasWhiteHem } from "@/features/portraits/helpers/has-white-hem"
 import { isHidden } from "@/features/portraits/helpers/is-hidden"
 import { airIn, puff } from "@/features/portraits/helpers/puff"
 import { useExpression } from "@/features/portraits/hooks/use-expression"
+import { useFrame } from "@/features/portraits/hooks/use-frame"
 import { useGaze } from "@/features/portraits/hooks/use-gaze"
 import type {
-  EffectName,
+  Effect,
   ExpressionName,
   LookName,
   Portrait as PortraitData
 } from "@/features/portraits/types/portrait.types"
 
-type PortraitProps = {
+export type PortraitProps = {
   portrait: PortraitData
   mood?: ExpressionName
   /** Where the eyes go, instead of following the pointer. */
   look?: LookName
-  effect?: EffectName
+  effect?: Effect
   /** Blinks and follows the pointer. Leave it off for small previews. */
   animated?: boolean
+  /** Together with `animated`: each can be turned off on its own. */
+  blink?: boolean
+  followPointer?: boolean
+  /** `closed` cuts the character at the square, the others let the hair out of a wider background. */
+  frame?: keyof typeof FRAMES
+  /** A thin line under white clothes, or they run into a white page. */
+  hem?: boolean
+  /** Only the character, without the colored square behind it. */
+  bare?: boolean
   /** Without a title the drawing is decorative and hidden from screen readers. */
   title?: string
   className?: string
@@ -98,12 +113,20 @@ export function Portrait({
   look,
   effect,
   animated = false,
+  blink = true,
+  followPointer = true,
+  frame = "closed",
+  hem = false,
+  bare = false,
   title,
   className
 }: PortraitProps) {
   const id = useId()
-  const ref = useGaze(animated)
-  const expression = useExpression(mood, look, animated)
+  const ground = useFrame(frame, animated)
+  const { viewX, viewY, viewWidth, viewHeight, x, y, width, height, radius } = ground
+  const open = ground.open > 0
+  const ref = useGaze(animated && followPointer)
+  const expression = useExpression(mood, look, animated, portrait.mouth)
   const skin = SKIN_TONES[portrait.skin]
   // The headscarf covers the ears and the neck, and the arms of the glasses go under it.
   const covered = portrait.headwear === "headscarf"
@@ -169,15 +192,22 @@ export function Portrait({
   return (
     <svg
       ref={ref}
-      viewBox="20 14 360 360"
+      viewBox={`${viewX} ${viewY} ${viewWidth} ${viewHeight}`}
+      overflow={open ? "visible" : undefined}
       className={className}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <clipPath id={`${id}-frame`}>
-        <rect x="20" y="14" width="360" height="360" rx="80" />
-      </clipPath>
+      {!bare && (
+        <clipPath id={`${id}-frame`}>
+          {open ? (
+            <path d={openEdge(ground)} />
+          ) : (
+            <rect x={x} y={y} width={width} height={height} rx={radius} />
+          )}
+        </clipPath>
+      )}
       {hooded && (
         <clipPath id={`${id}-hat`}>
           <path d={puff(HOOD_OPENING, expression.cheeks * HOOD_GIVE)} />
@@ -192,147 +222,172 @@ export function Portrait({
           )}
         </clipPath>
       )}
-      <g clipPath={`url(#${id}-frame)`}>
-        <rect width="400" height="400" fill={BACKGROUND_COLORS[portrait.background]} />
-        <g className="portrait-character">
-          {hooded && (
-            <g {...head}>
-              <g className="portrait-hair">
-                <PortraitHood {...hood} layer="lining" />
-              </g>
-            </g>
+      {/* The opacity makes the browser draw everything first and cut it once. Cut shape by shape, the
+          background shines through as a pale line where dark clothes meet the edge. It needs a group
+          of its own, or Safari still cuts shape by shape. */}
+      <g clipPath={bare ? undefined : `url(#${id}-frame)`}>
+        <g opacity={bare ? undefined : 0.999}>
+          {!bare && (
+            <rect
+              {...(open ? { x, y, width, height, rx: radius } : { width: 400, height: 400 })}
+              fill={BACKGROUND_COLORS[portrait.background]}
+            />
           )}
-          {hairShown && !hooded && (
-            <g {...head}>
-              <g className="portrait-hair">
-                <g clipPath={hairClip}>
-                  <PortraitHair {...hair} layer="back" />
+          <g className="portrait-character">
+            {hooded && (
+              <g {...head}>
+                <g className="portrait-hair">
+                  <PortraitHood {...hood} layer="lining" />
                 </g>
               </g>
-            </g>
-          )}
-          <path d="M168 262V322C176 346 224 346 232 322V262Z" fill={skin.base} {...line} />
-          <path d="M172 280Q200 306 228 280V290Q200 322 172 290Z" fill={skin.shade} opacity="0.6" />
-          {hooded ? (
-            <PortraitHood {...hood} layer="body" />
-          ) : (
-            <PortraitClothes {...clothes} layer="body" />
-          )}
-          {!isHidden("necklace", portrait) && (
-            <PortraitNecklace portrait={portrait} clipId={`${id}-neck`} />
-          )}
-          {!hooded && <PortraitClothes {...clothes} layer="collar" />}
-          {portrait.headphones === "overEar" && (
-            <g className="portrait-headphones">
-              <PortraitHeadphones {...headphones} layer="back" />
-            </g>
-          )}
-          <g {...head}>
-            {!isHidden("earrings", portrait) && <PortraitEarrings {...earrings} layer="back" />}
-            {!covered && !hooded && (
-              <g fill={skin.base} {...line}>
-                <circle cx="123" cy="202" r="18" />
-                <circle cx="277" cy="202" r="18" />
+            )}
+            {hairShown && !hooded && (
+              <g {...head}>
+                <g className="portrait-hair">
+                  <g clipPath={hairClip}>
+                    <PortraitHair {...hair} layer="back" />
+                  </g>
+                </g>
               </g>
             )}
-            <clipPath id={`${id}-face`}>
-              <path d={face} />
-            </clipPath>
-            <path d={face} fill={skin.base} />
-            <g clipPath={`url(#${id}-face)`}>
-              <ellipse
-                cx={150 - (covered ? 2 : 6) * cheeks}
-                {...blush}
-                fill={skin.shade}
-                opacity="0.55"
-              />
-              <ellipse
-                cx={250 + (covered ? 2 : 6) * cheeks}
-                {...blush}
-                fill={skin.shade}
-                opacity="0.55"
-              />
-              <PortraitBeard {...beard} layer="stubble" />
-            </g>
-            <path d={face} fill="none" {...line} />
-            <PortraitBeard {...beard} layer="beard" />
-            <PortraitMouth
-              expression={expression}
-              beard={portrait.beard}
-              shade={skin.shade}
-              clipId={`${id}-mouth`}
-            />
-            <PortraitBeard {...beard} layer="mustache" />
+            <path d="M168 262V322C176 346 224 346 232 322V262Z" fill={skin.base} {...line} />
             <path
-              d={NOSES[portrait.nose]}
-              fill="none"
-              stroke={INK}
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              d="M172 280Q200 306 228 280V290Q200 322 172 290Z"
+              fill={skin.shade}
+              opacity="0.6"
             />
-            <g className="portrait-glasses">
-              <PortraitGlasses glasses={portrait.glasses} arms={!covered && !hooded} layer="glow" />
-            </g>
-            <PortraitEyes
-              eyes={portrait.eyes}
-              color={portrait.eyeColor}
-              expression={expression}
-              animated={animated}
-              clipId={`${id}-eye`}
-            />
-            <PortraitBrows
-              expression={expression}
-              room={Math.min(
-                hairShown ? (BROW_ROOM[portrait.hair] ?? 1) : 1,
-                BROW_ROOM[portrait.headwear] ?? 1
-              )}
-            />
-            {hairShown && portrait.headwear !== "bonnet" && (
-              <g className="portrait-hair">
-                <g clipPath={hairClip}>
-                  <PortraitHair {...hair} layer="front" />
-                </g>
+            {hooded ? (
+              <PortraitHood {...hood} layer="body" />
+            ) : (
+              <PortraitClothes {...clothes} layer="body" />
+            )}
+            {!isHidden("necklace", portrait) && (
+              <PortraitNecklace portrait={portrait} clipId={`${id}-neck`} />
+            )}
+            {!hooded && <PortraitClothes {...clothes} layer="collar" />}
+            {portrait.headphones === "overEar" && (
+              <g className="portrait-headphones">
+                <PortraitHeadphones {...headphones} layer="back" />
               </g>
             )}
-            {!isHidden("earrings", portrait) && <PortraitEarrings {...earrings} layer="front" />}
-            <g className="portrait-glasses">
-              <PortraitGlasses
-                glasses={portrait.glasses}
-                arms={!covered && !hooded}
-                layer="frame"
-              />
-            </g>
-            <g className={covered ? "portrait-scarf" : "portrait-hair"}>
-              {portrait.headwear === "fez" && portrait.hair === "wavy" && (
-                <path d={fitHat(FEZ_WAVES, hatFit)} fill="none" {...line} strokeLinecap="round" />
+            <g {...head}>
+              {!isHidden("earrings", portrait) && <PortraitEarrings {...earrings} layer="back" />}
+              {!covered && !hooded && (
+                <g fill={skin.base} {...line}>
+                  <circle cx="123" cy="202" r="18" />
+                  <circle cx="277" cy="202" r="18" />
+                </g>
               )}
-              {hooded && <PortraitHood {...hood} layer="hood" />}
-              <PortraitHeadwear
-                headwear={portrait.headwear}
-                color={portrait.headwearColor}
-                fit={hatFit}
-                cheeks={cheeks}
+              {/* Behind the face: the rest of the bud is inside the ear. */}
+              {portrait.headphones === "earbuds" && !isHidden("headphones", portrait) && (
+                <PortraitEarbuds oneEar={oneEar} />
+              )}
+              <clipPath id={`${id}-face`}>
+                <path d={face} />
+              </clipPath>
+              <path d={face} fill={skin.base} />
+              <g clipPath={`url(#${id}-face)`}>
+                <ellipse
+                  cx={150 - (covered ? 2 : 6) * cheeks}
+                  {...blush}
+                  fill={skin.shade}
+                  opacity="0.55"
+                />
+                <ellipse
+                  cx={250 + (covered ? 2 : 6) * cheeks}
+                  {...blush}
+                  fill={skin.shade}
+                  opacity="0.55"
+                />
+                <PortraitBeard {...beard} layer="stubble" />
+              </g>
+              <path d={face} fill="none" {...line} />
+              <PortraitBeard {...beard} layer="beard" />
+              <PortraitMouth
+                expression={expression}
+                beard={portrait.beard}
+                shade={skin.shade}
+                clipId={`${id}-mouth`}
               />
-              {!isHidden("hairpin", portrait) && <PortraitHairpin portrait={portrait} />}
+              <PortraitBeard {...beard} layer="mustache" />
+              <path
+                d={NOSES[portrait.nose]}
+                fill="none"
+                stroke={INK}
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <g className="portrait-glasses">
+                <PortraitGlasses
+                  glasses={portrait.glasses}
+                  arms={!covered && !hooded}
+                  layer="glow"
+                />
+              </g>
+              <PortraitEyes
+                eyes={portrait.eyes}
+                color={portrait.eyeColor}
+                expression={expression}
+                animated={animated}
+                blink={blink}
+                clipId={`${id}-eye`}
+              />
+              <PortraitBrows
+                expression={expression}
+                room={Math.min(
+                  hairShown ? (BROW_ROOM[portrait.hair] ?? 1) : 1,
+                  BROW_ROOM[portrait.headwear] ?? 1
+                )}
+              />
+              {hairShown && portrait.headwear !== "bonnet" && (
+                <g className="portrait-hair">
+                  <g clipPath={hairClip}>
+                    <PortraitHair {...hair} layer="front" />
+                  </g>
+                </g>
+              )}
+              {!isHidden("earrings", portrait) && <PortraitEarrings {...earrings} layer="front" />}
+              <g className="portrait-glasses">
+                <PortraitGlasses
+                  glasses={portrait.glasses}
+                  arms={!covered && !hooded}
+                  layer="frame"
+                />
+              </g>
+              <g className={covered ? "portrait-scarf" : "portrait-hair"}>
+                {portrait.headwear === "fez" && portrait.hair === "wavy" && (
+                  <path d={fitHat(FEZ_WAVES, hatFit)} fill="none" {...line} strokeLinecap="round" />
+                )}
+                {hooded && <PortraitHood {...hood} layer="hood" />}
+                <PortraitHeadwear
+                  headwear={portrait.headwear}
+                  color={portrait.headwearColor}
+                  fit={hatFit}
+                  cheeks={cheeks}
+                />
+                {!isHidden("hairpin", portrait) && <PortraitHairpin portrait={portrait} />}
+              </g>
             </g>
-            {portrait.headphones === "earbuds" && !isHidden("headphones", portrait) && (
-              <PortraitEarbuds oneEar={oneEar} />
+            {portrait.headphones === "overEar" && headphonesInFront && (
+              <g className="portrait-headphones">
+                <PortraitHeadphones
+                  {...headphones}
+                  layer="front"
+                  band={covered || portrait.beard !== "full"}
+                  clipId={`${id}-front-band`}
+                />
+              </g>
             )}
           </g>
-          {portrait.headphones === "overEar" && headphonesInFront && (
-            <g className="portrait-headphones">
-              <PortraitHeadphones
-                {...headphones}
-                layer="front"
-                band={covered || portrait.beard !== "full"}
-                clipId={`${id}-front-band`}
-              />
-            </g>
+          {hem && !bare && hasWhiteHem(portrait) && (
+            <PortraitHem frame={ground} gradientId={`${id}-hem`} />
           )}
+          {effect?.name === "bubble" && <PortraitBubble />}
+          {effect?.name === "bubbleShrink" && <PortraitBubble shrinkFrom={effect.size} />}
+          {effect?.name === "pop" && <PortraitPop size={effect.size} />}
+          {effect?.name === "confetti" && <PortraitConfetti />}
         </g>
-        {effect === "breath" && <PortraitBreath />}
-        {effect === "confetti" && <PortraitConfetti />}
       </g>
     </svg>
   )

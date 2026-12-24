@@ -3,9 +3,8 @@
  * (short to long hair, light to heavy clothes) and colors from light to dark, but those of hair and
  * eyes from dark to light. Put a new option in its place in that order, not at the end.
  *
- * A portrait code stores the index of each choice, so a new order changes existing codes: update the
- * ready-made portraits, the tests and the README with it. Once the site is public, shared links
- * depend on these indexes too, and the shown order then has to be kept apart from the stored one.
+ * This order is free to change. A portrait code reads its own one, in code-order.constants.ts, where
+ * a new option or part always goes at the end.
  */
 export const PARTS = {
   face: ["round", "oval", "square", "heart"],
@@ -31,6 +30,7 @@ export const PARTS = {
   eyes: ["dot", "round", "lashes"],
   eyeColor: ["black", "brown", "hazel", "green", "blue", "gray"],
   nose: ["button", "long", "wide"],
+  mouth: ["flat", "smile", "smirk", "grin"],
   beard: ["none", "stubble", "mustache", "crescent", "goatee", "circle", "thin", "short", "full"],
   glasses: ["none", "round", "square", "tinted", "sun"],
   clothes: ["sleeveless", "tee", "shirt", "overalls", "sweater", "turtleneck", "varsity", "jacket"],

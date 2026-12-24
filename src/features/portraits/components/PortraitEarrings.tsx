@@ -64,12 +64,13 @@ export function PortraitEarrings({
         className={SWAY[earrings] === undefined ? undefined : `portrait-swing-${side}`}
         style={{ "--sway": SWAY[earrings] } as CSSProperties}
       >
+        {/* At the tip of the lobe, so an earbud leaves it free. */}
         {earrings === "stud" && (
-          <>
+          <g transform="translate(-1 6)">
             <circle r="6.8" fill={shade} stroke={INK} strokeWidth="3" />
             <circle r="4" fill={base} />
             <path d="M-2.2 -1.2L-1 -2.2" {...shine} strokeWidth="1.8" />
-          </>
+          </g>
         )}
         {earrings === "hoop" && layer === "back" && wire(HOOP.back, 6.5, 2.5, shade)}
         {earrings === "hoop" && layer === "front" && (

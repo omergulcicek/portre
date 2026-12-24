@@ -184,8 +184,8 @@ export function PortraitHeadwear({ headwear, color, fit, cheeks }: PortraitHeadw
             {...line}
           />
           <path d={fitHat("M126 122L140 58", fit)} {...fold} />
-          {/* The cord starts at the middle of the flat top and drops over the side. */}
-          <path d={fitHat("M200 32C236 26 262 34 266 62", fit)} fill="none" {...line} />
+          {/* The cord leaves the top edge along its own line, so it never cuts into the felt. */}
+          <path d={fitHat("M225 30.9C246 31.9 265 38 266 62", fit)} fill="none" {...line} />
           <g className="portrait-swing-left" style={tassel}>
             <path
               d={fitHat("M260 66L272 66L279 112Q267 118 255 112Z", fit)}

@@ -34,6 +34,10 @@ export function PortraitMouth({ expression: e, beard, shade, clipId }: PortraitM
     beard === "circle" ? 0 : Math.max(0, 0.7 - (e.mouthLower - e.mouthUpper + wave) / 10 - e.cheeks)
   const shape = `M${left} ${e.mouthLeft}C${innerLeft} ${e.mouthUpper - wave} ${innerRight} ${e.mouthUpper + wave} ${right} ${e.mouthRight}C${innerRight} ${e.mouthLower + wave} ${innerLeft} ${e.mouthLower - wave} ${left} ${e.mouthLeft}Z`
 
+  // The same outline with its lower edge pulled up, so the teeth come and go from the upper lip.
+  const edge = e.mouthUpper + (e.mouthLower - e.mouthUpper) * e.teeth
+  const teeth = `M${left} ${e.mouthLeft}C${innerLeft} ${e.mouthUpper - wave} ${innerRight} ${e.mouthUpper + wave} ${right} ${e.mouthRight}C${innerRight} ${edge + wave} ${innerLeft} ${edge - wave} ${left} ${e.mouthLeft}Z`
+
   return (
     <g transform={FITS[beard]}>
       <path d={shape} fill="#8c2f3b" />
@@ -62,6 +66,7 @@ export function PortraitMouth({ expression: e, beard, shade, clipId }: PortraitM
           />
         </>
       )}
+      {e.teeth > 0 && <path d={teeth} fill="#fff" />}
       <path
         d={shape}
         fill="none"

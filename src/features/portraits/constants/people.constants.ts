@@ -4,15 +4,15 @@
  * fez. Neighbours have different backgrounds. Put a new portrait in its place, not at the end.
  */
 export const PEOPLE = [
-  { name: "Erkam", code: "b1200111504302000200" },
-  { name: "Poyraz", code: "b0120112604432000200" },
-  { name: "Onuralp", code: "b1190111502052000200" },
-  { name: "Ender", code: "b1125111727617000220" },
-  { name: "FKA", code: "b1120111636741000220" },
-  { name: "Ömer", code: "b0021142707755000230" },
-  { name: "Asya", code: "b0181110003422003500" },
-  { name: "Merve", code: "b10c2210001732210200" },
-  { name: "Pınar", code: "b10c1230001702000200" },
-  { name: "Gamze", code: "b11d0210001722030100" },
-  { name: "Yıldız", code: "b00e1251000742240100" }
+  { name: "Erkam", code: "a1100111504302000200" },
+  { name: "Poyraz", code: "a0120112604432000200" },
+  { name: "Onuralp", code: "a1190111502052000200" },
+  { name: "Ender", code: "a1125111727617000220" },
+  { name: "FKA", code: "a1120111636741000220" },
+  { name: "Ömer", code: "a0121142707755000230" },
+  { name: "Asya", code: "a0181110003422003500" },
+  { name: "Merve", code: "a10c2210001732210200" },
+  { name: "Pınar", code: "a10c1230001702000200" },
+  { name: "Gamze", code: "a11d0210001722030100" },
+  { name: "Yıldız", code: "a00e1251000742240100" }
 ] as const satisfies readonly { name: string; code: string }[]

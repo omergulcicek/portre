@@ -24,6 +24,8 @@ import type { PartName, Portrait as PortraitData } from "@/features/portraits/ty
 type PartPickerProps = {
   part: PartName
   portrait: PortraitData
+  /** Off while the ghost shows: nothing is selected, so the first choice is always a change. */
+  chosen?: boolean
   onChange: (portrait: PortraitData) => void
 }
 
@@ -44,7 +46,7 @@ const SWATCHES: Partial<Record<PartName, Record<string, string>>> = {
  * Colors show as swatches; shapes show the visitor's own portrait wearing that option. An option
  * that would change nothing stays in its place, gray and disabled, so the page never moves.
  */
-export function PartPicker({ part, portrait, onChange }: PartPickerProps) {
+export function PartPicker({ part, portrait, chosen = true, onChange }: PartPickerProps) {
   const name = useId()
   const swatches = SWATCHES[part]
   const labels: Record<string, () => string> = OPTION_LABELS[part]
@@ -83,7 +85,7 @@ export function PartPicker({ part, portrait, onChange }: PartPickerProps) {
                 type="radio"
                 name={name}
                 // The choice stays in the code, and shows again as soon as it can be seen.
-                checked={!hidden && !reason && portrait[part] === option}
+                checked={chosen && !hidden && !reason && portrait[part] === option}
                 disabled={reason !== undefined}
                 onChange={() => onChange(preview)}
                 aria-label={labels[option]?.()}

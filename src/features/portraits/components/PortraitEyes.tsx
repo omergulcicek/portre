@@ -9,6 +9,7 @@ type PortraitEyesProps = {
   color: Portrait["eyeColor"]
   expression: Expression
   animated: boolean
+  blink: boolean
   clipId: string
 }
 
@@ -17,8 +18,17 @@ const OPEN_HEIGHT = 54
 /** Half circles that keep growing, small enough to stay inside the outline of the eye. */
 const SPIRAL = "M1 0A2.5 2.5 0 0 1 -4 0A6 6 0 0 1 8 0A10 10 0 0 1 -12 0"
 
-export function PortraitEyes({ eyes, color, expression: e, animated, clipId }: PortraitEyesProps) {
+export function PortraitEyes({
+  eyes,
+  color,
+  expression: e,
+  animated,
+  blink,
+  clipId
+}: PortraitEyesProps) {
   const isDot = eyes === "dot"
+  // The eyes of a preview are open and look ahead, so nothing sticks out of them.
+  const clipped = animated || e.irisX !== 0 || e.irisY !== 0
   const line = {
     stroke: INK,
     strokeLinecap: "round" as const,
@@ -26,7 +36,7 @@ export function PortraitEyes({ eyes, color, expression: e, animated, clipId }: P
   }
 
   return (
-    <g className={animated ? "portrait-blink" : undefined}>
+    <g className={animated && blink ? "portrait-blink" : undefined}>
       {[166, 234].map((x) => {
         const wink = x > 200 ? e.wink : 0
         const upper = e.eyeUpper + (-16 - e.eyeUpper) * wink
@@ -46,14 +56,13 @@ export function PortraitEyes({ eyes, color, expression: e, animated, clipId }: P
             key={x}
             transform={`translate(${x + irisX * look} ${197 + e.irisY * look}) scale(${e.eyeSize})`}
           >
-            {/* The eyes of a preview are open and look ahead, so nothing sticks out of them. */}
-            {animated && (
+            {clipped && (
               <clipPath id={`${clipId}-${x}`}>
                 <path d={shape} />
               </clipPath>
             )}
             <path d={shape} fill={isDot ? INK : "#fff"} opacity={isDot ? 1 - e.dizzy : 1} />
-            <g clipPath={animated ? `url(#${clipId}-${x})` : undefined}>
+            <g clipPath={clipped ? `url(#${clipId}-${x})` : undefined}>
               <g
                 className="portrait-gaze"
                 style={{ "--gaze": e.gaze } as CSSProperties}

@@ -13,19 +13,24 @@ export type ClickAnswer = "wink" | "happy" | "surprised" | "dizzy"
 export type ExpressionName =
   | ClickAnswer
   | "calm"
+  | "sheepish"
   | "smile"
   | "thoughtful"
   | "curious"
   | "puffed"
-  | "blowing"
+  | "startled"
+  | "blinking"
   | "groove"
   | "blissful"
 
 /** Where the eyes go on their own. Without a look they follow the pointer. */
 export type LookName = "ahead" | "up" | "down" | "aside" | "inward"
 
-/** Something small that comes and goes around the head. */
-export type EffectName = "breath" | "confetti"
+/** Something small that comes and goes around the head, or out of the mouth. */
+export type Effect =
+  | { name: "confetti" | "bubble" }
+  /** `size` is how big the bubble was, from 0 to 1. */
+  | { name: "bubbleShrink" | "pop"; size: number }
 
 /** What keeps a choice from showing on the portrait. */
 export type UnavailableReason =

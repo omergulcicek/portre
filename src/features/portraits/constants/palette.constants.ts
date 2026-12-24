@@ -6,6 +6,9 @@ export const INK = "#211a27"
 /** Headphones, earbuds, hair ties and cords. */
 export const OFF_WHITE = "#f6f3ee"
 
+/** Stronger than the pink of a background or a headscarf, so the bubble stands out from both. */
+export const GUM = "#fb7ba8"
+
 type Tone = { base: string; shade: string }
 
 /** Colors that hats, clothes, hair and jewelry have in common, so they match when worn together. */
@@ -19,7 +22,7 @@ const CREAM = "#f7ead3"
 
 /** Even steps from light to dark. The shade is also the blush, so it stays warm on dark skin. */
 export const SKIN_TONES: Record<Portrait["skin"], Tone> = {
-  porcelain: { base: "#fee3d4", shade: "#f6aa9f" },
+  porcelain: { base: "#fdd8c0", shade: "#f3a090" },
   peach: { base: "#fac8a2", shade: "#ee907b" },
   honey: { base: "#e5a975", shade: "#d06f54" },
   caramel: { base: "#c7885b", shade: "#ae5140" },

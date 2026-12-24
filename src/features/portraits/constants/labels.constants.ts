@@ -16,6 +16,7 @@ export const PART_LABELS: Record<PartName, Label> = {
   eyes: m.part_eyes,
   eyeColor: m.part_eye_color,
   nose: m.part_nose,
+  mouth: m.part_mouth,
   beard: m.part_beard,
   glasses: m.part_glasses,
   clothes: m.part_clothes,
@@ -77,6 +78,12 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     gray: m.color_gray
   },
   nose: { button: m.nose_button, long: m.nose_long, wide: m.nose_wide },
+  mouth: {
+    flat: m.mouth_flat,
+    smile: m.mouth_smile,
+    smirk: m.mouth_smirk,
+    grin: m.mouth_grin
+  },
   beard: {
     none: m.option_none,
     stubble: m.beard_stubble,
