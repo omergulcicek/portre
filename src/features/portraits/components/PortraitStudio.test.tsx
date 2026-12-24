@@ -1,0 +1,286 @@
+import { fireEvent, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { expect, it, vi } from "vitest"
+
+import { Portrait } from "@/features/portraits/components/Portrait"
+import { PortraitBeard } from "@/features/portraits/components/PortraitBeard"
+import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
+import { EXPRESSIONS } from "@/features/portraits/constants/expressions.constants"
+import { PARTS } from "@/features/portraits/constants/parts.constants"
+import {
+  decodePortrait,
+  DEFAULT_PORTRAIT,
+  encodePortrait
+} from "@/features/portraits/helpers/portrait-code"
+import * as m from "@/paraglide/messages.js"
+import { renderWithProviders } from "@/test/render"
+
+const lastPortrait = (onCodeChange: ReturnType<typeof vi.fn<(code: string) => void>>) =>
+  decodePortrait(onCodeChange.mock.lastCall?.[0])
+
+it("puts the headscarf on from the clothes tab and keeps the hair for later", async () => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, hair: "long" })
+  renderWithProviders(<PortraitStudio code={code} onCodeChange={onCodeChange} />)
+
+  await user.click(screen.getByRole("tab", { name: "Clothes" }))
+  await user.click(await screen.findByRole("radio", { name: "Headscarf" }))
+
+  expect(lastPortrait(onCodeChange)).toMatchObject({ headwear: "headscarf", hair: "long" })
+})
+
+it.each([
+  ["Fez", "fez", "red"],
+  ["Turban", "turban", "white"],
+  ["Beanie", "beanie", "navy"]
+])("puts the %s on in the color it is known for, if any", async (name, headwear, headwearColor) => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, headwear: "cap", headwearColor: "navy" })
+  renderWithProviders(<PortraitStudio code={code} onCodeChange={onCodeChange} />)
+
+  await user.click(screen.getByRole("tab", { name: "Clothes" }))
+  await user.click(await screen.findByRole("radio", { name }))
+
+  expect(lastPortrait(onCodeChange)).toMatchObject({ headwear, headwearColor })
+})
+
+it("takes the headscarf off when a hairstyle is picked, even the one under it", async () => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, headwear: "headscarf" })
+  renderWithProviders(<PortraitStudio code={code} onCodeChange={onCodeChange} />)
+
+  await user.click(screen.getByRole("tab", { name: "Hair" }))
+  await user.click(await screen.findByRole("radio", { name: "Short" }))
+
+  expect(lastPortrait(onCodeChange)).toMatchObject({ headwear: "none", hair: "short" })
+})
+
+it("grays out jewelry and earbuds under a headscarf, but not headphones around the neck", async () => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  const code = encodePortrait({
+    ...DEFAULT_PORTRAIT,
+    headwear: "headscarf",
+    earrings: "hoop",
+    headphones: "earbuds"
+  })
+  const { rerender } = renderWithProviders(
+    <PortraitStudio code={code} onCodeChange={onCodeChange} />
+  )
+
+  await user.click(screen.getByRole("tab", { name: "Accessories" }))
+
+  const hoop = await screen.findByRole("radio", { name: "Hoops" })
+  expect(screen.getByRole("group", { name: "Earrings" })).toBeDisabled()
+  expect(hoop).toBeDisabled()
+  expect(hoop).not.toBeChecked()
+  expect(hoop).toHaveAccessibleDescription("Not available with a headscarf")
+  await user.click(hoop)
+  expect(onCodeChange).not.toHaveBeenCalled()
+
+  expect(screen.getByRole("group", { name: "Headphones" })).toBeEnabled()
+  const earbuds = screen.getByRole("radio", { name: "Wireless earbuds" })
+  expect(earbuds).toBeDisabled()
+  expect(earbuds).not.toBeChecked()
+  await user.click(screen.getByRole("radio", { name: "Headphones around the neck" }))
+  expect(lastPortrait(onCodeChange)).toMatchObject({
+    headwear: "headscarf",
+    headphones: "overEar",
+    earrings: "hoop"
+  })
+
+  const uncovered = encodePortrait({ ...decodePortrait(code), headwear: "none" })
+  rerender(<PortraitStudio code={uncovered} onCodeChange={onCodeChange} />)
+  expect(screen.getByRole("radio", { name: "Hoops" })).toBeChecked()
+  expect(screen.getByRole("radio", { name: "Wireless earbuds" })).toBeChecked()
+})
+
+it("keeps a beanie on when a hairstyle is picked, and takes a bonnet off", async () => {
+  const user = userEvent.setup()
+
+  for (const [headwear, expected] of [
+    ["beanie", "beanie"],
+    ["bonnet", "none"]
+  ] as const) {
+    const onCodeChange = vi.fn<(code: string) => void>()
+    const code = encodePortrait({ ...DEFAULT_PORTRAIT, headwear })
+    const { unmount } = renderWithProviders(
+      <PortraitStudio code={code} onCodeChange={onCodeChange} />
+    )
+
+    await user.click(screen.getByRole("tab", { name: "Hair" }))
+    await user.click(await screen.findByRole("radio", { name: "Long" }))
+
+    expect(lastPortrait(onCodeChange)).toMatchObject({ headwear: expected, hair: "long" })
+    unmount()
+  }
+})
+
+it("shows a low ponytail under a bonnet, and takes the bonnet off for any other hairstyle", async () => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, headwear: "bonnet", hair: "lowPonytail" })
+  renderWithProviders(<PortraitStudio code={code} onCodeChange={onCodeChange} />)
+
+  await user.click(screen.getByRole("tab", { name: "Hair" }))
+  expect(await screen.findByRole("radio", { name: "Low ponytail" })).toBeChecked()
+  await user.click(screen.getByRole("radio", { name: "Long" }))
+
+  expect(lastPortrait(onCodeChange)).toMatchObject({ headwear: "none", hair: "long" })
+})
+
+it("grays out the hairpin with a cap, and offers earrings with headphones around the neck", async () => {
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, headwear: "cap", headphones: "overEar" })
+  renderWithProviders(<PortraitStudio code={code} onCodeChange={vi.fn()} />)
+
+  await user.click(screen.getByRole("tab", { name: "Accessories" }))
+
+  expect(await screen.findByRole("group", { name: "Earrings" })).toBeEnabled()
+  expect(screen.getByRole("group", { name: "Hairpin" })).toBeDisabled()
+})
+
+it("keeps every section in its place, whatever the portrait wears", async () => {
+  const user = userEvent.setup()
+  const plain = { ...DEFAULT_PORTRAIT, hair: "bald", eyes: "dot" } as const
+  const sections = async (portrait: typeof DEFAULT_PORTRAIT) => {
+    const { unmount } = renderWithProviders(
+      <PortraitStudio code={encodePortrait(portrait)} onCodeChange={vi.fn()} />
+    )
+    const counts: string[] = []
+    for (const tab of ["Face", "Hair", "Clothes", "Accessories"]) {
+      await user.click(screen.getByRole("tab", { name: tab }))
+      const panel = await screen.findByRole("tabpanel", { name: tab })
+      const groups = within(panel).getAllByRole("group")
+      counts.push(...groups.map((group) => String(within(group).getAllByRole("radio").length)))
+    }
+    unmount()
+    return counts
+  }
+
+  const expected = await sections(DEFAULT_PORTRAIT)
+  expect(expected).toHaveLength(Object.keys(PARTS).length)
+  expect(await sections(plain)).toEqual(expected)
+  expect(await sections({ ...plain, headwear: "headscarf" })).toEqual(expected)
+})
+
+it("grays out the eye color while the eyes are dots and brings it back with other eyes", async () => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, eyes: "dot", eyeColor: "green" })
+  const { rerender } = renderWithProviders(
+    <PortraitStudio code={code} onCodeChange={onCodeChange} />
+  )
+
+  expect(screen.getByRole("group", { name: "Eye color" })).toBeDisabled()
+  expect(screen.getByRole("radio", { name: "Green" })).not.toBeChecked()
+
+  await user.click(
+    within(screen.getByRole("group", { name: "Eyes" })).getByRole("radio", { name: "Round" })
+  )
+  const next = onCodeChange.mock.lastCall?.[0]
+  expect(decodePortrait(next)).toMatchObject({ eyes: "round", eyeColor: "green" })
+
+  rerender(<PortraitStudio code={next} onCodeChange={onCodeChange} />)
+  expect(screen.getByRole("group", { name: "Eye color" })).toBeEnabled()
+  const colors = within(screen.getByRole("group", { name: "Eye color" }))
+  expect(colors.getByRole("radio", { name: "Green" })).toBeChecked()
+})
+
+it("grays out the face shape and the clothes under a headscarf", async () => {
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, headwear: "headscarf" })
+  renderWithProviders(<PortraitStudio code={code} onCodeChange={vi.fn()} />)
+
+  expect(screen.getByRole("group", { name: "Skin" })).toBeEnabled()
+  expect(screen.getByRole("group", { name: "Face" })).toBeDisabled()
+
+  await user.click(screen.getByRole("tab", { name: "Clothes" }))
+  expect(await screen.findByRole("group", { name: "Clothes color" })).toBeEnabled()
+  expect(screen.getByRole("group", { name: "Clothes" })).toBeDisabled()
+})
+
+it.each(PARTS.beard)("offers every face shape with this beard: %s", async (beard) => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, beard })
+  renderWithProviders(<PortraitStudio code={code} onCodeChange={onCodeChange} />)
+
+  const faces = within(screen.getByRole("group", { name: "Face" })).getAllByRole("radio")
+  expect(faces).toHaveLength(PARTS.face.length)
+  expect(faces[0]).toBeChecked()
+
+  for (const [index, face] of PARTS.face.entries()) {
+    const option = faces[index]
+    if (index === 0 || !option) continue
+    await user.click(option)
+    expect(lastPortrait(onCodeChange)).toMatchObject({ face, beard })
+  }
+})
+
+it("draws a full beard in another shape on every face", () => {
+  const outlines = PARTS.face.map((face) => {
+    const { container, unmount } = renderWithProviders(
+      <svg>
+        <PortraitBeard
+          beard="full"
+          color="black"
+          face={face}
+          expression={EXPRESSIONS.calm}
+          layer="beard"
+        />
+      </svg>
+    )
+    const outline = container.querySelector("path")?.getAttribute("d")
+    unmount()
+    return outline
+  })
+
+  expect(new Set(outlines).size).toBe(PARTS.face.length)
+})
+
+it("jumps part by part on a click, only in the big portrait, and not with reduced motion", () => {
+  const animate = vi.fn<Element["animate"]>()
+  const moved = () => animate.mock.contexts as Element[]
+  Element.prototype.animate = animate
+  const matchMedia = vi.spyOn(window, "matchMedia")
+  const media = window.matchMedia("")
+  try {
+    for (const reduced of [true, false]) {
+      matchMedia.mockReturnValue({ ...media, matches: reduced })
+      const { unmount } = renderWithProviders(
+        <PortraitStudio code={encodePortrait(DEFAULT_PORTRAIT)} onCodeChange={vi.fn()} />
+      )
+      const button = screen.getByRole("button", { name: m.studio_portrait_label() })
+      fireEvent.click(button)
+      if (reduced) expect(moved()).toHaveLength(0)
+      else {
+        const parts = new Set(moved().map((element) => element.classList[0]))
+        expect(parts).toContain("portrait-character")
+        expect(parts).toContain("portrait-head")
+        expect(parts).toContain("portrait-hair")
+        expect(moved().every((element) => button.contains(element))).toBe(true)
+      }
+      unmount()
+    }
+  } finally {
+    matchMedia.mockRestore()
+    Reflect.deleteProperty(Element.prototype, "animate")
+  }
+})
+
+it("draws the headscarf over a covered top when the clothes are sleeveless", () => {
+  const draw = (clothes: "sleeveless" | "tee") => {
+    const { container, unmount } = renderWithProviders(
+      <Portrait portrait={{ ...DEFAULT_PORTRAIT, headwear: "headscarf", clothes }} />
+    )
+    const paths = Array.from(container.querySelectorAll("path"), (path) => path.getAttribute("d"))
+    unmount()
+    return paths
+  }
+
+  expect(draw("sleeveless")).toEqual(draw("tee"))
+})
