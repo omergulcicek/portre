@@ -12,14 +12,26 @@ const defaultSeo = {
   creator: siteConfig.name,
   openGraph: {
     type: "website",
-    siteName: siteConfig.name,
-    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: siteConfig.name }]
+    siteName: siteConfig.name
   },
   twitter: {
-    card: "summary_large_image",
-    images: [siteConfig.ogImage]
+    card: "summary_large_image"
   }
 } as const
+
+/** The 1200 x 630 image of a shared link. A deeper route can replace the one of the root route. */
+export function shareImageMeta(path: string, alt: string) {
+  const image = `${siteConfig.url}${path}`
+
+  return [
+    { property: "og:image", content: image },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: alt },
+    { name: "twitter:image", content: image },
+    { name: "twitter:image:alt", content: alt }
+  ]
+}
 
 /** Flatten `defaultSeo` into TanStack Router `head().meta` entries. */
 export function seoHeadMeta() {
@@ -27,6 +39,7 @@ export function seoHeadMeta() {
   const twitter = defaultSeo.twitter
   const title = m.site_title()
   const description = m.site_description()
+  const locale = getLocale()
 
   return [
     { title },
@@ -35,14 +48,13 @@ export function seoHeadMeta() {
     { name: "creator", content: defaultSeo.creator },
     { name: "robots", content: "index, follow" },
     { property: "og:type", content: og.type },
-    { property: "og:locale", content: OG_LOCALES[getLocale()] },
+    { property: "og:locale", content: OG_LOCALES[locale] },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:site_name", content: og.siteName },
-    { property: "og:image", content: og.images[0].url },
     { name: "twitter:card", content: twitter.card },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { name: "twitter:image", content: twitter.images[0] }
+    ...shareImageMeta(`/og-${locale}.png`, m.site_image_alt())
   ]
 }

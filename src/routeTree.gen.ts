@@ -13,6 +13,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SiteDotwebmanifestRouteImport } from './routes/site[.]webmanifest'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LangChar125RouteImport } from './routes/{-$lang}'
+import { Route as OgChar123codeChar125DotpngRouteImport } from './routes/og/{$code}[.]png'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -35,6 +36,12 @@ const Char123LangChar125Route = Char123LangChar125RouteImport.update({
   path: '/{-$lang}',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgChar123codeChar125DotpngRoute =
+  OgChar123codeChar125DotpngRouteImport.update({
+    id: '/og/{$code}.png',
+    path: '/og/{$code}.png',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -46,12 +53,14 @@ export interface FileRoutesByFullPath {
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$lang}': typeof Char123LangChar125RouteWithChildren
+  '/og/{$code}.png': typeof OgChar123codeChar125DotpngRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
 }
 export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/og/{$code}.png': typeof OgChar123codeChar125DotpngRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
 }
 export interface FileRoutesById {
@@ -60,6 +69,7 @@ export interface FileRoutesById {
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$lang}': typeof Char123LangChar125RouteWithChildren
+  '/og/{$code}.png': typeof OgChar123codeChar125DotpngRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
 }
 export interface FileRouteTypes {
@@ -69,15 +79,22 @@ export interface FileRouteTypes {
     | '/site.webmanifest'
     | '/sitemap.xml'
     | '/{-$lang}'
+    | '/og/{$code}.png'
     | '/{-$lang}/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/robots.txt' | '/site.webmanifest' | '/sitemap.xml' | '/{-$lang}'
+  to:
+    | '/robots.txt'
+    | '/site.webmanifest'
+    | '/sitemap.xml'
+    | '/og/{$code}.png'
+    | '/{-$lang}'
   id:
     | '__root__'
     | '/robots.txt'
     | '/site.webmanifest'
     | '/sitemap.xml'
     | '/{-$lang}'
+    | '/og/{$code}.png'
     | '/{-$lang}/'
   fileRoutesById: FileRoutesById
 }
@@ -86,6 +103,7 @@ export interface RootRouteChildren {
   SiteDotwebmanifestRoute: typeof SiteDotwebmanifestRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char123LangChar125Route: typeof Char123LangChar125RouteWithChildren
+  OgChar123codeChar125DotpngRoute: typeof OgChar123codeChar125DotpngRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -118,6 +136,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LangChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/{$code}.png': {
+      id: '/og/{$code}.png'
+      path: '/og/{$code}.png'
+      fullPath: '/og/{$code}.png'
+      preLoaderRoute: typeof OgChar123codeChar125DotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$lang}/': {
       id: '/{-$lang}/'
       path: '/'
@@ -144,6 +169,7 @@ const rootRouteChildren: RootRouteChildren = {
   SiteDotwebmanifestRoute: SiteDotwebmanifestRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   Char123LangChar125Route: Char123LangChar125RouteWithChildren,
+  OgChar123codeChar125DotpngRoute: OgChar123codeChar125DotpngRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
