@@ -1,7 +1,4 @@
-import { TanStackDevtools } from "@tanstack/react-devtools"
-import type { QueryClient } from "@tanstack/react-query"
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router"
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router"
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url"
 import interCss from "@fontsource-variable/inter/index.css?url"
 
@@ -9,7 +6,6 @@ import { seoHeadMeta } from "@/config/seo.config"
 
 import appCss from "@/styles/tailwind.css?url"
 
-import TanStackQueryDevtools from "@/providers/devtools"
 import { Providers } from "@/providers/Providers"
 
 import { DefaultCatchBoundary } from "@/components/shared/DefaultCatchBoundary"
@@ -17,11 +13,7 @@ import { NotFound } from "@/components/shared/NotFound"
 import { SiteHeader } from "@/components/shared/SiteHeader"
 import { getLocale } from "@/paraglide/runtime.js"
 
-interface RouterContext {
-  queryClient: QueryClient
-}
-
-export const Route = createRootRouteWithContext<RouterContext>()({
+export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -39,9 +31,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         crossOrigin: "anonymous"
       },
       { rel: "stylesheet", href: interCss },
-      { rel: "icon", href: "/logo.webp" },
-      { rel: "apple-touch-icon", href: "/logo.webp" },
-      { rel: "manifest", href: "/site.webmanifest" }
+      // Browsers cache icons for a long time: raise `v` here and in the manifest when the drawing changes.
+      { rel: "icon", href: "/favicon.ico?v=8", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { rel: "icon", href: "/logo.webp?v=8", type: "image/webp", sizes: "96x96" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=8", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest?v=8" }
     ]
   }),
   errorComponent: DefaultCatchBoundary,
@@ -68,18 +62,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="flex min-h-full flex-col font-sans antialiased" suppressHydrationWarning>
         {children}
-        {import.meta.env.DEV ? (
-          <TanStackDevtools
-            config={{ position: "bottom-right" }}
-            plugins={[
-              {
-                name: "TanStack Router",
-                render: <TanStackRouterDevtoolsPanel />
-              },
-              TanStackQueryDevtools
-            ]}
-          />
-        ) : null}
         <Scripts />
       </body>
     </html>

@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton"
 
-/** Route-level pending UI (TanStack equivalent of Next.js `loading.tsx`). */
+/** Shows while the code of a route is still loading. */
 export function Pending() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center gap-4 px-6 py-24">

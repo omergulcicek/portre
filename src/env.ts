@@ -1,4 +1,4 @@
-import { z } from "zod"
+import * as z from "zod/mini"
 
 /**
  * Type-safe environment variable schema.
@@ -6,15 +6,16 @@ import { z } from "zod"
  * Client-exposed variables MUST be prefixed with `VITE_` (Vite inlines these
  * at build time). Server-only variables have no prefix and must never be
  * read via `import.meta.env` on the client.
+ *
+ * This file reaches the browser, so it uses the small build of Zod.
  */
 const serverSchema = z.object({
-  NODE_ENV: z.enum(["development", "production", "test"]).default("development")
+  NODE_ENV: z._default(z.enum(["development", "production", "test"]), "development")
 })
 
 const clientSchema = z.object({
-  VITE_APP_URL: z.url().default("http://localhost:3000"),
-  VITE_API_URL: z.url().default("https://dummyjson.com"),
-  VITE_APP_NAME: z.string().min(1).default("ViraStack Start - TanStack Edition")
+  VITE_APP_URL: z._default(z.url(), "http://localhost:3000"),
+  VITE_APP_NAME: z._default(z.string().check(z.minLength(1)), "Portre")
 })
 
 function readEnv(key: string): string | undefined {
@@ -30,7 +31,6 @@ const serverParsed = serverSchema.safeParse({
 
 const clientParsed = clientSchema.safeParse({
   VITE_APP_URL: readEnv("VITE_APP_URL"),
-  VITE_API_URL: readEnv("VITE_API_URL"),
   VITE_APP_NAME: readEnv("VITE_APP_NAME")
 })
 

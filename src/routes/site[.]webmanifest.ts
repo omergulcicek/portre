@@ -13,13 +13,22 @@ export const Route = createFileRoute("/site.webmanifest")({
           start_url: "/",
           display: "standalone",
           background_color: "#ffffff",
-          theme_color: "#ffffff",
-          // FIXME: add 192x192 and 512x512 icons to make the app installable.
+          theme_color: "#a5e3de",
           icons: [
             {
-              src: "/logo.webp",
+              src: "/logo.webp?v=8",
               sizes: "96x96",
               type: "image/webp"
+            },
+            {
+              src: "/icon-192.png?v=8",
+              sizes: "192x192",
+              type: "image/png"
+            },
+            {
+              src: "/icon-512.png?v=8",
+              sizes: "512x512",
+              type: "image/png"
             }
           ]
         }
