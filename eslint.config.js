@@ -98,6 +98,7 @@ export default [
       "src/routeTree.gen.ts",
       "src/paraglide/**",
       "dist/**",
+      "docs/**",
       ".tanstack/**",
       ".output/**"
     ]
