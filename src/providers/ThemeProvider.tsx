@@ -30,7 +30,7 @@ function readTheme(storageKey: string, defaultTheme: Theme): Theme {
   return stored === "light" || stored === "dark" || stored === "system" ? stored : defaultTheme
 }
 
-const THEME_CHANGE_EVENT = "virastack:theme-change"
+const THEME_CHANGE_EVENT = "portre:theme-change"
 const DARK_QUERY = "(prefers-color-scheme: dark)"
 
 function subscribeToTheme(onChange: () => void) {

@@ -1,8 +1,7 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start"
 
 /**
- * Baseline security headers (parity with the Next.js template's `headers()`).
- * Extend or replace when you add CSP / auth middleware.
+ * Baseline security headers. Extend or replace when you add CSP / auth middleware.
  */
 const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => {
   const result = await next()

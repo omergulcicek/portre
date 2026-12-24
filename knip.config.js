@@ -3,22 +3,23 @@ const config = {
   entry: ["src/router.tsx", "src/start.ts", "src/server.ts", "src/routes/**/*.{ts,tsx}"],
   project: ["src/**/*.{ts,tsx,js,jsx}"],
   ignore: [
-    "src/components/ui/**",
     // components.json points shadcn at this file.
-    "src/lib/utils.ts",
-    // Used by features from `virastack add`.
-    "src/test/render.tsx"
+    "src/lib/utils.ts"
   ],
-  // Features from `virastack add` use these.
   ignoreDependencies: [
+    // Imported from tailwind.css; knip does not follow CSS imports.
     "tailwindcss",
     "tw-animate-css",
-    // Imported from tailwind.css; knip does not follow CSS imports.
     "shadcn",
-    "react-hook-form",
+    // Left from the starter and used nowhere. Take them out of package.json and of this list.
     "@hookform/resolvers",
-    "zustand",
-    "@testing-library/user-event"
+    "@tanstack/react-query",
+    "@tanstack/react-router-ssr-query",
+    "msw",
+    "react-hook-form",
+    "sonner",
+    "usehooks-ts",
+    "zustand"
   ],
   rules: {
     dependencies: "error",
