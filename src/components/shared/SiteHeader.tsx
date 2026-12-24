@@ -7,7 +7,6 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { GithubIcon } from "@/components/shared/GithubIcon"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
-import { Logo } from "@/components/shared/Logo"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 import { buttonVariants } from "@/components/ui/button"
 import * as m from "@/paraglide/messages.js"
@@ -19,9 +18,8 @@ export function SiteHeader() {
         <Link
           to="/{-$lang}"
           params={{ lang: getLangParam() }}
-          className="flex items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="flex h-10 items-center rounded-md text-xl font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <Logo className="size-10" />
           {siteConfig.shortName}
         </Link>
         <div className="flex items-center gap-1">

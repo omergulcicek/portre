@@ -17,21 +17,21 @@ function renderAt(initialPath: string, searchParams = "") {
 afterEach(() => window.history.replaceState({}, "", "/"))
 
 it("goes from English to Turkish in one click and keeps the portrait", async () => {
-  renderAt("/", "?p=b010203")
+  renderAt("/", "?p=a010203")
 
   const link = await screen.findByRole("link", { name: "TR: Switch to Turkish" })
 
   expect(link).toHaveTextContent(/^TR$/)
-  expect(link).toHaveAttribute("href", "/tr?p=b010203")
+  expect(link).toHaveAttribute("href", "/tr?p=a010203")
 })
 
 it("goes from Turkish to English in one click and keeps the portrait", async () => {
-  renderAt("/tr", "?p=b010203")
+  renderAt("/tr", "?p=a010203")
 
   const link = await screen.findByRole("link", { name: "EN: İngilizceye geç" })
 
   expect(link).toHaveTextContent(/^EN$/)
-  expect(link).toHaveAttribute("href", "/?p=b010203")
+  expect(link).toHaveAttribute("href", "/?p=a010203")
 })
 
 it("adds no empty query when no portrait is picked yet", async () => {

@@ -7,7 +7,11 @@ import { expect, it } from "vitest"
 import { PortraitPeople } from "@/features/portraits/components/PortraitPeople"
 import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
 import { PEOPLE } from "@/features/portraits/constants/people.constants"
-import { decodePortrait, encodePortrait } from "@/features/portraits/helpers/portrait-code"
+import {
+  decodePortrait,
+  DEFAULT_PORTRAIT,
+  encodePortrait
+} from "@/features/portraits/helpers/portrait-code"
 import { renderWithProviders } from "@/test/render"
 
 function Page() {
@@ -23,11 +27,11 @@ const option = (group: string, name: string) =>
   within(screen.getByRole("group", { name: group })).getByRole("radio", { name })
 
 it.each(PEOPLE)("has a valid code for $name", ({ code }) => {
-  expect(encodePortrait(decodePortrait(code))).toBe(code)
+  expect(encodePortrait(decodePortrait(code) ?? DEFAULT_PORTRAIT)).toBe(code)
 })
 
 it("gives everyone their own beard", () => {
-  const beards = PEOPLE.map(({ name, code }) => [name, decodePortrait(code).beard])
+  const beards = PEOPLE.map(({ name, code }) => [name, decodePortrait(code)?.beard])
 
   expect(Object.fromEntries(beards)).toEqual({
     Ömer: "short",
@@ -58,4 +62,10 @@ it("opens the picked portrait in the studio, with its options selected in the ta
   await user.click(screen.getByRole("tab", { name: "Hair" }))
   await screen.findByRole("group", { name: "Hair" })
   expect(option("Hair", "Wavy")).toBeChecked()
+})
+
+it("marks nobody while the ghost shows", () => {
+  renderWithProviders(<PortraitPeople code="nobody-here" onPick={() => {}} />)
+
+  expect(screen.queryByRole("button", { pressed: true })).not.toBeInTheDocument()
 })

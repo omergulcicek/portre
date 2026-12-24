@@ -1,22 +1,21 @@
 import { useRef } from "react"
-import type { MouseEvent, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { ShuffleIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PartPicker } from "@/features/portraits/components/PartPicker"
-import { Portrait } from "@/features/portraits/components/Portrait"
-import { HOP_DURATION, hopFrames } from "@/features/portraits/helpers/hop"
+import { PortraitDownload } from "@/features/portraits/components/PortraitDownload"
+import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
 import {
   decodePortrait,
+  DEFAULT_PORTRAIT,
   encodePortrait,
   randomPortrait
 } from "@/features/portraits/helpers/portrait-code"
-import { prefersStill } from "@/features/portraits/helpers/prefers-still"
-import { usePress } from "@/features/portraits/hooks/use-press"
-import { useReactions } from "@/features/portraits/hooks/use-reactions"
-import { useSwing } from "@/features/portraits/hooks/use-swing"
+import { useLivePortrait } from "@/features/portraits/hooks/use-live-portrait"
+import { useShrink } from "@/features/portraits/hooks/use-shrink"
 import type { PartName, Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -25,12 +24,16 @@ type PortraitStudioProps = {
   onCodeChange: (code: string) => void
   /** Goes up by one every time the code is copied, and the portrait cheers. */
   copies?: number
-  /** Shown under the shuffle button. */
+  /** Shown after the options, over the whole width. */
   children?: ReactNode
 }
 
 const GROUPS: readonly { id: string; label: () => string; parts: readonly PartName[] }[] = [
-  { id: "face", label: m.part_face, parts: ["face", "skin", "eyes", "eyeColor", "nose", "beard"] },
+  {
+    id: "face",
+    label: m.part_face,
+    parts: ["face", "skin", "eyes", "eyeColor", "nose", "mouth", "beard"]
+  },
   { id: "hair", label: m.part_hair, parts: ["hair", "hairColor"] },
   {
     id: "clothes",
@@ -44,121 +47,124 @@ const GROUPS: readonly { id: string; label: () => string; parts: readonly PartNa
   }
 ]
 
-/** Only the character jumps; its frame and the page around it stay still. */
-function hop(frame: HTMLElement | null, side: number) {
-  if (prefersStill()) return
-  for (const [part, keyframes] of Object.entries(hopFrames(side))) {
-    for (const element of frame?.querySelectorAll(`.${part}`) ?? []) {
-      // Added to the movement there is, so a jump never cuts off another one.
-      element.animate(keyframes, { duration: HOP_DURATION, composite: "add" })
-    }
-  }
-}
-
-/** Where the button was clicked, from -1 (left) to 1 (right). A key press is in the middle. */
-function clickedSide({ detail, clientX, currentTarget }: MouseEvent<HTMLElement>) {
-  if (detail === 0) return 0
-  const { left, width } = currentTarget.getBoundingClientRect()
-  return Math.max(-1, Math.min(1, ((clientX - left) / width) * 2 - 1))
+/**
+ * In a small window the tabs stay on the screen while the options scroll. Another tab starts from
+ * its top, or a short one could show nothing but its empty end.
+ */
+function rewind(tabs: HTMLElement | null) {
+  const list = tabs?.querySelector("[role=tablist]")
+  if (!tabs || !list) return
+  const passed = list.getBoundingClientRect().top - tabs.getBoundingClientRect().top
+  if (passed > 0) window.scrollBy({ top: -passed, behavior: "instant" })
 }
 
 export function PortraitStudio({ code, onCodeChange, copies = 0, children }: PortraitStudioProps) {
-  const frame = useRef<HTMLButtonElement>(null)
-  const side = useRef(0)
+  const tabs = useRef<HTMLDivElement>(null)
   const portrait = decodePortrait(code)
-  const { expression, look, effect, setHovered, click, hold, release, letGo } = useReactions({
-    frame,
-    portrait,
-    copies,
-    onAnswer: (answer) => {
-      // A dizzy head already sways, a jump on top would be too much.
-      if (answer !== "dizzy") hop(frame.current, answer === "cheer" ? 0 : side.current)
-    }
-  })
-  const nudge = useSwing(frame, expression === "dizzy")
-  const press = usePress({
-    onClick: (event) => {
-      side.current = clickedSide(event)
-      click()
-      nudge(side.current)
-    },
-    onHold: hold,
-    onRelease: release,
-    onCancel: letGo
-  })
+  const { frame, face, press } = useLivePortrait<HTMLButtonElement>({ portrait, copies })
+  const stage = useShrink()
 
   const change = (next: PortraitData) => onCodeChange(encodePortrait(next))
 
   return (
-    <main className="mx-auto grid w-full max-w-5xl gap-6 px-4 pt-4 pb-12 sm:px-6 md:grid-cols-2 md:gap-14 md:pt-8">
-      {/* On a wide screen the portrait fills its column, unless the header, the button and two rows of
-          people need the height: the whole column fits in the window. On an even lower window it
-          scrolls with the page, or its end would stay out of reach for long. */}
-      <section className="flex flex-col items-center gap-6 md:self-start md:[@media(min-height:36rem)]:sticky md:[@media(min-height:36rem)]:top-8">
-        <h1 className="sr-only">{m.studio_title()}</h1>
-        <button
-          ref={frame}
-          type="button"
-          {...press}
-          onPointerEnter={() => setHovered(true)}
-          onPointerLeave={() => {
-            press.onPointerLeave()
-            setHovered(false)
-          }}
-          // Holding it on a phone selects nothing and opens no menu, and the page still scrolls.
-          className="w-full max-w-64 cursor-pointer touch-manipulation rounded-portrait-0 outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-4 focus-visible:ring-ring md:max-w-[max(11rem,100dvh-25rem)]"
-        >
-          <Portrait
-            portrait={portrait}
-            mood={expression}
-            look={look}
-            effect={effect}
-            animated
-            title={m.studio_portrait_label()}
-            className="w-full"
-          />
-        </button>
-        <Button
-          size="lg"
-          onClick={() => change(randomPortrait())}
-          className="h-11 rounded-2xl border-3 border-ink bg-turquoise font-semibold text-ink shadow-none hover:bg-turquoise-strong focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:bg-turquoise-strong"
-        >
-          <ShuffleIcon aria-hidden />
-          {m.studio_shuffle()}
-        </Button>
-        {children}
-      </section>
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-4 pb-12 [--mini:clamp(4rem,20svh,7rem)] sm:px-6 md:gap-12">
+      {/* The portrait stays in the window next to the options, and must stop before what follows them. On a
+          phone it stays over the ready-made portraits too, so there this box is not in the way. */}
+      <div className="max-md:contents md:portrait-columns md:gap-y-6 md:pt-[calc(var(--portrait)*0.261-1.5rem)] md:[--portrait:clamp(13rem,100dvh-10.5rem,var(--portrait-column))]">
+        {/* The background and the hair above it fill a square of `--portrait` together: 0.261 of it is for
+          the hair, and that room is always there. The background is level with the tabs. On a wide screen
+          it fills its column, unless the header and the buttons need the height: the whole column fits in
+          the window. */}
+        <section className="flex flex-col items-center gap-6 max-md:contents md:sticky md:top-[calc(var(--portrait)*0.261+0.25rem)] md:self-start">
+          <h1 className="sr-only">{m.studio_title()}</h1>
+          {/* On a phone it shrinks at the top while the options scroll. Its box keeps the full height, so
+            the page does not get shorter, and the background hides what scrolls behind it. It overlaps
+            the tab bar a little, or a thin line would show between them. */}
+          <div
+            ref={stage}
+            className="flex w-full justify-center max-md:pointer-events-none max-md:sticky max-md:top-2 max-md:z-20 max-md:h-64 max-md:shrink-0 max-md:[--portrait:max(var(--mini),16rem-var(--shrunk,0px))] max-md:before:absolute max-md:before:-inset-x-4 max-md:before:-top-2 max-md:before:h-[calc(var(--portrait)+1.125rem)] max-md:before:bg-background"
+          >
+            <button
+              ref={frame}
+              type="button"
+              {...press}
+              // Holding it on a phone selects nothing and opens no menu, and the page still scrolls.
+              className="pointer-events-auto relative w-full max-w-(--portrait) cursor-pointer touch-manipulation self-start rounded-[18.3%/24.8%] outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-4 focus-visible:ring-ring max-md:mt-[calc(var(--portrait)*0.261)]"
+            >
+              <PortraitOrGhost
+                portrait={portrait}
+                {...face}
+                animated
+                frame="open"
+                hem
+                title={portrait ? m.studio_portrait_label() : m.ghost_label()}
+                className="w-full"
+              />
+            </button>
+          </div>
+          {/* On a phone the background of the portrait covers the first 0.625rem of the gap. */}
+          <div className="relative mt-2.5 flex w-full justify-center gap-3">
+            {/* In the gap above the buttons, so it moves nothing when it comes and goes. */}
+            <p
+              role="status"
+              className="absolute inset-x-0 bottom-full pb-1.5 text-center text-sm font-medium md:pb-2 md:text-[0.8125rem] md:leading-4"
+            >
+              {!portrait && m.ghost_message()}
+            </p>
+            <Button
+              size="lg"
+              onClick={() => change(randomPortrait())}
+              className="h-11 rounded-2xl border-3 border-ink bg-turquoise font-semibold text-ink shadow-none hover:bg-turquoise-strong focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:bg-turquoise-strong max-md:scroll-mt-[calc(var(--mini)+2rem)]"
+            >
+              <ShuffleIcon aria-hidden />
+              {m.studio_shuffle()}
+            </Button>
+            <PortraitDownload portrait={portrait} />
+          </div>
+        </section>
 
-      {/* As tall as the fullest tab (Face from `lg` up, Accessories below), so the page below never
-          moves. Measure again after adding a part, or options that start a new row. */}
-      <Tabs
-        defaultValue="face"
-        className="min-h-270 min-w-0 gap-6 min-[360px]:min-h-230 lg:min-h-212"
-      >
-        <TabsList className="h-11 w-full shrink-0 rounded-2xl p-0">
-          {GROUPS.map(({ id, label }) => (
-            <TabsTrigger
+        {/* As tall as the fullest tab, Face, so the page below never moves. Measure again after adding a
+          part, or options that start a new row. */}
+        <Tabs
+          ref={tabs}
+          onValueChange={() => rewind(tabs.current)}
+          defaultValue="face"
+          className="min-h-293 min-w-0 gap-6 min-[360px]:min-h-253 md:max-[53rem]:min-h-293 lg:min-h-245"
+        >
+          <div className="max-md:sticky max-md:top-[calc(var(--mini)+1rem)] max-md:z-10 max-md:-mx-4 max-md:-my-2 max-md:bg-background max-md:px-4 max-md:py-2">
+            <TabsList className="h-11 w-full shrink-0 rounded-2xl p-0">
+              {GROUPS.map(({ id, label }) => (
+                <TabsTrigger
+                  key={id}
+                  value={id}
+                  className="h-full rounded-2xl border-3 border-transparent px-1 font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
+                >
+                  {label()}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          {GROUPS.map(({ id, parts }) => (
+            <TabsContent
               key={id}
               value={id}
-              className="h-full rounded-2xl border-3 border-transparent px-1 font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
+              // A closing panel stays for a few frames; hidden, it does not push the page down.
+              className="flex flex-col gap-6 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background inert:hidden max-md:scroll-mt-[calc(var(--mini)+6rem)] max-md:[&_input]:scroll-mt-[calc(var(--mini)+6rem)]"
             >
-              {label()}
-            </TabsTrigger>
+              {parts.map((part) => (
+                <PartPicker
+                  key={part}
+                  part={part}
+                  portrait={portrait ?? DEFAULT_PORTRAIT}
+                  chosen={portrait !== null}
+                  onChange={change}
+                />
+              ))}
+            </TabsContent>
           ))}
-        </TabsList>
-        {GROUPS.map(({ id, parts }) => (
-          <TabsContent
-            key={id}
-            value={id}
-            // A closing panel stays for a few frames; hidden, it does not push the page down.
-            className="flex flex-col gap-6 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background inert:hidden"
-          >
-            {parts.map((part) => (
-              <PartPicker key={part} part={part} portrait={portrait} onChange={change} />
-            ))}
-          </TabsContent>
-        ))}
-      </Tabs>
+        </Tabs>
+      </div>
+      <div className="max-md:[&_button]:scroll-mt-[calc(var(--mini)+2rem)]">{children}</div>
     </main>
   )
 }

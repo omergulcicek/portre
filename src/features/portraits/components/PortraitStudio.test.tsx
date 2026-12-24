@@ -16,7 +16,7 @@ import * as m from "@/paraglide/messages.js"
 import { renderWithProviders } from "@/test/render"
 
 const lastPortrait = (onCodeChange: ReturnType<typeof vi.fn<(code: string) => void>>) =>
-  decodePortrait(onCodeChange.mock.lastCall?.[0])
+  decodePortrait(onCodeChange.mock.lastCall?.[0]) ?? DEFAULT_PORTRAIT
 
 it("puts the headscarf on from the clothes tab and keeps the hair for later", async () => {
   const onCodeChange = vi.fn<(code: string) => void>()
@@ -92,7 +92,11 @@ it("grays out jewelry and earbuds under a headscarf, but not headphones around t
     earrings: "hoop"
   })
 
-  const uncovered = encodePortrait({ ...decodePortrait(code), headwear: "none" })
+  const uncovered = encodePortrait({
+    ...DEFAULT_PORTRAIT,
+    ...decodePortrait(code),
+    headwear: "none"
+  })
   rerender(<PortraitStudio code={uncovered} onCodeChange={onCodeChange} />)
   expect(screen.getByRole("radio", { name: "Hoops" })).toBeChecked()
   expect(screen.getByRole("radio", { name: "Wireless earbuds" })).toBeChecked()
@@ -247,10 +251,11 @@ it("jumps part by part on a click, only in the big portrait, and not with reduce
   const moved = () => animate.mock.contexts as Element[]
   Element.prototype.animate = animate
   const matchMedia = vi.spyOn(window, "matchMedia")
-  const media = window.matchMedia("")
   try {
     for (const reduced of [true, false]) {
-      matchMedia.mockReturnValue({ ...media, matches: reduced })
+      matchMedia.mockReturnValue(
+        Object.assign(new EventTarget(), { matches: reduced }) as MediaQueryList
+      )
       const { unmount } = renderWithProviders(
         <PortraitStudio code={encodePortrait(DEFAULT_PORTRAIT)} onCodeChange={vi.fn()} />
       )
@@ -283,4 +288,59 @@ it("draws the headscarf over a covered top when the clothes are sleeveless", () 
   }
 
   expect(draw("sleeveless")).toEqual(draw("tee"))
+})
+
+it("puts the ready-made portraits after the options", () => {
+  renderWithProviders(
+    <PortraitStudio code={encodePortrait(DEFAULT_PORTRAIT)} onCodeChange={vi.fn()}>
+      <p>People</p>
+    </PortraitStudio>
+  )
+
+  expect(screen.getByText("People").compareDocumentPosition(screen.getByRole("tablist"))).toBe(
+    Node.DOCUMENT_POSITION_PRECEDING
+  )
+})
+
+it("starts another tab from its top when the tab bar is stuck", async () => {
+  const user = userEvent.setup()
+  const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {})
+  renderWithProviders(
+    <PortraitStudio code={encodePortrait(DEFAULT_PORTRAIT)} onCodeChange={vi.fn()} />
+  )
+  const list = screen.getByRole("tablist")
+
+  await user.click(screen.getByRole("tab", { name: "Hair" }))
+  expect(scrollBy).not.toHaveBeenCalled()
+
+  vi.spyOn(list, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 300, 300, 44))
+  await user.click(screen.getByRole("tab", { name: "Clothes" }))
+  expect(scrollBy).toHaveBeenCalledWith({ top: -300, behavior: "instant" })
+
+  scrollBy.mockRestore()
+})
+
+it("shows the ghost for a code nobody has, until something is chosen", async () => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  const { rerender } = renderWithProviders(
+    <PortraitStudio code="nobody-here" onCodeChange={onCodeChange} />
+  )
+
+  expect(screen.getByRole("img", { name: m.ghost_label() })).toBeInTheDocument()
+  expect(screen.getByText(m.ghost_message())).toBeInTheDocument()
+  expect(screen.queryByRole("radio", { checked: true })).not.toBeInTheDocument()
+
+  // The default option too: it is not selected, so it can be chosen.
+  await user.click(
+    within(screen.getByRole("group", { name: "Face" })).getByRole("radio", { name: "Round" })
+  )
+  expect(onCodeChange).toHaveBeenLastCalledWith(encodePortrait(DEFAULT_PORTRAIT))
+
+  await user.click(screen.getByRole("button", { name: m.studio_shuffle() }))
+  expect(decodePortrait(onCodeChange.mock.lastCall?.[0])).not.toBeNull()
+
+  rerender(<PortraitStudio code={onCodeChange.mock.lastCall?.[0]} onCodeChange={onCodeChange} />)
+  expect(screen.getByRole("img", { name: m.studio_portrait_label() })).toBeInTheDocument()
+  expect(screen.queryByText(m.ghost_message())).not.toBeInTheDocument()
 })
