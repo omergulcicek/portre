@@ -10,8 +10,8 @@ export const PEOPLE = [
   { name: "Ender", code: "b1125111727617000220" },
   { name: "FKA", code: "b1120111636741000220" },
   { name: "Ömer", code: "b0021142707755000230" },
-  { name: "Asya", code: "b01b1110002332001400" },
-  { name: "Merve", code: "b10c2210001722210200" },
+  { name: "Asya", code: "b0181110003422003500" },
+  { name: "Merve", code: "b10c2210001732210200" },
   { name: "Pınar", code: "b10c1230001702000200" },
   { name: "Gamze", code: "b11d0210001722030100" },
   { name: "Yıldız", code: "b00e1251000742240100" }

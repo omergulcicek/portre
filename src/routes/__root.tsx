@@ -10,7 +10,9 @@ import { Providers } from "@/providers/Providers"
 
 import { DefaultCatchBoundary } from "@/components/shared/DefaultCatchBoundary"
 import { NotFound } from "@/components/shared/NotFound"
+import { SiteFooter } from "@/components/shared/SiteFooter"
 import { SiteHeader } from "@/components/shared/SiteHeader"
+import { FooterFriend } from "@/features/portraits/components/FooterFriend"
 import { getLocale } from "@/paraglide/runtime.js"
 
 export const Route = createRootRoute({
@@ -32,10 +34,10 @@ export const Route = createRootRoute({
       },
       { rel: "stylesheet", href: interCss },
       // Browsers cache icons for a long time: raise `v` here and in the manifest when the drawing changes.
-      { rel: "icon", href: "/favicon.ico?v=8", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
-      { rel: "icon", href: "/logo.webp?v=8", type: "image/webp", sizes: "96x96" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=8", sizes: "180x180" },
-      { rel: "manifest", href: "/site.webmanifest?v=8" }
+      { rel: "icon", href: "/favicon.ico?v=9", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { rel: "icon", href: "/logo.webp?v=9", type: "image/webp", sizes: "96x96" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=9", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest?v=9" }
     ]
   }),
   errorComponent: DefaultCatchBoundary,
@@ -49,6 +51,9 @@ function RootComponent() {
     <Providers>
       <SiteHeader />
       <Outlet />
+      <SiteFooter>
+        <FooterFriend />
+      </SiteFooter>
     </Providers>
   )
 }

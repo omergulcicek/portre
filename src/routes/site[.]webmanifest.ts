@@ -16,17 +16,17 @@ export const Route = createFileRoute("/site.webmanifest")({
           theme_color: "#a5e3de",
           icons: [
             {
-              src: "/logo.webp?v=8",
+              src: "/logo.webp?v=9",
               sizes: "96x96",
               type: "image/webp"
             },
             {
-              src: "/icon-192.png?v=8",
+              src: "/icon-192.png?v=9",
               sizes: "192x192",
               type: "image/png"
             },
             {
-              src: "/icon-512.png?v=8",
+              src: "/icon-512.png?v=9",
               sizes: "512x512",
               type: "image/png"
             }
