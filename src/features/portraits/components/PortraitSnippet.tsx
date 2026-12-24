@@ -1,96 +1,70 @@
-import { useEffect, useId, useState } from "react"
+import { useId, useState } from "react"
 
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { siteConfig } from "@/config/site.config"
 
-import { Button } from "@/components/ui/button"
-import { decodePortrait, encodePortrait } from "@/features/portraits/helpers/portrait-code"
+import { Portre } from "@/features/portraits/components/Portre"
+import { SnippetCode } from "@/features/portraits/components/SnippetCode"
+import { SnippetOptions } from "@/features/portraits/components/SnippetOptions"
+import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
+import {
+  decodePortrait,
+  DEFAULT_PORTRAIT,
+  encodePortrait
+} from "@/features/portraits/helpers/portrait-code"
+import type { PortreOptions } from "@/features/portraits/types/portre.types"
 import * as m from "@/paraglide/messages.js"
 
 type PortraitSnippetProps = {
   code: string | undefined
+  /** Goes up by one every time the code is copied, and the portrait cheers. */
+  copies?: number
   /** Runs after the code is on the clipboard. */
   onCopy?: () => void
 }
 
-const COPIED_MS = 2000
-
-const KEYWORD = "text-rose-700 dark:text-rose-300"
-const COMPONENT = "text-sky-700 dark:text-sky-300"
-const STRING = "text-emerald-700 dark:text-emerald-300"
-
-export function PortraitSnippet({ code, onCopy }: PortraitSnippetProps) {
+/** The code on one side and what it does on the other. */
+export function PortraitSnippet({ code, copies = 0, onCopy }: PortraitSnippetProps) {
   const titleId = useId()
-  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
+  const [options, setOptions] = useState<PortreOptions>(DEFAULT_OPTIONS)
+  const [nobody, setNobody] = useState(false)
 
-  // Old, broken and missing codes all come out as the code of the portrait on screen.
-  const id = encodePortrait(decodePortrait(code))
-
-  useEffect(() => {
-    if (status !== "copied") return
-    const timer = setTimeout(() => setStatus("idle"), COPIED_MS)
-    return () => clearTimeout(timer)
-  }, [status])
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        `import { Portre } from "portre"\n\n<Portre id="${id}" />`
-      )
-    } catch {
-      // No permission, or no clipboard at all outside HTTPS: the message says what to do instead.
-      return setStatus("failed")
-    }
-    setStatus("copied")
-    onCopy?.()
-  }
+  // The code of a broken link is not worth copying, so the default one takes its place here.
+  const id = nobody
+    ? m.snippet_nobody_code()
+    : encodePortrait(decodePortrait(code) ?? DEFAULT_PORTRAIT)
 
   return (
     <section aria-labelledby={titleId} className="mx-auto w-full max-w-5xl px-4 sm:px-6">
       {/* The columns of the studio above, so the code lines up with the tabs. */}
-      <div className="grid gap-4 border-t pt-8 pb-12 md:grid-cols-2 md:gap-14">
-        <div className="flex flex-col gap-1">
-          <h2 id={titleId} className="font-semibold tracking-tight">
-            {m.snippet_title()}
-          </h2>
-          <p className="text-sm text-muted-foreground">{m.snippet_description()}</p>
-        </div>
-        <div className="flex min-w-0 flex-col gap-2">
-          {/* Side by side, so a long line scrolls next to the button and never under it. */}
-          <div className="flex items-start rounded-xl border bg-muted/50">
-            {/* Focusable, so the keyboard can scroll the long line on a phone-sized screen. */}
-            <pre
-              role="group"
-              aria-labelledby={titleId}
-              tabIndex={0}
-              className="min-w-0 flex-1 overflow-x-auto rounded-xl p-3 font-mono text-xs leading-relaxed outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
-            >
-              <code translate="no">
-                <span className={KEYWORD}>import</span>
-                {" { "}
-                <span className={COMPONENT}>Portre</span>
-                {" } "}
-                <span className={KEYWORD}>from</span> <span className={STRING}>"portre"</span>
-                {"\n\n<"}
-                <span className={COMPONENT}>Portre</span>
-                {" id="}
-                <span className={STRING}>"{id}"</span>
-                {" />"}
-              </code>
-            </pre>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={status === "copied" ? m.snippet_copied() : m.snippet_copy()}
-              onClick={() => void copy()}
-              className="m-1 size-8 text-muted-foreground"
-            >
-              {status === "copied" ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-            </Button>
+      <div className="grid gap-6 border-t pt-8 pb-12 md:portrait-columns">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h2 id={titleId} className="font-semibold tracking-tight">
+                {m.snippet_title()}
+              </h2>
+              {!siteConfig.npmPublished && (
+                <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+                  {m.snippet_soon()}
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground">{m.snippet_description()}</p>
           </div>
-          <p role="status" className={status === "failed" ? "text-sm text-destructive" : "sr-only"}>
-            {status === "copied" && m.snippet_copied()}
-            {status === "failed" && m.snippet_copy_failed()}
-          </p>
+          {/* As large as the largest example, so nothing moves around it. Next to the code it is in
+              the middle of the column: the padding is as tall as the title and the gap above. */}
+          <div className="flex min-h-60 items-center justify-center md:flex-1 md:pb-17">
+            <Portre id={id} title={m.snippet_example_label()} copies={copies} {...options} />
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          <SnippetCode id={id} options={options} labelledBy={titleId} onCopy={onCopy} />
+          <SnippetOptions
+            options={options}
+            onChange={setOptions}
+            nobody={nobody}
+            onNobodyChange={setNobody}
+          />
         </div>
       </div>
     </section>
