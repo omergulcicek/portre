@@ -1,15 +1,22 @@
 import "@testing-library/jest-dom/vitest"
 
 import { cleanup } from "@testing-library/react"
-import { afterAll, afterEach, beforeAll } from "vitest"
+import { afterEach } from "vitest"
 
-import { server } from "@/test/server"
+// jsdom has no matchMedia.
+window.matchMedia = (query) =>
+  Object.assign(new EventTarget(), { matches: false, media: query }) as MediaQueryList
 
-beforeAll(() => server.listen({ onUnhandledFrame: "error" }))
+// jsdom has no IntersectionObserver. Everything counts as on the screen, until a test says otherwise.
+window.IntersectionObserver = class implements IntersectionObserver {
+  root = null
+  rootMargin = ""
+  scrollMargin = ""
+  thresholds = []
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords = () => []
+}
 
-afterEach(() => {
-  cleanup()
-  server.resetHandlers()
-})
-
-afterAll(() => server.close())
+afterEach(cleanup)

@@ -34,6 +34,11 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+
+  /* The ink and turquoise of the drawings. Like the drawings, they do not follow the theme. */
+  --ink: #211a27;
+  --turquoise: #a5e3de;
+  --turquoise-strong: #7fd3cd;
 }
 
 .dark {
@@ -95,6 +100,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-ink: var(--ink);
+  --color-turquoise: var(--turquoise);
+  --color-turquoise-strong: var(--turquoise-strong);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -102,6 +111,13 @@
 
   --font-inter: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter);
+}
+
+/* The corner of a portrait (rx 80 of 360 in Portrait.tsx) at any size, for what goes around it. The
+   number is the padding in between, so a ring keeps the same distance along edges and corners. */
+@utility rounded-portrait-* {
+  --portrait-gap: --spacing(--value(integer));
+  border-radius: calc((100% - 2 * var(--portrait-gap)) * 80 / 360 + var(--portrait-gap));
 }
 
 @layer base {
@@ -131,4 +147,160 @@
   ascent-override: 90.44%;
   descent-override: 22.52%;
   line-gap-override: 0%;
+}
+
+/* The live portrait: pupils follow --gaze-x/y (use-gaze.ts), as much as --gaze says, and the eyes blink now and then. */
+.portrait-gaze {
+  transform: translate(
+    calc(var(--gaze-x, 0px) * var(--gaze, 1)),
+    calc(var(--gaze-y, 0px) * var(--gaze, 1))
+  );
+  transition: transform 120ms ease-out;
+}
+
+.portrait-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: portrait-blink 4.6s infinite;
+}
+
+@keyframes portrait-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* It stands on the bottom edge of the frame, so a jump squashes from there. */
+.portrait-character {
+  transform-origin: 200px 374px;
+}
+
+/* The parts that move on their own in a jump, see hop.ts. They turn around the neck. */
+.portrait-head,
+.portrait-hair,
+.portrait-scarf,
+.portrait-glasses,
+.portrait-headphones {
+  transform-origin: 200px 300px;
+}
+
+/* --dizzy goes from 0 to 1 with the expression, so the head starts and stops swaying softly. */
+.portrait-sway {
+  animation: portrait-sway 1.1s ease-in-out infinite;
+}
+
+@keyframes portrait-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--dizzy) * -4deg));
+  }
+  50% {
+    transform: rotate(calc(var(--dizzy) * 4deg));
+  }
+}
+
+/* Hangs from the ear. use-swing.ts turns --swing-left/right (degrees), and --sway is how much of it
+   this earring follows. The right one is drawn as a mirror image, so its angle is mirrored too. */
+.portrait-swing-left {
+  transform: rotate(calc(var(--swing-left, 0deg) * var(--sway, 1)));
+}
+
+.portrait-swing-right {
+  transform: rotate(calc(var(--swing-right, 0deg) * var(--sway, 1) * -1));
+}
+
+.portrait-spiral {
+  animation: portrait-spiral 0.9s linear infinite;
+}
+
+@keyframes portrait-spiral {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Two beats of about 90 a minute: once to each side, with a small nod on every beat. */
+.portrait-groove {
+  animation: portrait-groove 1.333s ease-in-out infinite;
+}
+
+@keyframes portrait-groove {
+  0%,
+  50%,
+  100% {
+    transform: translateY(calc(var(--groove) * -1px));
+  }
+  25% {
+    transform: translateY(calc(var(--groove) * 2px)) rotate(calc(var(--groove) * -1.8deg));
+  }
+  75% {
+    transform: translateY(calc(var(--groove) * 2px)) rotate(calc(var(--groove) * 1.8deg));
+  }
+}
+
+.portrait-breath {
+  /* The mouth opens first. */
+  animation: portrait-breath 850ms 90ms ease-out both;
+}
+
+@keyframes portrait-breath {
+  from {
+    opacity: 0;
+    transform: translate(214px, 256px) scale(0.2);
+  }
+  20% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(318px, 232px) scale(1.6);
+  }
+}
+
+/* --x, --y and --turn are how far a piece flies before it falls, see PortraitConfetti.tsx. */
+.portrait-confetti {
+  animation: portrait-confetti 950ms both;
+}
+
+@keyframes portrait-confetti {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+    animation-timing-function: ease-out;
+  }
+  15% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--turn) * 0.6));
+    animation-timing-function: ease-in;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 56px)) rotate(var(--turn));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-gaze {
+    transform: none;
+  }
+
+  .portrait-blink,
+  .portrait-sway,
+  .portrait-groove,
+  .portrait-spiral {
+    animation: none;
+  }
 }
