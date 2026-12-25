@@ -24,7 +24,7 @@
   "studio_download_failed": "Couldn’t download. Please try again.",
   "studio_show_off": "Show off",
   "studio_play": "Play the animation",
-  "studio_id_label": "The portrait ID you can use",
+  "studio_id_label": "Your portrait ID",
   "studio_ready_id_label": "Ready-made portrait ID",
   "studio_copy_id": "Copy your ID",
   "studio_copy_failed": "Couldn’t copy. Your ID is in the address bar.",

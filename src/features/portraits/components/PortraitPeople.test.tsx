@@ -121,7 +121,7 @@ it("shows the ID from the first choice on, and says when it is a ready-made one"
 
   await user.click(option("Face", "Oval"))
   expect(screen.getByRole("button", { name: "Copy your ID" })).toBeEnabled()
-  expect(screen.getByText("The portrait ID you can use")).toBeInTheDocument()
+  expect(screen.getByText("Your portrait ID")).toBeInTheDocument()
 
   await user.click(screen.getByRole("radio", { name: "Einstein" }))
   expect(screen.getByText("Ready-made portrait ID")).toBeInTheDocument()
