@@ -23,6 +23,8 @@ The whole portrait fits in a short code in the page address. Anyone who opens th
 
 The code of your portrait is in the page address, after `p=`.
 
+### React
+
 ```bash
 npm install portre
 ```
@@ -34,7 +36,25 @@ import { Portre } from "portre/react"
 <Portre id="a0121142707755000230" />
 ```
 
-In Vue, use `portre/vue`. Plain HTML needs no install:
+### Vue
+
+```bash
+npm install portre
+```
+
+```vue
+<script setup>
+import { Portre } from "portre/vue"
+</script>
+
+<template>
+  <Portre id="a0121142707755000230" />
+</template>
+```
+
+### HTML
+
+Nothing to install:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/portre@1"></script>
@@ -42,6 +62,12 @@ In Vue, use `portre/vue`. Plain HTML needs no install:
 <portre-avatar code="a0121142707755000230"></portre-avatar>
 ```
 
+Use this tag in Angular, Svelte and others too. [See the examples](packages/portre/README.md#angular-svelte-and-others).
+
+Size, full body, blinking and the rest are in the [list of options](packages/portre/README.md#options).
+
 ---
+
+If Portre made you smile, you can [buy me a coffee](https://buymeacoffee.com/omergulcicek).
 
 Made by [Ömer Gülçiçek](https://omergulcicek.com) with [ViraStack Start](https://github.com/virastack/start). [MIT](LICENSE) licensed.

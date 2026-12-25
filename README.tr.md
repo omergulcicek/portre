@@ -23,6 +23,8 @@ Portrenin tamamı sayfa adresindeki kısa koda sığar. Bağlantıyı açan herk
 
 Portrenin kodu sayfa adresinde, `p=` kısmından sonra yazar.
 
+### React
+
 ```bash
 npm install portre
 ```
@@ -34,13 +36,35 @@ import { Portre } from "portre/react"
 <Portre id="a0121142707755000230" />
 ```
 
-Vue'da `portre/vue` kullan. Düz HTML'de kurulum gerekmez:
+### Vue
+
+```bash
+npm install portre
+```
+
+```vue
+<script setup>
+import { Portre } from "portre/vue"
+</script>
+
+<template>
+  <Portre id="a0121142707755000230" />
+</template>
+```
+
+### HTML
+
+Kurulum gerekmez:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/portre@1"></script>
 
 <portre-avatar code="a0121142707755000230"></portre-avatar>
 ```
+
+Angular, Svelte ve diğerlerinde de bu etiketi kullan. [Örneklere bak](packages/portre/README.md#angular-svelte-and-others).
+
+Boyut, tam boy, göz kırpma ve diğerleri [seçenek listesinde](packages/portre/README.md#options).
 
 ---
 
