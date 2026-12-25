@@ -28,6 +28,9 @@ export const SNIPPET_LANGUAGES = [
   { id: "html", label: "HTML" }
 ] as const satisfies readonly { id: SnippetLanguage; label: string }[]
 
+/** The section with the code, for links to it. */
+export const SNIPPET_ID = "use"
+
 export const INSTALL_COMMAND = "npm install portre"
 
 /** The last one is as large as the example gets, see the stage in PortraitSnippet. */

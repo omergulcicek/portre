@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Portrait } from "@/features/portraits/components/Portrait"
 import { PEOPLE_ID, SHORTCUT_FACES } from "@/features/portraits/constants/themes.constants"
 import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
+import { scrollToSection } from "@/features/portraits/helpers/scroll-to-section"
 import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 import * as m from "@/paraglide/messages.js"
 
@@ -15,12 +16,7 @@ export function PeopleShortcut() {
       size="sm"
       onPointerEnter={() => void loadWardrobe()}
       onFocus={() => void loadWardrobe()}
-      onClick={() => {
-        const section = document.getElementById(PEOPLE_ID)
-        const still = matchMedia("(prefers-reduced-motion: reduce)").matches
-        section?.scrollIntoView({ behavior: still ? "instant" : "smooth" })
-        section?.querySelector("h2")?.focus({ preventScroll: true })
-      }}
+      onClick={() => scrollToSection(PEOPLE_ID)}
       className="-my-2 rounded-full max-md:scroll-mt-[calc(var(--mini)+2rem)] min-[360px]:pl-1.5"
     >
       <span aria-hidden className="flex -space-x-1.5 max-[359px]:hidden">

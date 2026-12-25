@@ -116,3 +116,17 @@ it("shows a costume in the options only while it is worn", async () => {
   await user.click(option("Beard", "None"))
   expect(beards()).toHaveLength(10)
 })
+
+it("shows the ID from the first choice on, and says when it is a ready-made one", async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<Page />)
+  expect(screen.queryByRole("button", { name: "Copy your ID" })).not.toBeInTheDocument()
+
+  await user.click(option("Face", "Oval"))
+  expect(screen.getByRole("button", { name: "Copy your ID" })).toBeEnabled()
+  expect(screen.getByText("The portrait ID you can use")).toBeInTheDocument()
+
+  await user.click(screen.getByRole("radio", { name: "Einstein" }))
+  expect(screen.getByText("Ready-made portrait ID")).toBeInTheDocument()
+  expect(screen.getByText("einstein")).toBeInTheDocument()
+})

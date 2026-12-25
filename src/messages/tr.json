@@ -23,6 +23,8 @@
   "studio_download_failed": "İndirilemedi. Yeniden dener misin?",
   "studio_show_off": "Marifetini göster",
   "studio_play": "Animasyonu oynat",
+  "studio_id_label": "Kullanabileceğin portre ID’si",
+  "studio_ready_id_label": "Hazır portre ID’si",
   "studio_copy_id": "ID’ni kopyala",
   "studio_copy_failed": "Kopyalanamadı. ID’n adres çubuğunda.",
   "ghost_label": "Çarşafın altında mahcup bir hayalet",

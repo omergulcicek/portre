@@ -2,16 +2,17 @@ import { startTransition, useRef, useState } from "react"
 import type { ReactNode } from "react"
 
 import { ShuffleIcon } from "lucide-react"
+import { cn } from "cn"
 
 import { useOnScreen } from "@/hooks/use-on-screen"
 
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { CopyIdButton } from "@/features/portraits/components/CopyIdButton"
 import { PartPicker } from "@/features/portraits/components/PartPicker"
 import { PeopleShortcut } from "@/features/portraits/components/PeopleShortcut"
 import { PlayTrickButton } from "@/features/portraits/components/PlayTrickButton"
 import { PortraitDownload } from "@/features/portraits/components/PortraitDownload"
+import { PortraitIdBar } from "@/features/portraits/components/PortraitIdBar"
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
 import { ShowOffButton } from "@/features/portraits/components/ShowOffButton"
 import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
@@ -79,6 +80,8 @@ export function PortraitStudio({
   children
 }: PortraitStudioProps) {
   const [tab, setTab] = useState("face")
+  // Whoever opens a portrait by its address sees the ID from the start.
+  const [opened] = useState(code !== undefined)
   const fullBody = tab === "body"
   const dressing = tab === "clothes"
   const tabs = useRef<HTMLDivElement>(null)
@@ -169,17 +172,36 @@ export function PortraitStudio({
             <PortraitDownload portrait={portrait} brand={brand} fullBody={fullBody} />
             {powerful && <PlayTrickButton onClick={tricks.power} onPrepare={tricks.prepare} />}
           </div>
-          <div className="flex items-center justify-center gap-2">
-            <CopyIdButton
-              id={portraitId(portrait ?? DEFAULT_PORTRAIT)}
-              disabled={!portrait}
-              onCopy={onCopy}
-            />
-            {children && <PeopleShortcut />}
-          </div>
+          {children && (
+            <div className="flex justify-center">
+              <PeopleShortcut />
+            </div>
+          )}
         </section>
 
-        <div className="min-w-0 max-md:contents md:flex md:flex-col md:gap-10">
+        <div className="relative min-w-0 max-md:contents md:flex md:flex-col md:gap-10">
+          {/* Not before the first choice: until then there is no portrait of their own to use. It is in the room
+            that the hair of the portrait needs, so the tabs stay level with its background. */}
+          {code !== undefined && (
+            <div
+              className={cn(
+                "grid grid-rows-[1fr] md:absolute md:inset-x-0 md:bottom-full md:mb-3",
+                // On a phone it makes its own room, slowly, so the options do not jump away.
+                !opened &&
+                  "transition-[grid-template-rows,margin,opacity] duration-300 ease-out motion-reduce:transition-none starting:opacity-0 max-md:starting:-mb-6 max-md:starting:grid-rows-[0fr]"
+              )}
+            >
+              {/* The padding keeps the focus ring from being cut off. */}
+              <div className="-m-1 min-h-0 overflow-hidden p-1">
+                <PortraitIdBar
+                  id={portrait ? portraitId(portrait) : code}
+                  readyMade={portrait?.character !== undefined}
+                  disabled={!portrait}
+                  onCopy={onCopy}
+                />
+              </div>
+            </div>
+          )}
           {/* As tall as the fullest tab, Face, so the page below never moves. Measure again after adding a
           part, or options that start a new row. */}
           <Tabs

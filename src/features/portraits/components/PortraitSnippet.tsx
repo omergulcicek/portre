@@ -12,6 +12,7 @@ import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
 import {
   DEFAULT_OPTIONS,
   INSTALL_COMMAND,
+  SNIPPET_ID,
   SNIPPET_LANGUAGES
 } from "@/features/portraits/constants/portre-options.constants"
 import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
@@ -42,13 +43,17 @@ export function PortraitSnippet({ code, copies = 0, onCopy }: PortraitSnippetPro
   }[stranger ?? "none"]
 
   return (
-    <section aria-labelledby={titleId} className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+    <section
+      id={SNIPPET_ID}
+      aria-labelledby={titleId}
+      className="mx-auto w-full max-w-5xl px-4 sm:px-6"
+    >
       {/* The columns of the studio above, so the code lines up with its tabs. The code is as tall as it
           is long, and next to the options it always stays shorter than they are. */}
       <div className="grid items-start gap-x-6 gap-y-4 border-t pt-8 pb-12 md:portrait-columns">
         <div className="flex flex-col gap-1 md:col-span-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 id={titleId} className="font-semibold tracking-tight">
+            <h2 id={titleId} tabIndex={-1} className="font-semibold tracking-tight outline-none">
               {m.snippet_title()}
             </h2>
             {!siteConfig.npmPublished && (
