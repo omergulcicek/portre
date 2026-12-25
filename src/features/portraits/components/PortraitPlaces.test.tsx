@@ -44,20 +44,21 @@ afterEach(() => {
 /** The drawings in the order of the page, without the layers of the card. */
 const portraits = () =>
   [...document.querySelectorAll(".portrait-character")].map((drawing) => drawing.closest("svg"))
-const yours = () => [0, 4, 5].map((place) => portraits()[place])
+const yours = () => [0, 4].map((place) => portraits()[place])
 
-it("shows the four places, with the visitor's portrait on the site, on the card and in the shop", () => {
+it("shows the four places, with the visitor's portrait on the site and on the card", () => {
   render(<PortraitPlaces code={RED_FEZ} />)
 
   expect(screen.getByRole("region", { name: m.places_title() })).toBeInTheDocument()
   expect(screen.getByText(m.places_site())).toBeInTheDocument()
   expect(screen.getByText(m.places_comments())).toBeInTheDocument()
   expect(screen.getByRole("link", { name: /^Gitscout/ })).toBeInTheDocument()
-  expect(screen.getByText(m.places_shop())).toBeInTheDocument()
+  expect(screen.getByText(m.places_arasta())).toBeInTheDocument()
+  expect(screen.getByText(m.places_surprise())).toBeInTheDocument()
   expect(screen.getAllByText(m.places_soon())).toHaveLength(2)
-  expect(portraits()).toHaveLength(6)
+  expect(portraits()).toHaveLength(5)
   for (const portrait of yours()) expect(portrait?.querySelector(FEZ)).not.toBeNull()
-  expect(document.querySelectorAll(`svg:has(${FEZ})`)).toHaveLength(3)
+  expect(document.querySelectorAll(`svg:has(${FEZ})`)).toHaveLength(2)
 })
 
 it("changes them all with the portrait, and leaves the people in the comments alone", () => {
@@ -71,9 +72,7 @@ it("changes them all with the portrait, and leaves the people in the comments al
 
   for (const portrait of yours()) {
     expect(portrait?.querySelector(FEZ)).not.toBeNull()
-    // The owner of the shop has a head of the portrait on a body of its own, in the same clothes.
-    const person = portrait?.closest(".shop-owner") ?? portrait
-    expect(person?.querySelector(`[fill="${CLOTHES_COLORS.red}"]`)).not.toBeNull()
+    expect(portrait?.querySelector(`[fill="${CLOTHES_COLORS.red}"]`)).not.toBeNull()
   }
   expect(others()).toEqual(before)
 })
@@ -81,7 +80,7 @@ it("changes them all with the portrait, and leaves the people in the comments al
 it("shows the default portrait for a code nobody has", () => {
   render(<PortraitPlaces code="nobody" />)
 
-  expect(portraits()).toHaveLength(6)
+  expect(portraits()).toHaveLength(5)
   expect(document.querySelector(".portrait-float")).toBeNull()
 })
 
@@ -101,7 +100,7 @@ it("answers a click, and offers nothing to the keyboard or a screen reader", () 
   const animate = vi.fn<Element["animate"]>()
   Element.prototype.animate = animate
   try {
-    const card = yours()[2]?.parentElement
+    const card = yours()[1]?.parentElement
     if (!card) throw new Error("The card has no portrait")
     fireEvent.click(card)
     act(() => vi.advanceTimersByTime(100))
@@ -126,7 +125,7 @@ it("has three different people in the comments, whoever the visitor is", () => {
 it("blows the bubble of the card in front of its art, and only once", () => {
   vi.useFakeTimers()
   render(<PortraitPlaces code={undefined} />)
-  const photo = yours()[2]?.parentElement
+  const photo = yours()[1]?.parentElement
   if (!photo) throw new Error("The card has no portrait")
   const art = document.querySelector(`[d="${CARD_ART.mascot}"]`)
   const inFront = (selector: string) => {
@@ -172,26 +171,3 @@ it.each([COMMENTERS.Asya, undefined])(
     expect(ratings()).toEqual(stats)
   }
 )
-
-it("answers a click on the owner of the shop as well", () => {
-  vi.useFakeTimers()
-  render(<PortraitPlaces code={undefined} />)
-  const animate = vi.fn<Element["animate"]>()
-  Element.prototype.animate = animate
-  try {
-    const owner = yours()[1]?.parentElement
-    if (!owner) throw new Error("The shop has no owner")
-    fireEvent.click(owner)
-    act(() => vi.advanceTimersByTime(100))
-  } finally {
-    Reflect.deleteProperty(Element.prototype, "animate")
-  }
-
-  expect(animate).toHaveBeenCalled()
-})
-
-it("opens the shop while it is on the screen", () => {
-  const { container } = render(<PortraitPlaces code={undefined} />)
-
-  expect(container.querySelector(".shop")).toHaveAttribute("data-open")
-})

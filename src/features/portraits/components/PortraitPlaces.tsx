@@ -2,7 +2,7 @@ import { useDeferredValue, useId } from "react"
 
 import { GITSCOUT_URLS } from "@/constants/gitscout.constants"
 
-import { ArastaShopExample } from "@/features/portraits/components/ArastaShopExample"
+import { ArastaSurprise } from "@/features/portraits/components/ArastaSurprise"
 import { CommentsExample } from "@/features/portraits/components/CommentsExample"
 import { GitscoutCardExample } from "@/features/portraits/components/GitscoutCardExample"
 import { PlaceLabel } from "@/features/portraits/components/PlaceLabel"
@@ -40,10 +40,6 @@ export function PortraitPlaces({ code }: PortraitPlacesProps) {
             </div>
           </div>
           <div className="flex min-w-0 flex-col">
-            <PlaceLabel soon>{m.places_shop()}</PlaceLabel>
-            <ArastaShopExample portrait={portrait} />
-          </div>
-          <div className="flex min-w-0 flex-col">
             <PlaceLabel soon>
               {m.places_card_before()}
               <a
@@ -58,6 +54,10 @@ export function PortraitPlaces({ code }: PortraitPlacesProps) {
               {m.places_card_after()}
             </PlaceLabel>
             <GitscoutCardExample portrait={portrait} />
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <PlaceLabel soon>{m.places_arasta()}</PlaceLabel>
+            <ArastaSurprise />
           </div>
         </div>
       </div>
