@@ -26,7 +26,7 @@ Portrenin tamamı sayfa adresindeki kısa koda sığar. Bağlantıyı açan herk
 Bazılarının kendine özgü bir hareketi var. Birini seç, sonra basılı tut.
 
 <p align="center">
-  <img src=".github/assets/portre-moves.webp" alt="Tony Stark zırhını giyip uçuyor, Gandalf asasını parlatıyor, Michael Jackson öne eğiliyor, Jack Sparrow şapkasını kaldırıyor, Harry Potter altın snitch’i yakalıyor" width="840" />
+  <img src=".github/assets/portre-moves.webp" alt="Tony Stark zırhını giyip uçuyor, Gandalf asasını parlatıyor, Fatih Sultan Mehmet gül kokluyor, Jack Sparrow şapkasını kaldırıyor, Michael Jackson öne eğiliyor" width="840" />
 </p>
 
 ## Sitende kullan
@@ -72,7 +72,25 @@ Kurulum gerekmez:
 
 Angular, Svelte ve diğerlerinde de bu etiketi kullan. [Örneklere bak](packages/portre/README.md#angular-svelte-and-others).
 
+### Rastgele portreler
+
+ID gerekmez:
+
+<!-- prettier-ignore -->
+```jsx
+<Portre random /> // her açılışta başka biri
+<Portre random="1" /> // herkeste hep aynı kişi
+```
+
+Değer olarak kullanıcı ID’si gibi istediğin şeyi yazabilirsin.
+
+### Seçenekler
+
 Boyut, tam boy, göz kırpma ve diğerleri [seçenek listesinde](packages/portre/README.md#options).
+
+## Karakterler hakkında
+
+Hazır portrelerin bir kısmı, film ve kitap karakterlerinin eğlence için yapılmış hayran çizimleri. Portre ücretsiz, hak sahipleriyle bir bağlantısı yok ve lisans bu karakterleri kapsamıyor. Bir karakterin hak sahibiysen ve kaldırılmasını istiyorsan [issue aç](https://github.com/omergulcicek/portre/issues), kaldırırım.
 
 ---
 

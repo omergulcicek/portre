@@ -26,7 +26,7 @@ The whole portrait fits in a short code in the page address. Anyone who opens th
 Some of them have a move of their own. Pick one, then press and hold.
 
 <p align="center">
-  <img src=".github/assets/portre-moves.webp" alt="Tony Stark puts on his suit and flies, Gandalf lights his staff, Michael Jackson leans over, Jack Sparrow lifts his hat and Harry Potter catches the snitch" width="840" />
+  <img src=".github/assets/portre-moves.webp" alt="Tony Stark puts on his suit and flies, Gandalf lights his staff, Mehmed II smells a rose, Jack Sparrow lifts his hat and Michael Jackson leans over" width="840" />
 </p>
 
 ## Use it on your site
@@ -72,7 +72,25 @@ Nothing to install:
 
 Use this tag in Angular, Svelte and others too. [See the examples](packages/portre/README.md#angular-svelte-and-others).
 
+### Random portraits
+
+No ID needed:
+
+<!-- prettier-ignore -->
+```jsx
+<Portre random /> // somebody new on every visit
+<Portre random="1" /> // always the same person, for everybody
+```
+
+The value can be anything, such as a user ID.
+
+### Options
+
 Size, full body, blinking and the rest are in the [list of options](packages/portre/README.md#options).
+
+## About the characters
+
+Some of the ready-made portraits are fan drawings of characters from films and books, made for fun. Portre is free and has no connection to their owners, and the license does not cover the characters. If you own the rights to one and want it removed, [open an issue](https://github.com/omergulcicek/portre/issues) and I will take it out.
 
 ---
 

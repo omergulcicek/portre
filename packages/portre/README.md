@@ -80,11 +80,22 @@ export class App {
 }
 ```
 
+## Random portraits
+
+<!-- prettier-ignore -->
+```jsx
+<Portre random /> // somebody new on every visit
+<Portre random="1" /> // always the same person, for everybody
+```
+
+The value can be anything, such as a user ID. An `id` goes first, so `random` can be for the users without one. In HTML it is the same attribute on `<portre-avatar>`. Without a value the browser picks the face, so the server sends none.
+
 ## Options
 
 | React, Vue      | HTML             | Default |                                                        |
 | :-------------- | :--------------- | :------ | :----------------------------------------------------- |
 | `id`            | `code`           |         | The portrait code. A code that nobody has is a ghost.  |
+| `random`        | `random`         |         | A portrait without a code, see above.                  |
 | `title`         | `label`          |         | Name for screen readers, see below.                    |
 | `size`          | `size`           | `160`   | Width and height in pixels.                            |
 | `fullBody`      | `full-body`      | `false` | From head to toe. `size` is the height, 0.6 the width. |
@@ -131,6 +142,10 @@ Move the parts with your own CSS:
 A `px` inside an arm or a leg is 5.8 / 7 of a unit.
 
 The styles of an avatar stay inside it. It respects the reduced motion setting.
+
+## About the characters
+
+Some of the ready-made portraits are fan drawings of characters from films and books, made for fun. Portre is free and has no connection to their owners, and the license does not cover the characters. If you own the rights to one and want it removed, [open an issue](https://github.com/omergulcicek/portre/issues) and I will take it out.
 
 ## License
 
