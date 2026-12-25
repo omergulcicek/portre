@@ -1,12 +1,13 @@
-import { fireEvent, screen, within } from "@testing-library/react"
+import { act, fireEvent, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Portrait } from "@/features/portraits/components/Portrait"
 import { PortraitBeard } from "@/features/portraits/components/PortraitBeard"
 import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
 import { EXPRESSIONS } from "@/features/portraits/constants/expressions.constants"
 import { PARTS } from "@/features/portraits/constants/parts.constants"
+import { SNIPPET_ID } from "@/features/portraits/constants/portre-options.constants"
 import {
   decodePortrait,
   DEFAULT_PORTRAIT,
@@ -427,4 +428,45 @@ it("copies the ID, says so, and leaves the ghost without one", async () => {
     () => expect(screen.getByRole("button", { name: m.studio_copy_id() })).toBeDisabled(),
     3000
   )
+})
+
+describe("after copying the ID", () => {
+  const scroll = vi.fn()
+
+  beforeEach(() => {
+    scroll.mockReset()
+    // The test browser has no layout, and no such method either.
+    Element.prototype.scrollIntoView = scroll
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const copyId = async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderWithProviders(
+      <>
+        <PortraitStudio code={encodePortrait(DEFAULT_PORTRAIT)} onCodeChange={vi.fn()} />
+        <div id={SNIPPET_ID} />
+      </>
+    )
+    await user.click(screen.getByRole("button", { name: m.studio_copy_id() }))
+    await screen.findByRole("button", { name: m.snippet_copied() })
+    expect(scroll).not.toHaveBeenCalled()
+    return user
+  }
+
+  it("shows the code once the portrait has cheered", async () => {
+    await copyId()
+    await act(() => vi.advanceTimersByTimeAsync(1500))
+    expect(scroll).toHaveBeenCalledOnce()
+  })
+
+  it("stays where the visitor is when they go on", async () => {
+    const user = await copyId()
+    await user.click(screen.getByRole("tab", { name: "Hair" }))
+    await act(() => vi.advanceTimersByTimeAsync(1500))
+    expect(scroll).not.toHaveBeenCalled()
+  })
 })
