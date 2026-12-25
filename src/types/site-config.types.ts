@@ -5,9 +5,10 @@ export type SiteConfig = {
   url: string
   links: {
     github: string
+    buyMeACoffee: string
   }
-  /** The "Use it in React" section on the home page. */
-  showReactSnippet: boolean
+  /** The "Use it on your site" section on the home page. */
+  showSnippet: boolean
   /** Off, that section says the package is still to come. */
   npmPublished: boolean
 }

@@ -1,15 +1,12 @@
 import { Link } from "@tanstack/react-router"
-import { cn } from "cn"
 
 import { siteConfig } from "@/config/site.config"
 
 import { getLangParam } from "@/helpers/localized-url"
 
-import { GithubIcon } from "@/components/shared/GithubIcon"
+import { GithubLink } from "@/components/shared/GithubLink"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
-import { buttonVariants } from "@/components/ui/button"
-import * as m from "@/paraglide/messages.js"
 
 export function SiteHeader() {
   return (
@@ -24,15 +21,7 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-1">
           <LanguageSwitcher />
-          <a
-            href={siteConfig.links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={m.github_link()}
-            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "size-8")}
-          >
-            <GithubIcon className="size-4" />
-          </a>
+          <GithubLink />
           <ThemeToggle />
         </div>
       </div>

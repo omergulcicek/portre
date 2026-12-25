@@ -38,7 +38,7 @@ export function PopoverContent({
           {...props}
         >
           {children}
-          <BasePopover.Arrow className="data-[side=bottom]:bottom-full data-[side=bottom]:rotate-180 data-[side=right]:right-full data-[side=right]:-mr-1 data-[side=right]:rotate-90 data-[side=top]:top-full">
+          <BasePopover.Arrow className="data-[side=bottom]:bottom-full data-[side=bottom]:rotate-180 data-[side=left]:left-full data-[side=left]:-ml-1 data-[side=left]:-rotate-90 data-[side=right]:right-full data-[side=right]:-mr-1 data-[side=right]:rotate-90 data-[side=top]:top-full">
             <svg viewBox="0 0 16 8" className="block h-2 w-4 fill-foreground" aria-hidden>
               <path d="M0 0H16L9.4 7A2 2 0 0 1 6.6 7Z" />
             </svg>

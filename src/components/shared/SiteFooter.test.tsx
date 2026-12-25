@@ -33,3 +33,12 @@ it("leaves the Turkish-only project out in English", () => {
 
   expect(projectLinks()).toEqual(["https://virastack.com", "https://gitscout.io"])
 })
+
+it("has a link to buy the author a coffee", () => {
+  renderAt("/tr")
+
+  expect(screen.getByRole("link", { name: /^Bana kahve ısmarla/ })).toHaveAttribute(
+    "href",
+    "https://buymeacoffee.com/omergulcicek"
+  )
+})

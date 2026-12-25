@@ -1,5 +1,9 @@
 import type { ReactNode } from "react"
 
+import { Coffee } from "lucide-react"
+
+import { siteConfig } from "@/config/site.config"
+
 import { FooterProjects } from "@/components/shared/FooterProjects"
 import { ViraStackMark } from "@/components/shared/ViraStackMark"
 import * as m from "@/paraglide/messages.js"
@@ -19,7 +23,7 @@ export function SiteFooter({ children }: SiteFooterProps) {
       <div className="border-t bg-muted/50">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
           <FooterProjects />
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-5 text-xs">
             <p className="flex items-center gap-1">
               {m.footer_made_by()}
               <a
@@ -32,8 +36,18 @@ export function SiteFooter({ children }: SiteFooterProps) {
                 <span className="sr-only"> {m.new_tab()}</span>
               </a>
             </p>
+            <a
+              href={siteConfig.links.buyMeACoffee}
+              target="_blank"
+              rel="noreferrer"
+              className={linkClass}
+            >
+              <Coffee aria-hidden className="size-3.5" />
+              {m.footer_support()}
+              <span className="sr-only"> {m.new_tab()}</span>
+            </a>
             {/* Word order differs between languages: "Built with X" / "X ile geliştirildi". */}
-            <p className="flex items-center gap-1">
+            <p className="flex items-center gap-1 sm:ml-auto">
               {m.footer_built_before()}
               <a
                 href="https://virastack.com"
