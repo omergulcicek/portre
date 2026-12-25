@@ -71,10 +71,10 @@ it("goes to the next and the previous person with the arrow keys", async () => {
   renderWithProviders(<Page />)
   const person = (name: string) => screen.getByRole("radio", { name })
 
-  await user.click(person("Michael Jackson"))
+  await user.click(person("Freddie Mercury"))
   await user.keyboard("{ArrowRight}")
-  expect(person("Freddie Mercury")).toBeChecked()
-  expect(option("Face", "Square")).toBeChecked()
+  expect(person("Michael Jackson")).toBeChecked()
+  expect(option("Face", "Heart")).toBeChecked()
 
   await user.keyboard("{ArrowLeft}{ArrowLeft}")
   expect(person("Bob Marley")).toBeChecked()
@@ -119,7 +119,7 @@ it("shows the ID from the first choice on, and says when it is a ready-made one"
   renderWithProviders(<Page />)
   expect(screen.queryByRole("button", { name: "Copy your ID" })).not.toBeInTheDocument()
 
-  await user.click(option("Face", "Heart"))
+  await user.click(option("Face", "Oval"))
   expect(screen.getByRole("button", { name: "Copy your ID" })).toBeEnabled()
   expect(screen.getByText("The portrait ID you can use")).toBeInTheDocument()
 

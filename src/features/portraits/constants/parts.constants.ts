@@ -1,13 +1,13 @@
 /**
  * Every choice a portrait is made of, in the order the studio shows it: from the least to the most
- * (short to long hair, light to heavy clothes) and colors from light to dark, but those of hair and
- * eyes from dark to light. Put a new option in its place in that order, not at the end.
+ * (short to long hair, light to heavy clothes) and colors from light to dark, but dyed hair after the
+ * natural ones. Put a new option in its place in that order, not at the end.
  *
  * This order is free to change. A portrait code reads its own one, in code-order.constants.ts, where
  * a new option or part always goes at the end.
  */
 export const PARTS = {
-  face: ["round", "oval", "square", "heart"],
+  face: ["round", "square", "oval", "heart"],
   skin: ["porcelain", "peach", "honey", "caramel", "cocoa", "espresso"],
   hair: [
     "bald",
@@ -15,34 +15,34 @@ export const PARTS = {
     "short",
     "spiky",
     "afro",
-    "bob",
     "bun",
     "ponytail",
+    "bob",
     "curly",
-    "braids",
     "sideBraid",
     "long",
     "wavy",
-    "extraLong",
-    "sideSwept"
+    "sideSwept",
+    "braids",
+    "extraLong"
   ],
-  hairColor: ["black", "brown", "copper", "lightBrown", "blonde", "silver", "turquoise", "pink"],
+  hairColor: ["silver", "blonde", "lightBrown", "copper", "brown", "black", "pink", "turquoise"],
   eyes: ["dot", "round", "lashes"],
-  eyeColor: ["black", "brown", "hazel", "green", "blue", "gray"],
+  eyeColor: ["gray", "blue", "green", "hazel", "brown", "black"],
   nose: ["button", "long", "wide"],
-  mouth: ["flat", "smile", "smirk", "grin"],
+  mouth: ["flat", "smirk", "smile", "grin"],
   beard: [
     "none",
     "stubble",
     "mustache",
-    "crescent",
     "goatee",
-    "circle",
     "balbo",
-    "braided",
+    "circle",
+    "crescent",
     "thin",
     "short",
     "full",
+    "braided",
     "long"
   ],
   glasses: ["none", "round", "square", "tinted", "aviator", "sun"],
@@ -68,10 +68,10 @@ export const PARTS = {
   ],
   clothesColor: ["white", "yellow", "pink", "turquoise", "red", "green", "navy", "black"],
   // The strong ones come last: a pastel goes with any clothes, and they do not.
-  background: ["cream", "yellow", "pink", "lilac", "sky", "green", "turquoise", "blue", "coral"],
+  background: ["cream", "yellow", "pink", "lilac", "sky", "green", "turquoise", "coral", "blue"],
   headwearColor: ["white", "cream", "yellow", "pink", "lilac", "turquoise", "red", "navy", "black"],
   earrings: ["none", "stud", "hoop", "drop"],
-  necklace: ["none", "pearls", "pendant", "layered", "medallion"],
+  necklace: ["none", "pendant", "pearls", "layered", "medallion"],
   hairpin: ["none", "clip", "bow", "flower", "crown"],
   accessoryColor: ["pearl", "silver", "gold", "roseGold", "turquoise", "red"],
   headwear: [
