@@ -1,0 +1,90 @@
+{
+  "name": "portre",
+  "version": "1.0.0",
+  "description": "Live avatars that blink, follow your cursor and react to clicks.",
+  "keywords": [
+    "avatar",
+    "avatar-generator",
+    "avatar-maker",
+    "animated-avatar",
+    "interactive-avatar",
+    "user-avatar",
+    "profile-picture",
+    "portrait",
+    "character",
+    "cartoon",
+    "face",
+    "svg",
+    "web-component",
+    "custom-element",
+    "react",
+    "react-avatar",
+    "vue",
+    "vue-avatar",
+    "nextjs",
+    "nuxt"
+  ],
+  "homepage": "https://github.com/omergulcicek/portre#readme",
+  "bugs": {
+    "url": "https://github.com/omergulcicek/portre/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omergulcicek/portre.git",
+    "directory": "packages/portre"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Ömer Gülçiçek",
+    "url": "https://omergulcicek.com"
+  },
+  "funding": "https://buymeacoffee.com/omergulcicek",
+  "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/element.js",
+    "./dist/cdn.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./types/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./vue": {
+      "types": "./types/vue.d.ts",
+      "default": "./dist/vue.js"
+    },
+    "./svg": {
+      "types": "./types/svg.d.ts",
+      "default": "./dist/svg.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./types/index.d.ts",
+  "unpkg": "dist/cdn.js",
+  "jsdelivr": "dist/cdn.js",
+  "files": [
+    "dist",
+    "types",
+    "THIRD-PARTY-LICENSES.md"
+  ],
+  "scripts": {
+    "prepublishOnly": "node build.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": ">=3.5"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  }
+}

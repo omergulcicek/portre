@@ -35,7 +35,7 @@ const features = existsSync(featuresDir)
 
 const boundaries = [
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: [PARENT_IMPORT] }] }
   },
   ...features.map((feature) => ({
@@ -98,6 +98,7 @@ export default [
       "src/routeTree.gen.ts",
       "src/paraglide/**",
       "dist/**",
+      "packages/*/dist/**",
       "docs/**",
       ".tanstack/**",
       ".output/**"

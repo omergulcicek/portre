@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite"
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
-import { paraglideOptions } from "./paraglide.options"
+import { paraglideOptions } from "./paraglide.options.ts"
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },

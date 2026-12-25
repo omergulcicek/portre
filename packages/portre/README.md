@@ -1,0 +1,127 @@
+# portre
+
+Live avatars that blink, follow your cursor and react to clicks. For React, Vue, HTML and any other framework.
+
+Make a portrait on the [Portre site](https://github.com/omergulcicek/portre) and copy its code.
+
+## React
+
+<!-- prettier-ignore -->
+```jsx
+import { Portre } from "portre/react"
+
+<Portre id="a0181110003422003500" title="Ada" />
+```
+
+## Vue
+
+```vue
+<script setup>
+import { Portre } from "portre/vue"
+</script>
+
+<template>
+  <Portre id="a0181110003422003500" title="Ada" />
+</template>
+```
+
+In React and Vue the server sends the drawing with the page, so it shows without JavaScript too.
+
+## HTML
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/portre@1"></script>
+
+<portre-avatar code="a0181110003422003500" label="Ada"></portre-avatar>
+```
+
+With a bundler, run `npm install portre` and write `import "portre"` instead of the script.
+
+The tag is empty until the script runs. Give it a size in your CSS, and nothing on the page moves:
+
+```css
+portre-avatar {
+  display: inline-block;
+  width: 160px;
+  height: 160px;
+}
+```
+
+## Angular, Svelte and others
+
+Use the `<portre-avatar>` tag here too. Run `npm install portre` and write `import "portre"` once.
+
+```svelte
+<script>
+  import "portre"
+</script>
+
+<portre-avatar code="a0181110003422003500" size="80"></portre-avatar>
+```
+
+Angular asks for `CUSTOM_ELEMENTS_SCHEMA`, and binds with `attr.`:
+
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core"
+
+import "portre"
+
+@Component({
+  selector: "app-root",
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `<portre-avatar [attr.code]="code"></portre-avatar>`
+})
+export class App {
+  code = "a0181110003422003500"
+}
+```
+
+## Options
+
+| React, Vue      | HTML             | Default |                                                        |
+| :-------------- | :--------------- | :------ | :----------------------------------------------------- |
+| `id`            | `code`           |         | The portrait code. A code that nobody has is a ghost.  |
+| `title`         | `label`          |         | Name for screen readers. Without it, it is decorative. |
+| `size`          | `size`           | `160`   | Width and height in pixels.                            |
+| `fullBody`      | `full-body`      | `false` | From head to toe. `size` is the height, 0.6 the width. |
+| `popOut`        | `pop-out`        | `false` | The head rises out of a lower background.              |
+| `animated`      | `animated`       | `true`  | Off, it is a still drawing.                            |
+| `followPointer` | `follow-pointer` | `true`  | The eyes follow the pointer.                           |
+| `blink`         | `blink`          | `true`  | Blinks now and then.                                   |
+| `reactions`     | `reactions`      | `true`  | Answers when it is hovered, clicked or held down.      |
+
+The id `brand` is always the ghost of Portre itself, for a link or a credit.
+
+In HTML, turn off what is on with `"false"`, as in `blink="false"`.
+
+## Only the drawing
+
+`portre/svg` needs no framework and no browser. It gives you a still portrait as text:
+
+```js
+import { isPortreCode, portreGroup, portreShoulders, portreSvg } from "portre/svg"
+
+portreSvg(code, { fullBody: true, size: 240, title: "Ada" }) // "<svg …>"
+portreGroup(code, { prefix: "ada-" }) // "<g …>", for an <svg> of your own
+portreShoulders(code) // how high the shoulders are in that <g>
+isPortreCode(code) // true when somebody has it
+```
+
+`portreGroup` is always the full body, without a background. It stands on `0,0`, up is negative, and it is at most 84 high and 45 wide. `prefix` goes in front of the ids inside; without it they are made from the code.
+
+Move the parts with your own CSS:
+
+| Class                                     |                                                                        |
+| :---------------------------------------- | :--------------------------------------------------------------------- |
+| `portrait-arm-left`, `portrait-arm-right` | On the left and right of the drawing. `rotate: -130deg` raises either. |
+| `portrait-leg-left`, `portrait-leg-right` | With the shoe.                                                         |
+| `portrait-eyes`                           | To blink, add `transform-box: fill-box; transform-origin: center`.     |
+| `portrait-head`                           | With the hair and the hat.                                             |
+
+A `px` inside an arm or a leg is 5.8 / 7 of a unit.
+
+The styles of an avatar stay inside it. It respects the reduced motion setting.
+
+## License
+
+[MIT](LICENSE)
