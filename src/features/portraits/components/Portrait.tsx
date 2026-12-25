@@ -232,6 +232,7 @@ export function Portrait({
     hair: portrait.hair,
     color: portrait.hairColor,
     underHat,
+    hatOff: hatOff && portrait.headwear !== "none",
     cheeks: expression.cheeks
   }
   const clothes = {

@@ -9,6 +9,8 @@ type PortraitBraidsProps = {
   color: Portrait["hairColor"]
   layer: "back" | "front"
   underHat: boolean
+  /** The hat is in the air for a moment. */
+  hatOff: boolean
 }
 
 /** Under a hat only the hanging part is left: it starts behind the edge and fans out from there. */
@@ -42,6 +44,34 @@ const UNDER_HAT: readonly Strand[] = [
     [90, 196],
     [74, 270],
     [62, 350]
+  ]
+]
+
+/** From the parting to where each of those starts, for when the hat is lifted. */
+const CROWN: readonly Strand[] = [
+  [
+    [191, 119],
+    [170, 119],
+    [142, 122],
+    [131, 136]
+  ],
+  [
+    [191, 106],
+    [166, 104],
+    [135, 110],
+    [126, 136]
+  ],
+  [
+    [191, 93],
+    [160, 90],
+    [129, 98],
+    [121, 136]
+  ],
+  [
+    [191, 80],
+    [154, 75],
+    [121, 88],
+    [116, 136]
   ]
 ]
 
@@ -116,14 +146,23 @@ const STRANDS: Record<PortraitBraidsProps["layer"], readonly Strand[]> = {
 const BRAIDS = {
   back: STRANDS.back.map((strand) => braid(strand, 10, 8)),
   front: STRANDS.front.map((strand) => braid(strand, 10, 8)),
-  underHat: UNDER_HAT.map((strand) => braid(strand, 10, 8))
+  underHat: UNDER_HAT.map((strand) => braid(strand, 10, 8)),
+  // Below the hat not a line of it changes, so the hair does not grow when the hat goes up.
+  hatOff: UNDER_HAT.map((strand, index) => {
+    const hanging = braid(strand, 10, 8)
+    const crown = braid(CROWN[index] ?? strand, 10, 8)
+    return {
+      line: crown.line + hanging.line.replace(/^M[^C]*/, ""),
+      zigzag: crown.zigzag + hanging.zigzag
+    }
+  })
 }
 
-export function PortraitBraids({ color, layer, underHat }: PortraitBraidsProps) {
-  const hanging = layer === "front" && underHat
+export function PortraitBraids({ color, layer, underHat, hatOff }: PortraitBraidsProps) {
+  const front = underHat ? "underHat" : hatOff ? "hatOff" : "front"
   const halves = SIDES.map((side) => (
     <g key={side} transform={side}>
-      {BRAIDS[hanging ? "underHat" : layer].map((strand) => (
+      {BRAIDS[layer === "front" ? front : layer].map((strand) => (
         <PortraitBraid key={strand.line} braid={strand} color={color} />
       ))}
     </g>

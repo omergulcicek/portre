@@ -8,6 +8,8 @@ type PortraitCurlsProps = {
   layer: "back" | "front"
   /** Under a hat the strands start inside it. */
   underHat: boolean
+  /** The hat is in the air for a moment, and only the top of the hair is added. */
+  hatOff: boolean
 }
 
 /** Where the strands end: no two next to each other are the same length. */
@@ -44,6 +46,21 @@ const UNDER_HAT = row(3, (t, end, index) =>
     4,
     32,
     index * 2.1
+  )
+)
+
+/** From the parting to where those start. */
+const UNDER_CROWN = row(3, (t, _, index) =>
+  curl(
+    [
+      [198, 80 + t * 16],
+      [160 + t * 4, 84 + t * 16],
+      [128 + t * 14, 100 + t * 12],
+      [118 + t * 14, 128]
+    ],
+    3.5,
+    32,
+    index * 1.9
   )
 )
 
@@ -92,7 +109,7 @@ const LOOSE = [
 ]
 
 /** Thin curly strands down to the shoulders, parted in the middle. */
-export function PortraitCurls({ color, layer, underHat }: PortraitCurlsProps) {
+export function PortraitCurls({ color, layer, underHat, hatOff }: PortraitCurlsProps) {
   const fill = HAIR_COLORS[color]
   const strands = (paths: readonly string[]) =>
     paths.map((path) => (
@@ -122,7 +139,8 @@ export function PortraitCurls({ color, layer, underHat }: PortraitCurlsProps) {
     <>
       {strands(LOOSE)}
       {!underHat && <path d={CROWN} fill={fill} />}
-      {sides(underHat ? UNDER_HAT : OVER_HEAD)}
+      {hatOff && !underHat && sides(UNDER_CROWN)}
+      {sides(underHat || hatOff ? UNDER_HAT : OVER_HEAD)}
     </>
   )
 }

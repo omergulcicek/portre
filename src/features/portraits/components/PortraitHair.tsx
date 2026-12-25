@@ -15,6 +15,8 @@ type PortraitHairProps = {
   layer: "back" | "front"
   /** Under a hat, hair that stands up or is tied high has to go somewhere else. */
   underHat: boolean
+  /** The hat is in the air for a moment, and the hair stays as it was below it. */
+  hatOff: boolean
   /** How full of air the cheeks are, from 0 to 1. */
   cheeks: number
 }
@@ -111,7 +113,7 @@ const STRANDS: Partial<Record<Portrait["hair"], string>> = {
   ponytail: "M250 128C232 104 204 90 174 86M204 118C188 106 170 98 154 96"
 }
 
-export function PortraitHair({ hair, color, layer, underHat, cheeks }: PortraitHairProps) {
+export function PortraitHair({ hair, color, layer, underHat, hatOff, cheeks }: PortraitHairProps) {
   const style = {
     fill: HAIR_COLORS[color],
     stroke: INK,
@@ -119,8 +121,10 @@ export function PortraitHair({ hair, color, layer, underHat, cheeks }: PortraitH
     strokeLinejoin: "round" as const
   }
 
-  if (hair === "braids") return <PortraitBraids color={color} layer={layer} underHat={underHat} />
-  if (hair === "curly") return <PortraitCurls color={color} layer={layer} underHat={underHat} />
+  if (hair === "braids")
+    return <PortraitBraids color={color} layer={layer} underHat={underHat} hatOff={hatOff} />
+  if (hair === "curly")
+    return <PortraitCurls color={color} layer={layer} underHat={underHat} hatOff={hatOff} />
   if (hair === "sideBraid") return layer === "front" && <PortraitSideBraid color={color} />
   if (hair === "sideSwept") return <PortraitSideSwept color={color} layer={layer} />
   if (hair === "buzz") return layer === "front" && <PortraitBuzz color={color} />
