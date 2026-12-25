@@ -1,4 +1,5 @@
 import { ChevronDownIcon } from "lucide-react"
+import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { Portrait } from "@/features/portraits/components/Portrait"
@@ -6,6 +7,7 @@ import { PEOPLE_ID, SHORTCUT_FACES } from "@/features/portraits/constants/themes
 import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
 import { scrollToSection } from "@/features/portraits/helpers/scroll-to-section"
 import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
+import { useIsAbove } from "@/features/portraits/hooks/use-is-above"
 import * as m from "@/paraglide/messages.js"
 
 type PeopleShortcutProps = {
@@ -14,6 +16,8 @@ type PeopleShortcutProps = {
 
 /** Leads to the ready-made portraits, which are below the options and easy to miss. */
 export function PeopleShortcut({ onOpen }: PeopleShortcutProps) {
+  const isAbove = useIsAbove(PEOPLE_ID)
+
   return (
     <Button
       variant="outline"
@@ -34,7 +38,13 @@ export function PeopleShortcut({ onOpen }: PeopleShortcutProps) {
         ))}
       </span>
       {m.people_shortcut()}
-      <ChevronDownIcon aria-hidden />
+      <ChevronDownIcon
+        aria-hidden
+        className={cn(
+          "transition-transform motion-reduce:transition-none",
+          isAbove && "rotate-180"
+        )}
+      />
     </Button>
   )
 }
