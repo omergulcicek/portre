@@ -14,11 +14,15 @@ export function mixFrames(from: Frame, to: Frame, progress: number) {
   return frame
 }
 
-/** What the background is drawn as. Behind the closed square it is larger, so no light edge shows. */
+/**
+ * What the background is drawn as. Behind the closed square it is a little larger, so no light edge
+ * shows. It has round corners too: where the square ends between two pixels, a browser can leave the
+ * last row uncut, and with a full square there would be a line along the whole side.
+ */
 export function groundOf({ x, y, width, height, radius, open, body }: Frame) {
   return open || body
     ? { x, y, width, height, rx: radius }
-    : { x: 0, y: 0, width: 400, height: 400, rx: 0 }
+    : { x: x - 1, y: y - 1, width: width + 2, height: height + 2, rx: radius + 1 }
 }
 
 export const viewOf = ({ viewX, viewY, viewWidth, viewHeight }: Frame) =>
