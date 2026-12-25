@@ -7,7 +7,7 @@ import { DEFAULT_PORTRAIT, encodePortrait } from "@/features/portraits/helpers/p
 import { renderWithProviders } from "@/test/render"
 
 const snippet = (id: string, ...options: string[]) =>
-  `import { Portre } from "portre/react"\n\n<Portre\n${[`id="${id}"`, 'title="Portre"', ...options].map((line) => `  ${line}\n`).join("")}/>`
+  `import { Portre } from "portre/react"\n\n<Portre\n${[`id="${id}"`, `title="${id === "brand" ? "portre.io" : "Portre"}"`, ...options].map((line) => `  ${line}\n`).join("")}/>`
 
 afterEach(() => {
   vi.useRealTimers()

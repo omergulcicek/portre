@@ -14,16 +14,15 @@ export function drawStill(
   { id, title, popOut, fullBody, bare }: PortreProps & { bare?: boolean },
   prefix: string
 ) {
-  const portrait = decodePortrait(id)
   const svg = renderToStaticMarkup(
     createElement(PortraitOrGhost, {
-      portrait,
+      portrait: decodePortrait(id),
       brand: id === BRAND_ID,
       frame: (popOut ?? DEFAULT_OPTIONS.popOut) ? "popOut" : "closed",
       fullBody,
       bare,
       hem: true,
-      title: portraitTitle(portrait, title)
+      title: portraitTitle(id, title)
     })
   )
   const safe = prefix.replace(/[^\w-]/g, "")

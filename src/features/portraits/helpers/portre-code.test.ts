@@ -134,3 +134,10 @@ it("leaves out the title of a ready-made portrait, which has one", () => {
     expect(text).not.toMatch(/title=|label=/)
   }
 })
+
+it("names the brand after the address of the site", () => {
+  const text = (language: SnippetLanguage) =>
+    portreCode("brand", optionTexts(DEFAULT_OPTIONS, language), language)
+  expect(text("react")).toContain('title="portre.io"')
+  expect(text("html")).toContain('label="portre.io"')
+})

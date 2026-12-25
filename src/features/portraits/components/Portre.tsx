@@ -35,7 +35,7 @@ export function Portre({
   copies = 0
 }: LivePortreProps) {
   const portrait = decodePortrait(id)
-  const title = portraitTitle(portrait, ownTitle)
+  const title = portraitTitle(id, ownTitle)
   // Its file is loaded when somebody holds the character down for the first time.
   const powerful = Boolean(portrait?.character && getWardrobe()?.powers[portrait.character])
   const { frame, face, press } = useLivePortrait<HTMLSpanElement>({

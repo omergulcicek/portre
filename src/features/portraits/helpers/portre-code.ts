@@ -1,3 +1,4 @@
+import { BRAND_ID, BRAND_TITLE } from "@/features/portraits/constants/brand.constants"
 import {
   DEFAULT_OPTIONS,
   OPTION_ORDER
@@ -36,7 +37,9 @@ export function optionTexts(options: PortreOptions, language: SnippetLanguage): 
  */
 export function portreCode(id: string, texts: OptionTexts, language: SnippetLanguage) {
   // A ready-made portrait brings its own name. Any other has the name of the site, to be replaced.
-  const title = isReadyMade(id) ? [] : [`${language === "html" ? "label" : "title"}="Portre"`]
+  const title = isReadyMade(id)
+    ? []
+    : [`${language === "html" ? "label" : "title"}="${id === BRAND_ID ? BRAND_TITLE : "Portre"}"`]
   const written = OPTION_ORDER.map((name) => texts[name]).filter(Boolean)
   const attributes = (indent: string, ...lines: string[]) =>
     [...lines, ...written].map((line) => `${indent}${line}\n`).join("")

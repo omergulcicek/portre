@@ -112,6 +112,7 @@ it("names a ready-made portrait in full, unless it has a title", () => {
   expect(portreSvg("einstein", { title: "Ada" })).toContain('aria-label="Ada"')
   expect(portreSvg("einstein", { title: "" })).not.toContain("aria-label")
   expect(portreSvg(code)).not.toContain("aria-label")
+  expect(portreSvg("brand")).toContain('aria-label="portre.io"')
 })
 
 it("says where the drawing is from, once and only in a file of its own", () => {

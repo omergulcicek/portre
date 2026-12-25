@@ -96,7 +96,7 @@ The ready-made portraits have a name for an id, such as `bob-marley`, `frida-kah
 
 Their drawings are in a separate file, which a browser loads only when a page shows one of them. The special moves of some characters are in more files, for the first time somebody holds one down. An avatar of your own loads none of this. Only `portre/svg` always has the drawings, because its functions answer at once.
 
-The id `brand` is always the ghost of Portre itself, for a link or a credit.
+The id `brand` is always the ghost of Portre itself, for a link or a credit. Its title is "portre.io" by default.
 
 In HTML, turn off what is on with `"false"`, as in `blink="false"`.
 
