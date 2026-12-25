@@ -8,6 +8,7 @@ import { useOnScreen } from "@/hooks/use-on-screen"
 
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { FullBodyToggle } from "@/features/portraits/components/FullBodyToggle"
 import { PartPicker } from "@/features/portraits/components/PartPicker"
 import { PeopleShortcut } from "@/features/portraits/components/PeopleShortcut"
 import { PlayTrickButton } from "@/features/portraits/components/PlayTrickButton"
@@ -82,8 +83,10 @@ export function PortraitStudio({
   const [tab, setTab] = useState("face")
   // Whoever opens a portrait by its address sees the ID from the start.
   const [opened] = useState(code !== undefined)
-  const fullBody = tab === "body"
-  const dressing = tab === "clothes"
+  // Each tab shows the part it is about, until the visitor asks for something else.
+  const [view, setView] = useState<"tab" | "close" | "full">("tab")
+  const fullBody = view === "full" || (view === "tab" && tab === "body")
+  const dressing = view === "tab" && tab === "clothes"
   const tabs = useRef<HTMLDivElement>(null)
   const portrait = decodePortrait(code)
   const brand = code === BRAND_ID
@@ -105,6 +108,13 @@ export function PortraitStudio({
     animated: onScreen,
     title: brand ? m.brand_label() : portrait ? m.studio_portrait_label() : m.ghost_label()
   }
+
+  const toggleFullBody = () => {
+    if (!fullBody) setView("full")
+    else setView(tab === "body" ? "close" : "tab")
+  }
+  /** The ready-made portraits are about faces, whatever tab is open. Who asked for full bodies keeps them. */
+  const showFace = () => setView((now) => (now === "full" ? now : "close"))
 
   const change = (next: PortraitData) => onCodeChange(changedId(next))
 
@@ -150,6 +160,13 @@ export function PortraitStudio({
                 />
               </button>
               {fullBody && portrait && !powerful && <ShowOffButton onClick={tricks.showOff} />}
+              {/* Next to the small portrait of a scrolled phone, where the buttons below are out of sight. */}
+              <FullBodyToggle
+                small
+                pressed={fullBody}
+                onClick={toggleFullBody}
+                className="pointer-events-auto absolute top-1/2 left-full ml-4 size-11 -translate-y-1/2 md:hidden @[11rem]:hidden"
+              />
             </div>
           </div>
           {/* On a phone the background of the portrait covers the first 0.625rem of the gap. */}
@@ -172,11 +189,14 @@ export function PortraitStudio({
             <PortraitDownload portrait={portrait} brand={brand} fullBody={fullBody} />
             {powerful && <PlayTrickButton onClick={tricks.power} onPrepare={tricks.prepare} />}
           </div>
-          {children && (
-            <div className="flex justify-center">
-              <PeopleShortcut />
-            </div>
-          )}
+          <div className="flex justify-center gap-2">
+            <FullBodyToggle
+              pressed={fullBody}
+              onClick={toggleFullBody}
+              className="-my-2 max-md:scroll-mt-[calc(var(--mini)+2rem)]"
+            />
+            {children && <PeopleShortcut onOpen={showFace} />}
+          </div>
         </section>
 
         <div className="relative min-w-0 max-md:contents md:flex md:flex-col md:gap-10">
@@ -209,7 +229,10 @@ export function PortraitStudio({
             value={tab}
             onValueChange={(next: string) => {
               // A tab is dozens of drawings, and the page must not wait for them.
-              startTransition(() => setTab(next))
+              startTransition(() => {
+                setTab(next)
+                setView("tab")
+              })
               rewind(tabs.current)
             }}
             className="min-h-215 min-w-0 gap-6 min-[361px]:min-h-232 md:max-[53rem]:min-h-206 lg:min-h-245"
@@ -240,13 +263,21 @@ export function PortraitStudio({
                     part={part}
                     portrait={portrait ?? DEFAULT_PORTRAIT}
                     chosen={portrait !== null}
-                    onChange={change}
+                    onChange={(next) => {
+                      // Back from the ready-made portraits: what is being changed has to be in the picture.
+                      setView((now) => (now === "close" ? "tab" : now))
+                      change(next)
+                    }}
                   />
                 ))}
               </TabsContent>
             ))}
           </Tabs>
-          {children && <div className="border-t pt-8 md:pt-10">{children}</div>}
+          {children && (
+            <div className="border-t pt-8 md:pt-10" onChange={showFace}>
+              {children}
+            </div>
+          )}
         </div>
       </div>
     </main>

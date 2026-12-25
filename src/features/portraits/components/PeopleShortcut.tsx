@@ -8,15 +8,22 @@ import { scrollToSection } from "@/features/portraits/helpers/scroll-to-section"
 import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 import * as m from "@/paraglide/messages.js"
 
+type PeopleShortcutProps = {
+  onOpen: () => void
+}
+
 /** Leads to the ready-made portraits, which are below the options and easy to miss. */
-export function PeopleShortcut() {
+export function PeopleShortcut({ onOpen }: PeopleShortcutProps) {
   return (
     <Button
       variant="outline"
       size="sm"
       onPointerEnter={() => void loadWardrobe()}
       onFocus={() => void loadWardrobe()}
-      onClick={() => scrollToSection(PEOPLE_ID)}
+      onClick={() => {
+        onOpen()
+        scrollToSection(PEOPLE_ID)
+      }}
       className="-my-2 rounded-full max-md:scroll-mt-[calc(var(--mini)+2rem)] min-[360px]:pl-1.5"
     >
       <span aria-hidden className="flex -space-x-1.5 max-[359px]:hidden">

@@ -127,3 +127,29 @@ it("shows the ID from the first choice on, and says when it is a ready-made one"
   expect(screen.getByText("Ready-made portrait ID")).toBeInTheDocument()
   expect(screen.getByText("einstein")).toBeInTheDocument()
 })
+
+it("shows the faces of the ready-made portraits, whatever tab is open, or full bodies on request", async () => {
+  const user = userEvent.setup()
+  const { container } = renderWithProviders(<Page />)
+  const standing = () => container.querySelector("main section button .portrait-leg-left")
+  const [toggle] = screen.getAllByRole("button", { name: "Full body" }).slice(-1)
+  if (!toggle) throw new Error("There is no button for the full body")
+
+  await user.click(screen.getByRole("tab", { name: "Body" }))
+  await vi.waitFor(() => expect(toggle).toHaveAttribute("aria-pressed", "true"))
+
+  await user.click(screen.getByRole("radio", { name: "Michael Jackson" }))
+  expect(toggle).toHaveAttribute("aria-pressed", "false")
+  await vi.waitFor(() => expect(standing()).not.toBeInTheDocument())
+
+  await user.click(toggle)
+  await user.click(screen.getByRole("radio", { name: "Einstein" }))
+  expect(toggle).toHaveAttribute("aria-pressed", "true")
+  expect(standing()).toBeInTheDocument()
+
+  // Back to the options of the body: they are in the picture again.
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute("aria-pressed", "false")
+  await user.click(option("Height", "Tall"))
+  expect(toggle).toHaveAttribute("aria-pressed", "true")
+})
