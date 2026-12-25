@@ -4,7 +4,7 @@ import { cn } from "cn"
 
 import { Portrait } from "@/features/portraits/components/Portrait"
 import { ShoesPreview } from "@/features/portraits/components/ShoesPreview"
-import { isCostume } from "@/features/portraits/constants/costumes.constants"
+import { isCostume, withoutCostume } from "@/features/portraits/constants/costumes.constants"
 import {
   OPTION_LABELS,
   PART_LABELS,
@@ -59,15 +59,14 @@ export function PartPicker({ part, portrait, chosen = true, onChange }: PartPick
   const swatches = SWATCHES[part]
   const fullBody = (BODY_PARTS as readonly PartName[]).includes(part)
   const labels: Record<string, () => string> = OPTION_LABELS[part]
-  // A worn costume comes last, so it moves no other option when it comes and goes.
-  const usual = PARTS[part].filter((option) => !isCostume(part, option))
-  const costume = PARTS[part].filter(
-    (option) => isCostume(part, option) && option === portrait[part]
-  )
-  const options = [...usual, ...costume].map((option) => ({
-    option,
-    reason: whyUnavailable(part, { ...portrait, [part]: option })
-  }))
+  // A costume stays with its character: it is no option, and it comes off with the first change.
+  const plain = withoutCostume(portrait)
+  const options = PARTS[part]
+    .filter((option) => !isCostume(part, option))
+    .map((option) => ({
+      option,
+      reason: whyUnavailable(part, { ...plain, [part]: option })
+    }))
 
   return (
     <fieldset className="group" disabled={options.every(({ reason }) => reason)}>
@@ -88,14 +87,14 @@ export function PartPicker({ part, portrait, chosen = true, onChange }: PartPick
         {options.map(({ option, reason }) => {
           // A hairstyle takes off headwear that would cover it, and its preview shows that. Disabled
           // options show themselves without the headwear or the overalls too, or they would all look the same.
-          const hidden = isHidden(part, { ...portrait, [part]: option })
+          const hidden = isHidden(part, { ...plain, [part]: option })
           const preview = {
-            ...portrait,
+            ...plain,
             ...(option !== portrait[part] && ownColor(part, option)),
             ...(hidden && (fullBody ? { clothes: "tee" as const } : { headwear: "none" as const })),
             [part]: option,
             // With another option it is nobody that has a name.
-            character: option === portrait[part] ? portrait.character : undefined
+            character: option === plain[part] ? plain.character : undefined
           }
           return (
             <label

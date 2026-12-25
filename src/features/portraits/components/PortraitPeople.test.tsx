@@ -100,18 +100,25 @@ it("has a named group for every series, and one choice for all of them", async (
   expect(screen.getByRole("radio", { name: "Einstein" })).not.toBeChecked()
 })
 
-it("shows a costume in the options only while it is worn", async () => {
+it("keeps a costume out of the options, and with its own character", async () => {
   const user = userEvent.setup()
   renderWithProviders(<Page />)
-  const beards = () => within(screen.getByRole("group", { name: "Beard" })).getAllByRole("radio")
-  expect(beards()).toHaveLength(10)
+  const all = (part: string) =>
+    within(screen.getByRole("group", { name: part })).getAllByRole("radio")
+  const beards = all("Beard").length
 
   await user.click(screen.getByRole("radio", { name: "Jack Sparrow" }))
-  expect(beards()).toHaveLength(11)
-  expect(option("Beard", "Braided beard")).toBeChecked()
+  expect(all("Beard")).toHaveLength(beards)
+  expect(all("Beard").filter((radio) => (radio as HTMLInputElement).checked)).toEqual([])
+  expect(option("Face", "Square")).toBeInTheDocument()
+  expect(option("Nose", "Long")).toBeChecked()
 
-  await user.click(option("Beard", "None"))
-  expect(beards()).toHaveLength(10)
+  // With one change it is somebody else, in plain clothes.
+  await user.click(option("Nose", "Wide"))
+  expect(option("Beard", "Goatee")).toBeChecked()
+  await user.click(screen.getByRole("tab", { name: "Clothes" }))
+  await screen.findByRole("group", { name: "Headwear" })
+  expect(option("Headwear", "None")).toBeChecked()
 })
 
 it("shows the ID from the first choice on, and says when it is a ready-made one", async () => {

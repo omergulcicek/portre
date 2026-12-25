@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Portrait } from "@/features/portraits/components/Portrait"
 import { PortraitBeard } from "@/features/portraits/components/PortraitBeard"
 import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
+import { isCostume } from "@/features/portraits/constants/costumes.constants"
 import { EXPRESSIONS } from "@/features/portraits/constants/expressions.constants"
 import { PARTS } from "@/features/portraits/constants/parts.constants"
 import { SNIPPET_ID } from "@/features/portraits/constants/portre-options.constants"
@@ -250,23 +251,26 @@ it("grays out the face shape and the clothes under a headscarf", async () => {
   expect(screen.getByRole("group", { name: "Clothes" })).toBeDisabled()
 })
 
-it.each(PARTS.beard)("offers every face shape with this beard: %s", async (beard) => {
-  const onCodeChange = vi.fn<(code: string) => void>()
-  const user = userEvent.setup()
-  const code = encodePortrait({ ...DEFAULT_PORTRAIT, beard })
-  renderWithProviders(<PortraitStudio code={code} onCodeChange={onCodeChange} />)
+it.each(PARTS.beard.filter((beard) => !isCostume("beard", beard)))(
+  "offers every face shape with this beard: %s",
+  async (beard) => {
+    const onCodeChange = vi.fn<(code: string) => void>()
+    const user = userEvent.setup()
+    const code = encodePortrait({ ...DEFAULT_PORTRAIT, beard })
+    renderWithProviders(<PortraitStudio code={code} onCodeChange={onCodeChange} />)
 
-  const faces = within(screen.getByRole("group", { name: "Face" })).getAllByRole("radio")
-  expect(faces).toHaveLength(PARTS.face.length)
-  expect(faces[0]).toBeChecked()
+    const faces = within(screen.getByRole("group", { name: "Face" })).getAllByRole("radio")
+    expect(faces).toHaveLength(PARTS.face.length)
+    expect(faces[0]).toBeChecked()
 
-  for (const [index, face] of PARTS.face.entries()) {
-    const option = faces[index]
-    if (index === 0 || !option) continue
-    await user.click(option)
-    expect(lastPortrait(onCodeChange)).toMatchObject({ face, beard })
+    for (const [index, face] of PARTS.face.entries()) {
+      const option = faces[index]
+      if (index === 0 || !option) continue
+      await user.click(option)
+      expect(lastPortrait(onCodeChange)).toMatchObject({ face, beard })
+    }
   }
-})
+)
 
 it("draws a full beard in another shape on every face", () => {
   const outlines = PARTS.face.map((face) => {

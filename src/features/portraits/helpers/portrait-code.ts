@@ -1,6 +1,6 @@
 import type { CharacterId } from "@/features/portraits/constants/characters.constants"
 import { CODE_ORDER } from "@/features/portraits/constants/code-order.constants"
-import { isCostume } from "@/features/portraits/constants/costumes.constants"
+import { isCostume, withoutCostume } from "@/features/portraits/constants/costumes.constants"
 import { LOOKS } from "@/features/portraits/constants/looks.constants"
 import { BODY_PARTS, PARTS } from "@/features/portraits/constants/parts.constants"
 import { harmonize } from "@/features/portraits/helpers/harmonize"
@@ -70,18 +70,7 @@ export function encodePortrait(portrait: Portrait) {
 const isCharacter = (id: string, characters: object): id is CharacterId =>
   Object.hasOwn(characters, id)
 
-/**
- * The default portrait without a code, and `null` for a code that nobody has. The name of a ready-made
- * portrait works like a code, once its file is loaded, see needs-wardrobe.ts. A code from before the
- * newest parts gets their defaults, and the parts of a newer one that are not known here are left out.
- */
-export function decodePortrait(code: string | undefined): Portrait | null {
-  if (!code) return DEFAULT_PORTRAIT
-  const characters = getWardrobe()?.characters
-  if (characters && isCharacter(code, characters)) {
-    const portrait = decodePortrait(characters[code])
-    return portrait && { ...portrait, character: code }
-  }
+function readCode(code: string): Portrait | null {
   if (!PATTERN.test(code)) return null
 
   const indexes = code.slice(FORMAT.length)
@@ -91,6 +80,23 @@ export function decodePortrait(code: string | undefined): Portrait | null {
     (part, position) => position >= indexes.length || optionAt(part, position) !== undefined
   )
   return known ? buildPortrait(optionAt) : null
+}
+
+/**
+ * The default portrait without a code, and `null` for a code that nobody has. The name of a ready-made
+ * portrait works like a code, once its file is loaded, see needs-wardrobe.ts. A code from before the
+ * newest parts gets their defaults, and the parts of a newer one that are not known here are left out.
+ * A costume belongs to a name, so a code gets plain clothes instead.
+ */
+export function decodePortrait(code: string | undefined): Portrait | null {
+  if (!code) return DEFAULT_PORTRAIT
+  const characters = getWardrobe()?.characters
+  if (characters && isCharacter(code, characters)) {
+    const portrait = readCode(characters[code])
+    return portrait && { ...portrait, character: code }
+  }
+  const portrait = readCode(code)
+  return portrait && withoutCostume(portrait)
 }
 
 export function randomPortrait(random: () => number = Math.random) {

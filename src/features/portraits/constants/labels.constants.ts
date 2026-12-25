@@ -1,3 +1,4 @@
+import type { Costume } from "@/features/portraits/constants/costumes.constants"
 import type {
   PartName,
   Portrait,
@@ -37,7 +38,9 @@ export const PART_LABELS: Record<PartName, Label> = {
   shoesColor: m.part_shoes_color
 }
 
-export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> } = {
+export const OPTION_LABELS: {
+  [Part in PartName]: Record<Exclude<Portrait[Part], Costume<Part>>, Label>
+} = {
   face: { round: m.shape_round, oval: m.shape_oval, square: m.shape_square, heart: m.shape_heart },
   skin: {
     porcelain: m.skin_porcelain,
@@ -97,8 +100,6 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     crescent: m.beard_crescent,
     goatee: m.beard_goatee,
     circle: m.beard_circle,
-    balbo: m.beard_balbo,
-    braided: m.beard_braided,
     thin: m.beard_thin,
     short: m.beard_short,
     full: m.beard_full,
@@ -109,7 +110,6 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     round: m.shape_round,
     square: m.shape_square,
     tinted: m.glasses_tinted,
-    aviator: m.glasses_aviator,
     sun: m.glasses_sun
   },
   clothes: {
@@ -122,15 +122,7 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     turtleneck: m.clothes_turtleneck,
     varsity: m.clothes_varsity,
     jacket: m.clothes_jacket,
-    suit: m.clothes_suit,
-    cape: m.clothes_cape,
-    tactical: m.clothes_tactical,
-    spySuit: m.clothes_spy_suit,
-    sorceress: m.clothes_sorceress,
-    ranger: m.clothes_ranger,
-    chainmail: m.clothes_chainmail,
-    mantle: m.clothes_mantle,
-    armor: m.clothes_armor
+    suit: m.clothes_suit
   },
   clothesColor: {
     turquoise: m.color_turquoise,
@@ -201,11 +193,6 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     bucket: m.headwear_bucket,
     fedora: m.headwear_fedora,
     straw: m.headwear_straw,
-    pirate: m.headwear_pirate,
-    horned: m.headwear_horned,
-    dwarven: m.headwear_dwarven,
-    wizard: m.headwear_wizard,
-    starry: m.headwear_starry,
     bonnet: m.headwear_bonnet,
     turban: m.headwear_turban,
     fez: m.headwear_fez,

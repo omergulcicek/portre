@@ -206,3 +206,12 @@ it("shuffles no costumes", () => {
     expect(worn.filter(([part, option]) => isCostume(part, option))).toEqual([])
   }
 })
+
+it("leaves a costume to the name it belongs to", () => {
+  const sultan = decodePortrait("fatih-sultan-mehmet")
+  if (!sultan) throw new Error("He is gone")
+  expect(sultan.clothes).toBe("kaftan")
+
+  expect(decodePortrait(encodePortrait(sultan))).toMatchObject({ clothes: "jacket" })
+  expect(decodePortrait(encodePortrait(sultan))?.character).toBeUndefined()
+})
