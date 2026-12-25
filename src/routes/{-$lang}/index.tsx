@@ -1,4 +1,4 @@
-import { use, useState } from "react"
+import { useState } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
 import * as z from "zod/mini"
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/{-$lang}/")({
   validateSearch: z.object({
     p: z.catch(z.optional(z.union([z.string(), z.number(), z.boolean()])), undefined)
   }),
-  // The drawing of a name is on the page from the start.
+  // The drawing of a name is on the page from the start. While that page comes alive, client.tsx waits for it.
   beforeLoad: async ({ search }) => {
     if (needsWardrobe(search.p?.toString())) await loadWardrobe()
   },
@@ -49,8 +49,6 @@ export const Route = createFileRoute("/{-$lang}/")({
 function Home() {
   const { p } = Route.useSearch()
   const portraitCode = p?.toString()
-  // Only while a page from the server comes alive: it waits as it is, instead of showing a ghost.
-  if (needsWardrobe(portraitCode)) use(loadWardrobe())
   const navigate = Route.useNavigate()
   const [copies, setCopies] = useState(0)
   const countCopy = () => setCopies((count) => count + 1)
