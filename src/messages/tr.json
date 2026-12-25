@@ -6,6 +6,7 @@
   "portrait_image_alt": "Portre’de oluşturulmuş bir avatar.",
   "language_switch": "İngilizceye geç",
   "github_link": "Kaynak kodunu GitHub’da gör (yeni sekmede açılır)",
+  "github_star_link": "GitHub’da yıldız ver",
   "github_stars": "{count} yıldız",
   "theme_to_light": "Açık temaya geç",
   "theme_to_dark": "Koyu temaya geç",

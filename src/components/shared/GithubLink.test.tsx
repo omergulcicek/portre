@@ -20,11 +20,16 @@ it("shows the stars next to the icon", async () => {
   expect(screen.getByRole("link")).toHaveAccessibleName(/Stars: 1234/)
 })
 
-it.each([
-  ["a private repo", null],
-  ["no stars", 0]
-])("is only the icon with %s", async (_, count) => {
-  getRepoStars.mockResolvedValue(count)
+it("shows that there are no stars yet", async () => {
+  getRepoStars.mockResolvedValue(0)
+  renderWithProviders(<GithubLink />)
+
+  expect(await screen.findByText("0")).toBeInTheDocument()
+  expect(screen.getByRole("link")).toHaveAccessibleName(/Stars: 0/)
+})
+
+it("is only the icon while the repo is private", async () => {
+  getRepoStars.mockResolvedValue(null)
   renderWithProviders(<GithubLink />)
   await act(() => Promise.resolve())
 

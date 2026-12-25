@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 
 import { getRepoStars } from "@/server/repo-stars.functions"
 
-/** The stars of the repo, or null until the count is here and while there is none. */
+/** The stars of the repo, or null until the count is here. */
 export function useRepoStars() {
   const [stars, setStars] = useState<number | null>(null)
 

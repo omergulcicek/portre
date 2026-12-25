@@ -2,6 +2,7 @@ import { useId, useState } from "react"
 
 import { siteConfig } from "@/config/site.config"
 
+import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { LanguageIcon } from "@/features/portraits/components/LanguageIcon"
 import { Portre } from "@/features/portraits/components/Portre"
@@ -43,11 +44,7 @@ export function PortraitSnippet({ code, copies = 0, onCopy }: PortraitSnippetPro
   }[stranger ?? "none"]
 
   return (
-    <section
-      id={SNIPPET_ID}
-      aria-labelledby={titleId}
-      className="mx-auto w-full max-w-5xl px-4 sm:px-6"
-    >
+    <section aria-labelledby={titleId} className="mx-auto w-full max-w-5xl px-4 sm:px-6">
       {/* The columns of the studio above, so the code lines up with its tabs. The code is as tall as it
           is long, and next to the options it always stays shorter than they are. */}
       <div className="grid items-start gap-x-6 gap-y-4 border-t pt-8 pb-12 md:portrait-columns">
@@ -77,53 +74,65 @@ export function PortraitSnippet({ code, copies = 0, onCopy }: PortraitSnippetPro
           />
         </div>
         {/* Level with an example of the usual size, which is in the middle of its stage. */}
-        <Tabs
-          className="min-w-0 max-md:mt-2 md:mt-10"
-          value={language}
-          onValueChange={(value: SnippetLanguage) => setLanguage(value)}
+        <div
+          id={SNIPPET_ID}
+          // Next to the example the title fits above it. On a phone the options would push the code out of the window.
+          className="flex min-w-0 scroll-mt-4 flex-col gap-6 self-stretch max-md:mt-2 md:mt-10 md:scroll-mt-40"
         >
-          <TabsList aria-labelledby={titleId} className="h-10 w-full rounded-xl p-0">
-            {SNIPPET_LANGUAGES.map(({ id: value, label }) => (
-              <TabsTrigger
+          <Tabs
+            className="min-w-0"
+            value={language}
+            onValueChange={(value: SnippetLanguage) => setLanguage(value)}
+          >
+            <TabsList aria-labelledby={titleId} className="h-10 w-full rounded-xl p-0">
+              {SNIPPET_LANGUAGES.map(({ id: value, label }) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  translate="no"
+                  className="group h-full rounded-xl border-2 border-transparent font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
+                >
+                  <LanguageIcon language={value} />
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {SNIPPET_LANGUAGES.map(({ id: value }) => (
+              // The code itself takes the focus.
+              <TabsContent
                 key={value}
                 value={value}
-                translate="no"
-                className="group h-full rounded-xl border-2 border-transparent font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
+                tabIndex={-1}
+                className="flex flex-col gap-2 text-xs leading-normal inert:hidden md:leading-relaxed"
               >
-                <LanguageIcon language={value} />
-                {label}
-              </TabsTrigger>
+                {value !== "html" && (
+                  <p
+                    translate="no"
+                    className="rounded-xl border bg-muted/50 p-3 font-mono select-all"
+                  >
+                    {INSTALL_COMMAND}
+                  </p>
+                )}
+                <SnippetCode
+                  id={id}
+                  options={options}
+                  language={value}
+                  labelledBy={titleId}
+                  onCopy={onCopy}
+                />
+                {value === "html" && (
+                  <p className="px-3 pt-1 text-sm text-muted-foreground">{m.snippet_html_note()}</p>
+                )}
+              </TabsContent>
             ))}
-          </TabsList>
-          {SNIPPET_LANGUAGES.map(({ id: value }) => (
-            // The code itself takes the focus.
-            <TabsContent
-              key={value}
-              value={value}
-              tabIndex={-1}
-              className="flex flex-col gap-2 text-xs leading-normal inert:hidden md:leading-relaxed"
-            >
-              {value !== "html" && (
-                <p
-                  translate="no"
-                  className="rounded-xl border bg-muted/50 p-3 font-mono select-all"
-                >
-                  {INSTALL_COMMAND}
-                </p>
-              )}
-              <SnippetCode
-                id={id}
-                options={options}
-                language={value}
-                labelledBy={titleId}
-                onCopy={onCopy}
-              />
-              {value === "html" && (
-                <p className="px-3 pt-1 text-sm text-muted-foreground">{m.snippet_html_note()}</p>
-              )}
-            </TabsContent>
-          ))}
-        </Tabs>
+          </Tabs>
+          {/* Level with the last options, however short the code is. */}
+          {siteConfig.repoPublic && (
+            <div className="mt-auto flex justify-center md:pb-1.5">
+              <GithubStarLink />
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )

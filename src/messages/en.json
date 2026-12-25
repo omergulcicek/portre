@@ -6,6 +6,7 @@
   "portrait_image_alt": "An avatar made with Portre.",
   "language_switch": "Switch to Turkish",
   "github_link": "View the source on GitHub (opens in a new tab)",
+  "github_star_link": "Star on GitHub",
   "github_stars": "Stars: {count}",
   "theme_to_light": "Switch to light theme",
   "theme_to_dark": "Switch to dark theme",

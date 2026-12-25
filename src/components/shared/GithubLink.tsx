@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** The repo, with its stars beside the icon once there is something to count. */
+/** The repo, with its stars beside the icon once the count is here, also when that is 0. */
 export function GithubLink() {
   const stars = useRepoStars()
 
@@ -26,7 +26,7 @@ export function GithubLink() {
     >
       <GithubIcon className="size-4" />
       <span className="sr-only">{m.github_link()}</span>
-      {stars ? (
+      {stars !== null ? (
         <span className="flex items-center gap-1 text-sm tabular-nums transition-opacity duration-300 starting:opacity-0">
           <Star aria-hidden className="size-3.5 fill-github-star text-github-star" />
           <span aria-hidden>{stars.toLocaleString(getLocale())}</span>
