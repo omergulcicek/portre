@@ -1,6 +1,4 @@
-<h1 align="center"><img src="public/logo.svg" alt="" width="40" height="40" align="center" />&nbsp;Portre</h1>
-
-<p align="center"><strong>Make an avatar that looks back at you.</strong></p>
+<h1 align="center">Portre</h1>
 
 <p align="center"><strong>English</strong> | <a href="README.tr.md">Türkçe</a></p>
 
@@ -8,7 +6,7 @@
   <img src=".github/assets/portre-hero.webp" alt="A wall of illustrated portraits. The one in the middle winks and laughs, and the others turn their eyes to it and smile" width="840" />
 </p>
 
-Pick a face, hair and clothes, or press **Shuffle**. The portrait blinks, follows your pointer and reacts to what you do. It is free and needs no account.
+<p align="center">Change the face, hair, clothes and more to make your own portrait. It blinks, follows your pointer and reacts to you.<br />Free, no account needed.</p>
 
 ## Try it
 

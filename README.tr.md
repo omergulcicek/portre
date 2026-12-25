@@ -1,6 +1,4 @@
-<h1 align="center"><img src="public/logo.svg" alt="" width="40" height="40" align="center" />&nbsp;Portre</h1>
-
-<p align="center"><strong>Sana bakan bir avatar oluştur.</strong></p>
+<h1 align="center">Portre</h1>
 
 <p align="center"><a href="README.md">English</a> | <strong>Türkçe</strong></p>
 
@@ -8,7 +6,7 @@
   <img src=".github/assets/portre-hero.webp" alt="Çizim portrelerden oluşan bir duvar. Ortadaki göz kırpıp gülüyor, diğerleri ona bakıp gülümsüyor" width="840" />
 </p>
 
-Yüzü, saçı ve kıyafeti seç ya da **Karıştır**'a bas. Portre göz kırpar, imlecini izler, yaptıklarına tepki verir. Ücretsiz, üyelik gerekmiyor.
+<p align="center">Yüzünü, saçını, kıyafetini, her şeyini değiştirerek kendi portreni oluştur. Göz kırpar, imlecini izler, sana tepki verir.<br />Ücretsiz, üyelik gerekmiyor.</p>
 
 ## Dene
 
