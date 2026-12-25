@@ -1,8 +1,7 @@
-import { TRICKS } from "@/features/portraits/constants/tricks.constants"
 import { fullPose, poseStyles, settle, trickBody } from "@/features/portraits/helpers/pose"
 import type { PartStyle } from "@/features/portraits/helpers/pose"
 import type { Portrait } from "@/features/portraits/types/portrait.types"
-import type { Beat, Trick, TrickFrame, TrickName } from "@/features/portraits/types/trick.types"
+import type { Beat, Trick, TrickFrame } from "@/features/portraits/types/trick.types"
 
 /** What the drawing needs to know. Everything else is written straight to its elements. */
 export type TrickShown = { trick: Trick; beat: Beat }
@@ -50,7 +49,7 @@ export function createTrickPlayer({ frame, portrait, onShow }: PlayerOptions) {
   let beat: Beat | undefined
   let time = 0
   let shown: TrickFrame = {}
-  let leaving: { from: TrickFrame; next: TrickName } | undefined
+  let leaving: { from: TrickFrame; next: Trick } | undefined
   let measured: { portrait: Portrait; top: number } | undefined
 
   const elements = (selector: string) => frame.querySelectorAll<SVGElement>(selector)
@@ -86,9 +85,9 @@ export function createTrickPlayer({ frame, portrait, onShow }: PlayerOptions) {
     onShow(null)
   }
 
-  const begin = (name: TrickName) => {
+  const begin = (next: Trick) => {
     leaving = undefined
-    trick = TRICKS[name]
+    trick = next
     beat = undefined
     time = 0
   }
@@ -125,13 +124,13 @@ export function createTrickPlayer({ frame, portrait, onShow }: PlayerOptions) {
 
   return {
     /** Starts a trick, or brings the character back on its feet first when it is in the middle of one. */
-    play: (name: TrickName) => {
+    play: (next: Trick) => {
       if (!trick) {
-        begin(name)
+        begin(next)
         run()
-      } else if (leaving) leaving.next = name
+      } else if (leaving) leaving.next = next
       else {
-        leaving = { from: shown, next: name }
+        leaving = { from: shown, next }
         time = 0
       }
     },

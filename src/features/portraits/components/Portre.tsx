@@ -9,8 +9,10 @@ import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
 import { decodePortrait } from "@/features/portraits/helpers/portrait-code"
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
+import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import { warnUnknownCode } from "@/features/portraits/helpers/warn-unknown-code"
 import { useLivePortrait } from "@/features/portraits/hooks/use-live-portrait"
+import { useTricks } from "@/features/portraits/hooks/use-tricks"
 import type { PortreProps } from "@/features/portraits/types/portre.types"
 
 type LivePortreProps = PortreProps & {
@@ -32,13 +34,19 @@ export function Portre({
   copies = 0
 }: LivePortreProps) {
   const portrait = decodePortrait(id)
+  // Its file is loaded when somebody holds the character down for the first time.
+  const powerful = Boolean(portrait?.character && getWardrobe()?.powers[portrait.character])
   const { frame, face, press } = useLivePortrait<HTMLSpanElement>({
     portrait,
     copies,
     reactions,
-    animated
+    animated,
+    onPower: powerful ? () => tricks.power() : undefined,
+    onPrepare: powerful ? () => tricks.prepare() : undefined,
+    powerOnClick: fullBody
   })
   const onScreen = useOnScreen(frame)
+  const tricks = useTricks(frame, portrait, { active: fullBody, onScreen })
   const answers = animated && reactions
   const brand = id === BRAND_ID
   const unknown = portrait === null && !brand
@@ -67,7 +75,9 @@ export function Portre({
         blink={blink && onScreen}
         followPointer={followPointer && onScreen}
         frame={popOut ? "popOut" : "closed"}
-        fullBody={fullBody}
+        {...((fullBody || tricks.powered) && tricks.drawing)}
+        fullBody={fullBody || tricks.whole}
+        square={!fullBody && (tricks.half ? "half" : tricks.whole)}
         hem
         // The button has the name when there is one.
         title={answers ? undefined : title}

@@ -32,3 +32,6 @@ export const BODY_LINE = {
   strokeLinecap: "round",
   strokeLinejoin: "round"
 } as const
+
+/** The id of the character while it does a trick. Only one on a page does. */
+export const TRICK_CHARACTER = "trick-character"

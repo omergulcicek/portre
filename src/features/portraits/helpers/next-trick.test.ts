@@ -1,9 +1,18 @@
-import { expect, it } from "vitest"
+import { beforeAll, expect, it } from "vitest"
 
-import { ALL_TRICKS, CALM_TRICKS } from "@/features/portraits/constants/trick-order.constants"
+import { SIGNATURE_TRICKS } from "@/features/portraits/constants/signature-tricks.constants"
+import {
+  ALL_TRICKS,
+  CALM_SIGNATURES,
+  CALM_TRICKS
+} from "@/features/portraits/constants/trick-order.constants"
 import { nextTrick, openingTrick } from "@/features/portraits/helpers/next-trick"
 import type { Shown } from "@/features/portraits/helpers/next-trick"
-import { DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
+import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
+import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
+
+// The site loads the ready-made portraits before it opens one.
+beforeAll(loadWardrobe)
 
 const PLAIN = { ...DEFAULT_PORTRAIT, shoes: "classic" } as const
 
@@ -58,4 +67,15 @@ it("starts over with the trick of a new outfit, but not for a new color", () => 
 it("stays calm for visitors who asked for less motion", () => {
   const { names } = play(8, DEFAULT_PORTRAIT, true)
   expect(new Set(names)).toEqual(new Set(CALM_TRICKS))
+})
+
+it("gives a character only the trick of its own", () => {
+  for (const [id, trick] of Object.entries(SIGNATURE_TRICKS)) {
+    const portrait = decodePortrait(id) ?? DEFAULT_PORTRAIT
+    expect(new Set(play(4, portrait).names), id).toEqual(new Set([trick]))
+    const calm = play(4, portrait, true).names
+    if (!CALM_SIGNATURES.includes(trick))
+      calm.forEach((name) => expect(CALM_TRICKS).toContain(name))
+  }
+  expect(ALL_TRICKS).not.toContain("archery")
 })

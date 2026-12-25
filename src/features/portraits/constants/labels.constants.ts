@@ -51,7 +51,6 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     short: m.hair_short,
     buzz: m.hair_buzz,
     spiky: m.hair_spiky,
-    curly: m.hair_curly,
     long: m.hair_long,
     bun: m.hair_bun,
     bob: m.hair_bob,
@@ -62,7 +61,8 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     wavy: m.hair_wavy,
     lowPonytail: m.hair_low_ponytail,
     extraLong: m.hair_extra_long,
-    sideSwept: m.hair_side_swept
+    sideSwept: m.hair_side_swept,
+    sideBraid: m.hair_side_braid
   },
   hairColor: {
     black: m.color_black,
@@ -97,15 +97,19 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     crescent: m.beard_crescent,
     goatee: m.beard_goatee,
     circle: m.beard_circle,
+    balbo: m.beard_balbo,
+    braided: m.beard_braided,
     thin: m.beard_thin,
     short: m.beard_short,
-    full: m.beard_full
+    full: m.beard_full,
+    long: m.beard_long
   },
   glasses: {
     none: m.option_none,
     round: m.shape_round,
     square: m.shape_square,
     tinted: m.glasses_tinted,
+    aviator: m.glasses_aviator,
     sun: m.glasses_sun
   },
   clothes: {
@@ -118,7 +122,15 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     turtleneck: m.clothes_turtleneck,
     varsity: m.clothes_varsity,
     jacket: m.clothes_jacket,
-    suit: m.clothes_suit
+    suit: m.clothes_suit,
+    cape: m.clothes_cape,
+    tactical: m.clothes_tactical,
+    spySuit: m.clothes_spy_suit,
+    sorceress: m.clothes_sorceress,
+    ranger: m.clothes_ranger,
+    chainmail: m.clothes_chainmail,
+    mantle: m.clothes_mantle,
+    armor: m.clothes_armor
   },
   clothesColor: {
     turquoise: m.color_turquoise,
@@ -142,6 +154,7 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     sky: m.color_light_blue
   },
   headwearColor: {
+    yellow: m.color_yellow,
     pink: m.color_pink,
     turquoise: m.color_turquoise,
     cream: m.color_cream,
@@ -159,10 +172,10 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
   },
   necklace: {
     none: m.option_none,
-    chain: m.necklace_chain,
     pearls: m.necklace_pearls,
     pendant: m.necklace_pendant,
-    layered: m.necklace_layered
+    layered: m.necklace_layered,
+    medallion: m.necklace_medallion
   },
   hairpin: {
     none: m.option_none,
@@ -186,6 +199,13 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     cap: m.headwear_cap,
     flatCap: m.headwear_flat_cap,
     bucket: m.headwear_bucket,
+    fedora: m.headwear_fedora,
+    straw: m.headwear_straw,
+    pirate: m.headwear_pirate,
+    horned: m.headwear_horned,
+    dwarven: m.headwear_dwarven,
+    wizard: m.headwear_wizard,
+    starry: m.headwear_starry,
     bonnet: m.headwear_bonnet,
     turban: m.headwear_turban,
     fez: m.headwear_fez,
@@ -202,7 +222,8 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     shorts: m.bottoms_shorts,
     skirt: m.bottoms_skirt,
     longSkirt: m.bottoms_long_skirt,
-    trousers: m.bottoms_trousers
+    trousers: m.bottoms_trousers,
+    wideLeg: m.bottoms_wide_leg
   },
   bottomsColor: {
     white: m.color_white,
@@ -218,6 +239,7 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     sandals: m.shoes_sandals,
     classic: m.shoes_classic,
     sneakers: m.shoes_sneakers,
+    highTops: m.shoes_high_tops,
     boots: m.shoes_boots
   },
   shoesColor: {

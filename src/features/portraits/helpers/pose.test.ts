@@ -12,7 +12,7 @@ import {
 } from "@/features/portraits/helpers/pose"
 
 const BODIES = (["short", "medium", "tall"] as const).flatMap((height) =>
-  (["trousers", "skirt", "longSkirt"] as const).map((bottoms) =>
+  (["trousers", "wideLeg", "skirt", "longSkirt"] as const).map((bottoms) =>
     trickBody({ ...DEFAULT_PORTRAIT, height, bottoms }, 60)
   )
 )
@@ -28,8 +28,8 @@ it("keeps a foot on the ground when the legs bend and spread", () => {
 it("shows a raised arm in front of the hair, and only that one", () => {
   for (const body of BODIES) {
     const styles = poseStyles({ ...AT_REST, armRight: 24 }, body)
-    expect(styles["portrait-raised-right"]?.opacity).toBe("1.000")
-    expect(styles["portrait-raised-left"]?.opacity).toBe("0.000")
+    expect(styles["portrait-raised-right"]?.opacity).toBe("1")
+    expect(styles["portrait-raised-left"]?.opacity).toBe("0")
   }
 })
 

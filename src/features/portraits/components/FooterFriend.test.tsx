@@ -11,12 +11,16 @@ import { renderWithProviders } from "@/test/render"
 
 const friend = () => screen.getByRole("button", { name: m.friend_talk() })
 
+const { repoPublic } = siteConfig
+
 // jsdom has no animations.
 beforeEach(() => {
+  siteConfig.repoPublic = true
   Element.prototype.animate = vi.fn<Element["animate"]>()
 })
 
 afterEach(() => {
+  siteConfig.repoPublic = repoPublic
   vi.useRealTimers()
   Reflect.deleteProperty(Element.prototype, "animate")
 })
@@ -143,4 +147,16 @@ it("shows a sad face that a screen reader does not spell out", () => {
 
   expect(said()).toBe(`${m.friend_grumble()}\u00a0:(`)
   expect(screen.getByText(":(")).toHaveAttribute("aria-hidden", "true")
+})
+
+it("only grumbles while the repo is private", () => {
+  siteConfig.repoPublic = false
+  vi.useFakeTimers()
+  renderWithProviders(<FooterFriend />)
+
+  fireEvent.click(friend())
+  expect(said()).toContain(m.friend_grumble())
+  wait(readingTime(m.friend_grumble()) + 1500)
+  expect(friend()).toHaveAttribute("aria-expanded", "false")
+  expect(screen.queryByRole("link")).not.toBeInTheDocument()
 })

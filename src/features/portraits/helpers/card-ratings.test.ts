@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 
-import { PEOPLE } from "@/features/portraits/constants/people.constants"
+import { CHARACTERS } from "@/features/portraits/constants/characters.constants"
 import { cardRatings } from "@/features/portraits/helpers/card-ratings"
 import { encodePortrait, randomPortrait } from "@/features/portraits/helpers/portrait-code"
 
@@ -22,8 +22,9 @@ it("gives the same code the same ratings, on every machine", () => {
 })
 
 it("gives different people different ratings", () => {
-  const all = PEOPLE.map(({ code }) => cardRatings(code).stats.join(" "))
-  expect(new Set(all).size).toBe(PEOPLE.length)
+  const people = Object.values(CHARACTERS)
+  const all = people.map((code) => cardRatings(code).stats.join(" "))
+  expect(new Set(all).size).toBe(people.length)
 })
 
 it("always makes a gold card that adds up", () => {

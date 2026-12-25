@@ -10,6 +10,8 @@ import {
   varsitySleeves
 } from "@/features/portraits/constants/palette.constants"
 import type { BodySize } from "@/features/portraits/helpers/body-size"
+import { bothSides as both } from "@/features/portraits/helpers/both-sides"
+import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { Portrait } from "@/features/portraits/types/portrait.types"
 
 type BodyTopProps = {
@@ -17,10 +19,6 @@ type BodyTopProps = {
   size: BodySize
   clipId: string
 }
-
-/** Draws one shape on both sides of the body. */
-const both = (path: string) =>
-  [undefined, "scale(-1 1)"].map((transform) => ({ key: transform ?? "right", d: path, transform }))
 
 /** The clothes from the shoulders to the hip, with what makes each of them easy to tell apart. */
 export function BodyTop({ portrait, size: { half, shoulder, hip }, clipId }: BodyTopProps) {
@@ -184,7 +182,7 @@ export function BodyTop({ portrait, size: { half, shoulder, hip }, clipId }: Bod
           ).map(({ key, ...path }) => (
             <path key={key} {...path} fill={cloth} />
           ))}
-          {both(`M7 ${down(0.8)}L2.4 ${down(11)}`).map(({ key, ...path }) => (
+          {both(`M6.5 ${down(2.2)}L2.4 ${down(11)}`).map(({ key, ...path }) => (
             <path key={key} {...path} fill="none" stroke={trim} strokeWidth="0.8" />
           ))}
           <path d={hem} fill={trim} />
@@ -211,6 +209,15 @@ export function BodyTop({ portrait, size: { half, shoulder, hip }, clipId }: Bod
           ))}
         </>
       )
+    case "tactical":
+    case "spySuit":
+    case "sorceress":
+    case "ranger":
+    case "chainmail":
+    case "mantle":
+    case "armor":
+    case "cape":
+      return getWardrobe()?.top({ portrait, half, bend, shoulder, hip, torso, hem })
     case "suit":
       return (
         <>
@@ -230,7 +237,7 @@ export function BodyTop({ portrait, size: { half, shoulder, hip }, clipId }: Bod
           ).map(({ key, ...path }) => (
             <path key={key} {...path} fill={cloth} />
           ))}
-          <circle cx="-1.8" cy={hip - 2.4} r="0.9" fill={detail} stroke="none" />
+          <circle cx="-3.2" cy={hip - 2.4} r="0.9" fill={detail} stroke="none" />
         </>
       )
   }

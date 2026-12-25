@@ -3,6 +3,7 @@ import type { CSSProperties } from "react"
 import { PortraitScarf } from "@/features/portraits/components/PortraitScarf"
 import { HEADWEAR_COLORS, INK } from "@/features/portraits/constants/palette.constants"
 import { fitHat } from "@/features/portraits/helpers/fit-hat"
+import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { HatFit, Portrait } from "@/features/portraits/types/portrait.types"
 
 type PortraitHeadwearProps = {
@@ -39,6 +40,9 @@ const BONNET_FOLDS: Record<HatFit, string> = {
 
 /** The felt cap inside a turban: always burgundy, so it stands out from red cloth as well. */
 const KAVUK = { base: "#8c2437", shade: "#651527" }
+
+/** Straw keeps its own color, and the chosen one goes to the ribbon. */
+const STRAW = { base: "#f4c653", shade: "#c08a2c" }
 
 /** The tassel of a fez is always black, a little darker than the black felt. */
 const TASSEL_THREAD = "#4d4356"
@@ -178,6 +182,88 @@ export function PortraitHeadwear({ headwear, color, fit, cheeks }: PortraitHeadw
           />
         </g>
       )
+    case "fedora":
+      return (
+        <g>
+          <path
+            d={fitHat(
+              "M112 116C108 78 120 46 148 40C168 36 186 42 200 52C214 42 232 36 252 40C280 46 292 78 288 116Z",
+              fit
+            )}
+            fill={base}
+            {...line}
+          />
+          <path
+            d={fitHat("M200 53C197 61 197 67 199 73M150 56C141 62 136 70 134 79", fit)}
+            {...fold}
+          />
+          <path
+            d={fitHat(
+              "M112 116C111 106 112 98 114 90C168 75 232 75 286 90C288 98 289 106 288 116Z",
+              fit
+            )}
+            fill={shade}
+            {...line}
+          />
+          <path
+            d={fitHat(
+              "M110 113C166 98 234 98 290 113C316 119 334 128 339 140Q341 154 325 153C244 132 156 132 75 153Q59 154 61 140C66 128 84 119 110 113Z",
+              fit
+            )}
+            fill={base}
+            {...line}
+          />
+        </g>
+      )
+    case "straw":
+      return (
+        <g>
+          <path
+            d={fitHat(
+              "M110 118C108 72 124 42 156 40C184 35 216 35 244 40C276 42 292 72 290 118Z",
+              fit
+            )}
+            fill={STRAW.base}
+            {...line}
+          />
+          <path
+            d={fitHat("M136 74C162 60 238 60 264 74M150 56C174 48 226 48 250 56", fit)}
+            {...fold}
+            strokeDasharray="11 13"
+            stroke={STRAW.shade}
+            strokeWidth="5"
+          />
+          <path
+            d={fitHat(
+              "M110 118C109 106 110 96 113 87C168 71 232 71 287 87C290 96 291 106 290 118Z",
+              fit
+            )}
+            fill={base}
+            {...line}
+          />
+          <path
+            d={fitHat(
+              "M108 114C164 97 236 97 292 114C330 121 356 133 361 145Q363 160 345 158C250 135 150 135 55 158Q37 160 39 145C44 133 70 121 108 114Z",
+              fit
+            )}
+            fill={STRAW.base}
+            {...line}
+          />
+          <path
+            d={fitHat("M66 143C150 108 250 108 334 143M112 140C160 125 240 125 288 140", fit)}
+            {...fold}
+            strokeDasharray="14 15"
+            stroke={STRAW.shade}
+            strokeWidth="5"
+          />
+        </g>
+      )
+    case "pirate":
+    case "horned":
+    case "dwarven":
+    case "wizard":
+    case "starry":
+      return getWardrobe()?.headwear({ headwear, color, fit })
     case "bonnet":
       return (
         <g>

@@ -5,7 +5,6 @@ export const HAT_FITS: Record<Portrait["hair"], HatFit> = {
   short: "regular",
   buzz: "skull",
   spiky: "regular",
-  curly: "full",
   long: "regular",
   bun: "regular",
   bob: "regular",
@@ -16,11 +15,19 @@ export const HAT_FITS: Record<Portrait["hair"], HatFit> = {
   wavy: "full",
   lowPonytail: "regular",
   extraLong: "regular",
-  sideSwept: "full"
+  sideSwept: "full",
+  sideBraid: "full"
 }
 
 /** The line on the head where hats end. They grow and shrink away from it, never over the brows. */
 export const HAT_LINE = 150
+
+/**
+ * Where the hair under a hat is cut, on the drawing of the hat. It has to be behind the hat. The brim of a
+ * magician is an arch, so it is higher than the line in the middle.
+ */
+export const HAIR_CUT = 138
+export const HAIR_CUTS: Partial<Record<Portrait["headwear"], number>> = { wizard: 116, starry: 118 }
 
 /** How a hat drawn for the widest head is scaled: sideways from the middle, and up from the line. */
 export const HAT_SCALES: Record<HatFit, { width: number; height: number }> = {

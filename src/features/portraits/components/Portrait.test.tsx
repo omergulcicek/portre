@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import { Portrait } from "@/features/portraits/components/Portrait"
 import { BODY_PARTS, PARTS } from "@/features/portraits/constants/parts.constants"
 import { DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
+import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { PartName, Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
 
 const PART_NAMES = Object.keys(PARTS) as PartName[]
@@ -124,7 +125,9 @@ describe("the full body", () => {
     )
   })
 
-  it("looks different in all clothes", () => {
+  it("looks different in all clothes", async () => {
+    // The costumes are drawn in a file of their own.
+    await loadWardrobe()
     expect(new Set(PARTS.clothes.map((clothes) => body({ clothes }))).size).toBe(
       PARTS.clothes.length
     )

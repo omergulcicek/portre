@@ -9,7 +9,7 @@ export const OFF_WHITE = "#f6f3ee"
 /** Stronger than the pink of a background or a headscarf, so the bubble stands out from both. */
 export const GUM = "#fb7ba8"
 
-type Tone = { base: string; shade: string }
+export type Tone = { base: string; shade: string }
 
 /** Colors that hats, clothes, hair and jewelry have in common, so they match when worn together. */
 const TURQUOISE: Tone = { base: "#2fb5b0", shade: "#1b827f" }
@@ -45,6 +45,7 @@ export const HAIR_COLORS: Record<Portrait["hairColor"], string> = {
 export const HEADWEAR_COLORS: Record<Portrait["headwearColor"], Tone> = {
   white: WHITE,
   cream: { base: CREAM, shade: "#d3b98f" },
+  yellow: { base: "#f5bd42", shade: "#c9821f" },
   pink: PINK,
   lilac: { base: "#bba6e6", shade: "#8f76c4" },
   turquoise: TURQUOISE,
@@ -56,8 +57,25 @@ export const HEADWEAR_COLORS: Record<Portrait["headwearColor"], Tone> = {
 type OwnColors = { [Part in PartName]?: Partial<Record<Portrait[Part], Partial<Portrait>>> }
 
 const OWN_COLORS: OwnColors = {
-  headwear: { fez: { headwearColor: "red" }, turban: { headwearColor: "white" } },
-  clothes: { suit: { clothesColor: "black", bottomsColor: "black" } },
+  headwear: {
+    fez: { headwearColor: "red" },
+    turban: { headwearColor: "white" },
+    pirate: { headwearColor: "red" },
+    horned: { headwearColor: "yellow" },
+    dwarven: { headwearColor: "yellow" },
+    starry: { headwearColor: "lilac" }
+  },
+  clothes: {
+    suit: { clothesColor: "black", bottomsColor: "black" },
+    cape: { clothesColor: "red", bottomsColor: "navy" },
+    ranger: { clothesColor: "green", bottomsColor: "black" },
+    chainmail: { clothesColor: "yellow", bottomsColor: "black" },
+    mantle: { clothesColor: "white", bottomsColor: "beige" },
+    tactical: { clothesColor: "black", bottomsColor: "black" },
+    spySuit: { clothesColor: "black", bottomsColor: "black" },
+    sorceress: { clothesColor: "red", bottomsColor: "black" },
+    armor: { clothesColor: "red", bottomsColor: "black" }
+  },
   hairpin: { crown: { accessoryColor: "pearl" } }
 }
 
@@ -73,6 +91,9 @@ export const ACCESSORY_COLORS: Record<Portrait["accessoryColor"], Tone> = {
   turquoise: TURQUOISE,
   red: RED
 }
+
+/** The stones of a necklace. No metal and no fabric has this color, so they always stand out. */
+export const AMETHYST = "#9b59d0"
 
 /** The gem of a crown and its pearls, which stand out from the metal in every color. */
 export const CROWN_STONES: Record<Portrait["accessoryColor"], { gem: string; pearl: string }> = {
@@ -144,6 +165,35 @@ export const varsitySleeves = (color: Portrait["clothesColor"]) =>
 /** The top under overalls or an open jacket, in a color that stands apart from them. */
 export const innerTop = (color: Portrait["clothesColor"]) =>
   color === "white" ? "#6d6478" : WHITE.base
+
+/** Armor is always steel, and the chosen color goes to its cape. */
+export const STEEL: Tone = { base: "#59647a", shade: "#d3d8e2" }
+
+/** Worn on the road for years. The chosen color goes to the cloak over it. */
+export const RANGER = {
+  coat: "#5a5b45",
+  seam: "#8d8e6c",
+  tunic: "#74535f",
+  lace: "#452f3a",
+  leather: "#8a5a3c",
+  cuff: "#8fa3b5"
+}
+
+/** Leather over steel links. The chosen color goes to the trim and the buckle. */
+export const DWARVEN = {
+  mail: "#7f8698",
+  link: "#cdd3df",
+  leather: "#6f4a35",
+  seam: "#a97a55",
+  tunic: "#7a3542"
+}
+
+/** Undyed wool, so a white cloak stands out from it. */
+export const ROBE = { base: "#e4d8c0", shade: "#b9a888", belt: "#8a7a66" }
+
+/** The tunic under a cape: a white one makes a dark cape stand out. */
+export const capeTop = (color: Portrait["clothesColor"]) =>
+  color === "navy" || color === "black" ? WHITE.base : NAVY.base
 
 /** A tie that stands out from the jacket as well as from the white shirt. */
 export const tieColor = (color: Portrait["clothesColor"]) =>

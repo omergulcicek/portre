@@ -1,14 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import type { RefObject } from "react"
 
+import { FRAME_TIME } from "@/features/portraits/constants/frames.constants"
 import type { Frame } from "@/features/portraits/constants/frames.constants"
 import type { BodyFit } from "@/features/portraits/helpers/body-fit"
 import { drawFrame } from "@/features/portraits/helpers/draw-frame"
 import { mixFrames } from "@/features/portraits/helpers/frame-edge"
 import { prefersStill } from "@/features/portraits/helpers/prefers-still"
-
-/** As long as the change of the size around it, in Portre.tsx and portre.css. */
-const DURATION = 520
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2)
 
@@ -53,7 +51,7 @@ export function useFrame(
 
     const startedAt = performance.now()
     let request = requestAnimationFrame(function step(now) {
-      const progress = still ? 1 : Math.min(1, Math.max(0, (now - startedAt) / DURATION))
+      const progress = still ? 1 : Math.min(1, Math.max(0, (now - startedAt) / FRAME_TIME))
       show(progress === 1 ? target : mixFrames(from, target, easeInOut(progress)))
       if (progress < 1) request = requestAnimationFrame(step)
       else setMoving(false)

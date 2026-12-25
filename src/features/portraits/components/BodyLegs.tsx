@@ -22,37 +22,57 @@ export function BodyLegs({ portrait, size: { half, hip } }: BodyLegsProps) {
   const overalls = isHidden("bottoms", portrait)
   const { base, shade } = BOTTOMS_COLORS[portrait.bottomsColor]
   const cloth = overalls ? CLOTHES_COLORS[portrait.clothesColor] : base
-  const long = overalls || bottoms === "trousers"
+  const wide = !overalls && bottoms === "wideLeg"
+  const long = overalls || wide || bottoms === "trousers"
   const skirt = !overalls && (bottoms === "skirt" || bottoms === "longSkirt") && SKIRTS[bottoms]
+  const high = portrait.shoes === "boots" || portrait.shoes === "highTops"
   const leg = half - 1.2
   const top = hip - 2
-  const shoe = <BodyShoe portrait={portrait} width={half - 0.4} />
 
   return (
     <>
-      {(["left", "right"] as const).map((side) => (
-        <g key={side} className={`portrait-leg-${side}`}>
-          <g transform={side === "left" ? "scale(-1 1)" : undefined}>
-            {/* Trousers fall over the shoes, and go into boots. */}
-            {long && portrait.shoes !== "boots" && shoe}
-            <path
-              d={`M0.4 ${top}H${leg}V${long ? -4.4 : -2}H0.4Z`}
-              fill={long ? cloth : SKIN_TONES[portrait.skin].base}
-            />
-            {!overalls && bottoms === "shorts" && (
-              <>
-                <path d={`M0 ${top}H${half - 0.4}L${half} ${hip * 0.48}H0.2Z`} fill={cloth} />
+      {(["left", "right"] as const).map((side) => {
+        const shoe = (
+          <g className={`portrait-shoe-${side}`}>
+            <BodyShoe portrait={portrait} width={half - 0.4} />
+          </g>
+        )
+        return (
+          <g key={side} className={`portrait-leg-${side}`}>
+            <g transform={side === "left" ? "scale(-1 1)" : undefined}>
+              {/* Trousers fall over the shoes, and go into high ones. Wide ones fall over those too. */}
+              {long && (wide || !high) && shoe}
+              <path
+                d={
+                  wide
+                    ? `M0.4 ${top}H${leg}L${half + 2.4} -2.6H0.4Z`
+                    : `M0.4 ${top}H${leg}V${long ? -4.4 : -2}H0.4Z`
+                }
+                fill={long ? cloth : SKIN_TONES[portrait.skin].base}
+              />
+              {wide && (
                 <path
-                  d={`M1.6 ${hip * 0.48 - 1.8}H${half - 1.6}`}
+                  d={`M${half * 0.5} ${hip * 0.72}L${half * 0.62} -5.4`}
+                  fill="none"
                   stroke={shade}
                   strokeWidth="0.8"
                 />
-              </>
-            )}
-            {(!long || portrait.shoes === "boots") && shoe}
+              )}
+              {!overalls && bottoms === "shorts" && (
+                <>
+                  <path d={`M0 ${top}H${half - 0.4}L${half} ${hip * 0.48}H0.2Z`} fill={cloth} />
+                  <path
+                    d={`M1.6 ${hip * 0.48 - 1.8}H${half - 1.6}`}
+                    stroke={shade}
+                    strokeWidth="0.8"
+                  />
+                </>
+              )}
+              {(!long || (!wide && high)) && shoe}
+            </g>
           </g>
-        </g>
-      ))}
+        )
+      })}
       {skirt && (
         <g className="portrait-skirt">
           <path

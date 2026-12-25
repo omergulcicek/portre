@@ -1,4 +1,4 @@
-import { ACCESSORY_COLORS, INK } from "@/features/portraits/constants/palette.constants"
+import { ACCESSORY_COLORS, AMETHYST, INK } from "@/features/portraits/constants/palette.constants"
 import { beadsOn, drape } from "@/features/portraits/helpers/drape"
 import type { Drape } from "@/features/portraits/helpers/drape"
 import type { Portrait } from "@/features/portraits/types/portrait.types"
@@ -9,28 +9,33 @@ type PortraitNecklaceProps = {
 }
 
 type Falls = {
-  chain: Drape
   pearls: Drape
   pendant: Drape
   /** The bar of the pendant. */
   bar: number
   upper: Drape
   lower: Drape
+  /** Two rows under the stones, where the clothes leave room for them. Elsewhere there is one. */
+  rows?: { middle: Drape; lowest: Drape }
+  /** Where it comes out from under the clothes. */
+  from?: number
 }
 
 /** From the sides of the neck over the neckline, down on the fabric. */
 const OPEN: Falls = {
-  chain: { width: 32, top: 298, bottom: 352, pull: 0 },
   pearls: { width: 32, top: 300, bottom: 346, pull: 0 },
   pendant: { width: 32, top: 292, bottom: 353, pull: 0.6 },
   bar: 13,
   upper: { width: 32, top: 296, bottom: 336, pull: 0 },
-  lower: { width: 32, top: 296, bottom: 358, pull: 0.3 }
+  lower: { width: 32, top: 296, bottom: 358, pull: 0.3 },
+  rows: {
+    middle: { width: 32, top: 298, bottom: 346, pull: 0.1 },
+    lowest: { width: 32, top: 302, bottom: 357, pull: 0.5 }
+  }
 }
 
 /** Inside a collar the neck is the only free place, down to where the two sides meet. */
 const COLLARED: Falls = {
-  chain: { width: 34, top: 296, bottom: 327, pull: 0 },
   pearls: { width: 34, top: 294, bottom: 324, pull: 0 },
   pendant: { width: 34, top: 290, bottom: 319, pull: 0.3 },
   bar: 9,
@@ -51,7 +56,6 @@ const FALLS: Record<Portrait["clothes"], Falls> = {
   sweater: OPEN,
   // Above the bib.
   overalls: {
-    chain: { width: 32, top: 298, bottom: 340, pull: 0 },
     pearls: { width: 32, top: 298, bottom: 335, pull: 0 },
     pendant: { width: 32, top: 292, bottom: 332, pull: 0.5 },
     bar: 10,
@@ -59,9 +63,12 @@ const FALLS: Record<Portrait["clothes"], Falls> = {
     lower: { width: 32, top: 298, bottom: 337, pull: 0.2 }
   },
   jacket: OPEN,
+  cape: OPEN,
+  armor: OPEN,
+  chainmail: OPEN,
+  mantle: OPEN,
   // On the skin, inside the V.
   sleeveless: {
-    chain: { width: 32, top: 298, bottom: 342, pull: 0.2 },
     pearls: { width: 32, top: 298, bottom: 337, pull: 0.1 },
     pendant: { width: 32, top: 292, bottom: 338, pull: 0.6 },
     bar: 11,
@@ -70,10 +77,21 @@ const FALLS: Record<Portrait["clothes"], Falls> = {
   },
   shirt: SHIRT,
   varsity: SHIRT,
+  tactical: SHIRT,
+  spySuit: SHIRT,
+  sorceress: OPEN,
+  // Below the clasp of the cloak.
+  ranger: {
+    pearls: { width: 34, top: 300, bottom: 358, pull: 0 },
+    pendant: { width: 34, top: 292, bottom: 354, pull: 0.3 },
+    bar: 14,
+    upper: { width: 34, top: 296, bottom: 353, pull: 0 },
+    lower: { width: 34, top: 296, bottom: 362, pull: 0.2 },
+    from: 342
+  },
   // Closed higher, for the tie.
   suit: {
     ...COLLARED,
-    chain: { width: 34, top: 292, bottom: 318, pull: 0 },
     pearls: { width: 34, top: 290, bottom: 316, pull: 0 },
     pendant: { width: 34, top: 288, bottom: 312, pull: 0.3 },
     upper: { width: 34, top: 284, bottom: 303, pull: 0 },
@@ -81,7 +99,6 @@ const FALLS: Record<Portrait["clothes"], Falls> = {
   },
   // Over the fabric, from under the folded collar.
   turtleneck: {
-    chain: { width: 46, top: 326, bottom: 361, pull: 0 },
     pearls: { width: 46, top: 324, bottom: 360, pull: 0 },
     pendant: { width: 44, top: 322, bottom: 356, pull: 0.4 },
     bar: 11,
@@ -96,7 +113,9 @@ export function PortraitNecklace({ portrait, clipId }: PortraitNecklaceProps) {
   if (necklace === "none") return null
 
   const { base, shade } = ACCESSORY_COLORS[portrait.accessoryColor]
-  const { chain, pearls, pendant, bar, upper, lower } = FALLS[clothes]
+  const { pearls, pendant, bar, upper, lower, rows, from } = FALLS[clothes]
+  const medallion = (rows?.lowest ?? lower).bottom + (rows ? 6 : 4)
+  const size = rows ? 8.5 : 6
   const line = { fill: "none", strokeLinecap: "round" as const }
 
   // What it leaves on the fabric: soft enough to be felt more than seen.
@@ -123,24 +142,9 @@ export function PortraitNecklace({ portrait, clipId }: PortraitNecklaceProps) {
     <>
       {/* Ends at the inside of the neck's outline, as if it goes on around the back. */}
       <clipPath id={clipId}>
-        <rect x="171" width="58" height="400" />
+        <rect x="171" y={from} width="58" height="400" />
       </clipPath>
       <g clipPath={clothes === "turtleneck" ? undefined : `url(#${clipId})`}>
-        {necklace === "chain" && (
-          <>
-            {shadow(chain, 6.4)}
-            <path d={drape(chain)} {...line} stroke={INK} strokeWidth="6.4" />
-            <path d={drape(chain)} {...line} stroke={shade} strokeWidth="2" />
-            {/* Short dashes with round ends are the links. */}
-            <path
-              d={drape(chain)}
-              {...line}
-              stroke={base}
-              strokeWidth="3.2"
-              strokeDasharray="2.6 5.2"
-            />
-          </>
-        )}
         {necklace === "pearls" && (
           <>
             {shadow(pearls, 10)}
@@ -168,6 +172,32 @@ export function PortraitNecklace({ portrait, clipId }: PortraitNecklaceProps) {
                 strokeWidth="2.6"
               />
               <path d={`M1.4 2V${bar - 4}`} {...line} stroke={shade} strokeWidth="1.6" />
+            </g>
+          </>
+        )}
+        {necklace === "medallion" && (
+          <>
+            {rows && wire(rows.lowest, 4.6, 2)}
+            {wire(rows?.middle ?? lower, 5, 2.4)}
+            {shadow(upper, 9)}
+            {beadsOn(upper, 3.6, 6.4).map(({ x, y, r }) => (
+              <g key={x} transform={`translate(${x} ${y})`}>
+                <circle r={r} fill={base} stroke={INK} strokeWidth="2.4" />
+                <circle r={0.62 * r} fill={AMETHYST} />
+                <circle cx={-0.2 * r} cy={-0.24 * r} r={0.18 * r} fill="#fff" />
+              </g>
+            ))}
+            <g transform={`translate(200 ${medallion})`}>
+              <path
+                d={`M-2.4 ${size}L-4 ${size + 11}Q0 ${size + 13} 4 ${size + 11}L2.4 ${size}Z`}
+                fill={shade}
+                stroke={INK}
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+              <circle r={size} fill={base} stroke={INK} strokeWidth="2.6" />
+              <circle r={0.5 * size} fill={AMETHYST} stroke={shade} strokeWidth="1.4" />
+              <circle cx={-0.16 * size} cy={-0.18 * size} r="1.1" fill="#fff" />
             </g>
           </>
         )}

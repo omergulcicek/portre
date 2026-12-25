@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest"
+import { beforeAll, describe, expect, it } from "vitest"
 
+import { CHARACTERS } from "@/features/portraits/constants/characters.constants"
+import { isCostume } from "@/features/portraits/constants/costumes.constants"
 import { BODY_PARTS } from "@/features/portraits/constants/parts.constants"
 import {
   decodePortrait,
@@ -7,6 +9,12 @@ import {
   encodePortrait,
   randomPortrait
 } from "@/features/portraits/helpers/portrait-code"
+import { portraitId } from "@/features/portraits/helpers/portrait-id"
+import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
+import type { PartName } from "@/features/portraits/types/portrait.types"
+
+// The site loads the ready-made portraits before it opens one.
+beforeAll(loadWardrobe)
 
 describe("portrait code", () => {
   it("gives the same portrait back", () => {
@@ -138,12 +146,22 @@ describe("portrait code", () => {
         "ponytail",
         "wavy",
         "extraLong",
-        "sideSwept"
+        "sideSwept",
+        "sideBraid"
       ]).not.toContain(portrait.hair)
-      expect(["none", "beanie", "cap", "flatCap", "bucket", "turban", "fez", "hood"]).toContain(
-        portrait.headwear
-      )
-      expect(["none", "chain"]).toContain(portrait.necklace)
+      expect([
+        "none",
+        "beanie",
+        "cap",
+        "flatCap",
+        "bucket",
+        "fedora",
+        "straw",
+        "turban",
+        "fez",
+        "hood"
+      ]).toContain(portrait.headwear)
+      expect(["none", "pendant"]).toContain(portrait.necklace)
       expect(["none", "crown"]).toContain(portrait.hairpin)
     }
   })
@@ -166,7 +184,25 @@ describe("portrait code", () => {
   })
 })
 
-it("knows nobody by a name, not even the brand", () => {
+it("knows nobody else by a name, not even the brand", () => {
   expect(decodePortrait("brand")).toBeNull()
   expect(decodePortrait("Asya")).toBeNull()
+})
+
+it("knows every ready-made portrait by its name", () => {
+  for (const [id, code] of Object.entries(CHARACTERS)) {
+    const portrait = decodePortrait(id)
+    expect(portrait).not.toBeNull()
+    expect(portrait && encodePortrait(portrait)).toBe(code)
+    expect(portrait && portraitId(portrait)).toBe(id)
+  }
+  expect(decodePortrait("constructor")).toBeNull()
+  expect(portraitId(DEFAULT_PORTRAIT)).toBe(encodePortrait(DEFAULT_PORTRAIT))
+})
+
+it("shuffles no costumes", () => {
+  for (let index = 0; index < 1000; index++) {
+    const worn = Object.entries(randomPortrait()) as [PartName, string][]
+    expect(worn.filter(([part, option]) => isCostume(part, option))).toEqual([])
+  }
 })

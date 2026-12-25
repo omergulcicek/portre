@@ -77,6 +77,28 @@ const STAGE = (() => {
   return { viewX, viewY, viewWidth, viewHeight, ...ground, open: 1, body: 1 }
 })()
 
+const SQUARE = STAGE.viewWidth
+
+/** The stage in the square of a bust, which keeps its size on the page: for a power, see Portre.tsx. */
+const SQUARES = {
+  closed: {
+    ...{ ...STAGE, viewY: 614 - SQUARE * 0.965, viewHeight: SQUARE, open: 0 },
+    ...{ y: 614 - SQUARE * 0.965, height: SQUARE, radius: SQUARE * (80 / 360) }
+  },
+  // As much room above the background as `popOut` has for a bust.
+  popOut: { ...STAGE, viewY: STAGE.viewY + STAGE.viewHeight - SQUARE, viewHeight: SQUARE }
+}
+
+/** The same part of the character in the square of a bust. */
+function halfFrames(height: Portrait["height"]) {
+  const waist = waistFrame(height)
+  const { viewWidth: side, viewY, viewHeight } = waist
+  const top = viewY + viewHeight - side
+  const square = { ...waist, viewY: top, viewHeight: side }
+  const closed: Frame = { ...square, y: top, height: side, radius: side * (80 / 360), open: 0 }
+  return { closedHalf: closed, popOutHalf: square }
+}
+
 /** The ground is the same for every height, and a short one stands further down in the frame. */
 const bodyFrames = (height: Portrait["height"]) => {
   const drop = dropToGround(height)
@@ -87,7 +109,10 @@ const bodyFrames = (height: Portrait["height"]) => {
     closed,
     popOut: { ...closed, y, height: 614 - y, open: 1 },
     open: { ...STAGE, drop },
-    waist: waistFrame(height)
+    closedSquare: { ...SQUARES.closed, drop },
+    popOutSquare: { ...SQUARES.popOut, drop },
+    waist: waistFrame(height),
+    ...halfFrames(height)
   }
 }
 
@@ -96,3 +121,6 @@ export const FULL_BODY_FRAMES = {
   medium: bodyFrames("medium"),
   tall: bodyFrames("tall")
 } satisfies Record<Portrait["height"], unknown>
+
+/** How long it takes from one frame to another. The size around it changes as long, in Portre.tsx and portre.css. */
+export const FRAME_TIME = 520

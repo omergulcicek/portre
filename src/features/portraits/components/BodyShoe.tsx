@@ -17,6 +17,7 @@ type BodyShoeProps = {
 export function BodyShoe({ portrait, width }: BodyShoeProps) {
   const { base, shade } = SHOES_COLORS[portrait.shoesColor]
   const middle = (width + 0.6) / 2
+  const rubber = portrait.shoesColor === "white" ? shade : CLOTHES_COLORS.white
   const thin = { fill: "none", strokeWidth: 0.9 }
 
   switch (portrait.shoes) {
@@ -64,14 +65,25 @@ export function BodyShoe({ portrait, width }: BodyShoeProps) {
             d={`M${middle - 1.5} -4.6H${middle + 1.5}M${middle - 1.5} -3.1H${middle + 1.5}`}
             {...thin}
           />
-          <rect
-            x="0.3"
-            y="-1.9"
-            width={width}
-            height="1.9"
-            rx="0.9"
-            fill={portrait.shoesColor === "white" ? shade : CLOTHES_COLORS.white}
+          <rect x="0.3" y="-1.9" width={width} height="1.9" rx="0.9" fill={rubber} />
+        </>
+      )
+    case "highTops":
+      return (
+        <>
+          <path d={`M0.8 -1.6V-10.5H${width - 0.6}V-4.6L${width} -3.4V-1.6Z`} fill={base} />
+          <path
+            d={`M${middle - 1.6} -8.9H${middle + 1.6}M${middle - 1.6} -7H${middle + 1.6}`}
+            {...thin}
+            stroke={rubber}
+            strokeWidth="1.1"
           />
+          <path
+            d={`M1.2 -1.6V-2.6Q1.2 -5 3.4 -5H${width - 2.6}Q${width - 0.4} -5 ${width - 0.4} -2.6V-1.6Z`}
+            fill={rubber}
+            strokeWidth="1.2"
+          />
+          <rect x="0.3" y="-1.9" width={width} height="1.9" rx="0.7" fill={rubber} />
         </>
       )
     case "boots":

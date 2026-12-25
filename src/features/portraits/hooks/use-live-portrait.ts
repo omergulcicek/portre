@@ -1,5 +1,5 @@
 import { useRef } from "react"
-import type { MouseEvent } from "react"
+import type { MouseEvent, PointerEvent } from "react"
 
 import { playHop } from "@/features/portraits/helpers/play-hop"
 import { usePress } from "@/features/portraits/hooks/use-press"
@@ -14,6 +14,12 @@ type LivePortraitOptions = {
   copies: number
   reactions?: boolean
   animated?: boolean
+  /** What it does while it is held down, instead of a bubble. */
+  onPower?: () => void
+  /** Runs at the start of every press, before it is known to be a hold. */
+  onPrepare?: () => void
+  /** A click does the same. */
+  powerOnClick?: boolean
 }
 
 /** Where the button was clicked, from -1 (left) to 1 (right). A key press is in the middle. */
@@ -38,12 +44,13 @@ export function useLivePortrait<T extends HTMLElement>(options: LivePortraitOpti
   const nudge = useSwing(frame, expression === "dizzy")
   const press = usePress({
     onClick: (event) => {
+      if (options.onPower && options.powerOnClick) return options.onPower()
       side.current = clickedSide(event)
       click()
       nudge(side.current)
     },
-    onHold: hold,
-    onRelease: release,
+    onHold: options.onPower ?? hold,
+    onRelease: options.onPower ? letGo : release,
     onCancel: letGo
   })
 
@@ -52,6 +59,10 @@ export function useLivePortrait<T extends HTMLElement>(options: LivePortraitOpti
     face: { mood: expression, look, effect },
     press: {
       ...press,
+      onPointerDown: (event: PointerEvent<HTMLElement>) => {
+        options.onPrepare?.()
+        press.onPointerDown(event)
+      },
       onPointerEnter: () => setHovered(true),
       onPointerLeave: () => {
         press.onPointerLeave()

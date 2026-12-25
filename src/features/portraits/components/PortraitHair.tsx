@@ -1,6 +1,7 @@
 import { PortraitBraids } from "@/features/portraits/components/PortraitBraids"
 import { PortraitBuzz } from "@/features/portraits/components/PortraitBuzz"
 import { PortraitLocks } from "@/features/portraits/components/PortraitLocks"
+import { PortraitSideBraid } from "@/features/portraits/components/PortraitSideBraid"
 import { PortraitSideSwept } from "@/features/portraits/components/PortraitSideSwept"
 import { PortraitSpiky } from "@/features/portraits/components/PortraitSpiky"
 import { HAIR_COLORS, INK, OFF_WHITE } from "@/features/portraits/constants/palette.constants"
@@ -19,24 +20,7 @@ type PortraitHairProps = {
 
 type Circle = readonly [x: number, y: number, r: number]
 
-const CURLS = [
-  [122, 172, 21],
-  [116, 138, 25],
-  [134, 104, 28],
-  [168, 82, 30],
-  [208, 76, 31],
-  [246, 90, 29],
-  [276, 118, 27],
-  [283, 152, 23],
-  [276, 180, 17],
-  [160, 122, 22],
-  [196, 116, 23],
-  [218, 100, 20],
-  [232, 122, 21],
-  [254, 136, 18]
-] as const satisfies readonly Circle[]
-
-/** Small even bumps around one big round shape, where the curly style is loose and uneven. */
+/** Small even bumps around one big round shape. */
 const AFRO: readonly Circle[] = [
   ...Array.from({ length: 17 }, (_, index): Circle => {
     const angle = ((158 + index * 14) * Math.PI) / 180
@@ -63,7 +47,7 @@ const AFRO: readonly Circle[] = [
 const AFRO_TEXTURE =
   "M150 78Q158 70 166 78M200 62Q208 54 216 62M240 84Q248 76 256 84M116 122Q124 114 132 122M176 102Q184 94 192 102M218 108Q226 100 234 108M272 126Q280 118 288 126"
 
-/** What is left of the round styles under a hat. */
+/** What is left of an afro under a hat. */
 const AFRO_UNDER_HAT: readonly Circle[] = [
   [110, 166, 17],
   [97, 184, 18],
@@ -75,15 +59,6 @@ const AFRO_UNDER_HAT: readonly Circle[] = [
   [306, 204, 18],
   [298, 223, 16],
   [284, 232, 12]
-]
-
-const CURLS_UNDER_HAT: readonly Circle[] = [
-  [118, 164, 17],
-  [110, 181, 15],
-  [122, 189, 11],
-  [282, 164, 17],
-  [291, 179, 15],
-  [279, 190, 11]
 ]
 
 const BACK: Partial<Record<Portrait["hair"], string>> = {
@@ -123,7 +98,7 @@ const FRONT_UNDER_HAT: Partial<Record<Portrait["hair"], string>> = {
 const FRONT: Partial<Record<Portrait["hair"], string>> = {
   short:
     "M118 188C104 122 128 84 164 78C178 58 236 58 256 82C290 92 296 138 282 188C276 172 272 160 264 148C228 152 190 144 168 122C160 142 136 152 118 188Z",
-  long: "M116 200C104 116 146 68 200 68C254 68 296 116 284 200C280 160 254 126 204 108C176 130 130 146 116 200Z",
+  long: "M116 187C106 114 146 68 200 68C254 68 294 114 284 187C276 154 252 126 204 108C176 130 132 144 116 187Z",
   bun: "M119 186C106 114 146 72 200 72C254 72 294 114 281 186C274 144 244 120 200 120C156 120 126 144 119 186Z",
   ponytail:
     "M281 188C296 114 254 70 200 70C146 70 104 114 119 188C122 152 144 124 186 118C228 116 268 144 281 188Z",
@@ -135,8 +110,6 @@ const FRONT: Partial<Record<Portrait["hair"], string>> = {
 /** A few combed strands, so a large plain shape reads as hair. */
 const STRANDS: Partial<Record<Portrait["hair"], string>> = {
   short: "M188 106C206 118 232 122 252 118M184 88C200 80 222 80 236 88",
-  curly:
-    "M128 118Q136 110 146 116M162 92Q170 82 182 88M206 92Q216 84 226 92M246 108Q256 102 263 111M118 150Q124 144 132 149",
   bob: "M176 100C196 116 226 122 250 118M142 110C132 122 126 136 124 152",
   bun: "M172 108C152 114 138 126 130 142M228 108C248 114 262 126 270 142",
   long: "M176 100C154 110 138 124 128 144M228 98C246 106 260 120 270 140",
@@ -153,6 +126,7 @@ export function PortraitHair({ hair, color, layer, underHat, cheeks }: PortraitH
   }
 
   if (hair === "braids") return <PortraitBraids color={color} layer={layer} underHat={underHat} />
+  if (hair === "sideBraid") return layer === "front" && <PortraitSideBraid color={color} />
   if (hair === "sideSwept") return <PortraitSideSwept color={color} layer={layer} />
   if (hair === "buzz") return layer === "front" && <PortraitBuzz color={color} />
   if (hair === "spiky" && !underHat) return layer === "front" && <PortraitSpiky color={color} />
@@ -207,7 +181,6 @@ export function PortraitHair({ hair, color, layer, underHat, cheeks }: PortraitH
     )
   }
 
-  if (hair === "curly" && underHat) return cloud(CURLS_UNDER_HAT)
   if (hair === "afro" && !underHat) {
     return (
       <>
@@ -228,7 +201,6 @@ export function PortraitHair({ hair, color, layer, underHat, cheeks }: PortraitH
 
   return (
     <>
-      {hair === "curly" && cloud(CURLS)}
       {front && <path d={front} {...style} />}
       {STRANDS[hair] && !underHat && (
         <path

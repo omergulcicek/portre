@@ -1,13 +1,23 @@
-import { act, screen } from "@testing-library/react"
+import { act, fireEvent, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest"
 
 import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
-import { DEFAULT_PORTRAIT, encodePortrait } from "@/features/portraits/helpers/portrait-code"
+import { Portre } from "@/features/portraits/components/Portre"
+import {
+  decodePortrait,
+  DEFAULT_PORTRAIT,
+  encodePortrait
+} from "@/features/portraits/helpers/portrait-code"
+import { portraitId } from "@/features/portraits/helpers/portrait-id"
+import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 import { renderWithProviders } from "@/test/render"
 
 // Loaded up front, so the first trick starts at once.
-import "@/features/portraits/helpers/trick-player"
+import "@/features/portraits/helpers/trick-stage"
+
+// The site loads the ready-made portraits before it opens one.
+beforeAll(loadWardrobe)
 
 let clock = 0
 let waiting = new Map<number, FrameRequestCallback>()
@@ -47,7 +57,7 @@ const character = () => stage().querySelector<SVGElement>(".portrait-character")
 async function open(portrait = DEFAULT_PORTRAIT) {
   const clicks = userEvent.setup()
   const view = renderWithProviders(
-    <PortraitStudio code={encodePortrait(portrait)} onCodeChange={() => {}} />
+    <PortraitStudio code={portraitId(portrait)} onCodeChange={() => {}} />
   )
   await clicks.click(screen.getByRole("tab", { name: "Body" }))
   const showOff = async () => {
@@ -126,4 +136,97 @@ it("neither jumps nor turns for visitors who asked for less motion", async () =>
     expect(["", "0deg", "0.00deg"]).toContain(turned)
     await pass(250)
   }
+})
+
+/** Holds the portrait down for a moment. The timers of the test are real. */
+async function hold() {
+  fireEvent.pointerDown(stage(), { isPrimary: true, button: 0 })
+  await act(() => new Promise((done) => setTimeout(done, 1200)))
+  await act(() => vi.dynamicImportSettled())
+  fireEvent.pointerUp(stage())
+  fireEvent.click(stage(), { detail: 1 })
+}
+
+it("shows the power of a character that is held down, and goes back to the bust", async () => {
+  renderWithProviders(<PortraitStudio code="legolas" onCodeChange={() => {}} />)
+  await hold()
+  await pass(100)
+  expect(prop("arrow")).toBeInTheDocument()
+  await pass(5200)
+  expect(prop("arrow")).not.toBeInTheDocument()
+  expect(character()?.style.translate).toBe("")
+})
+
+it("plays the trick of its own from the button, and goes back to the bust", async () => {
+  const clicks = userEvent.setup()
+  renderWithProviders(<PortraitStudio code="legolas" onCodeChange={() => {}} />)
+  await clicks.click(screen.getByRole("button", { name: "Play the animation" }))
+  await act(() => new Promise((done) => setTimeout(done, 800)))
+  await act(() => vi.dynamicImportSettled())
+  await pass(100)
+  expect(prop("arrow")).toBeInTheDocument()
+  await pass(5200)
+  expect(prop("arrow")).not.toBeInTheDocument()
+})
+
+it.each([
+  ["thor", "Play the animation", "Show off"],
+  ["picasso", "Show off", "Play the animation"],
+  [portraitId(DEFAULT_PORTRAIT), "Show off", "Play the animation"]
+])("has one button for the tricks of %s", async (code, shown, missing) => {
+  await open(decodePortrait(code) ?? DEFAULT_PORTRAIT)
+  expect(screen.getByRole("button", { name: shown })).toBeInTheDocument()
+  expect(screen.queryByRole("button", { name: missing })).not.toBeInTheDocument()
+})
+
+it("has no power for anybody else", async () => {
+  renderWithProviders(<PortraitStudio code="picasso" onCodeChange={() => {}} />)
+  await hold()
+  await pass(100)
+  expect(stage().querySelector("[data-prop]")).not.toBeInTheDocument()
+})
+
+it("does the trick of its own when a full body is clicked", async () => {
+  const { clicks } = await open(decodePortrait("thor") ?? DEFAULT_PORTRAIT)
+  await clicks.click(stage())
+  await act(() => vi.dynamicImportSettled())
+  await pass(100)
+  expect(prop("bolt")).toBeInTheDocument()
+})
+
+it("shows the power of an avatar on a page in the place it has", async () => {
+  const { container } = renderWithProviders(<Portre id="legolas" title="Your portrait" />)
+  const avatar = container.querySelector("svg")
+  await hold()
+  await pass(100)
+  expect(container.querySelector('[data-prop="arrow"]')).toBeInTheDocument()
+  expect(stage().parentElement).toHaveStyle({ width: "160px", height: "160px" })
+  await pass(5200)
+  expect(container.querySelector('[data-prop="arrow"]')).not.toBeInTheDocument()
+  expect(container.querySelector("svg")).toBe(avatar)
+})
+
+it("ends when another character comes, who does not go on with it", async () => {
+  const studio = (code: string) => <PortraitStudio code={code} onCodeChange={() => {}} />
+  const { rerender } = renderWithProviders(studio("legolas"))
+  await hold()
+  await pass(500)
+  expect(prop("arrow")).toBeInTheDocument()
+
+  rerender(studio("gandalf"))
+  expect(stage().querySelector("[data-prop]")).not.toBeInTheDocument()
+  await pass(400)
+  expect(stage().querySelector("[data-prop]")).not.toBeInTheDocument()
+  expect(character()?.style.translate).toBe("")
+})
+
+it("does not start for another character who comes while it is held", async () => {
+  const studio = (code: string) => <PortraitStudio code={code} onCodeChange={() => {}} />
+  const { rerender } = renderWithProviders(studio("legolas"))
+  fireEvent.pointerDown(stage(), { isPrimary: true, button: 0 })
+  await act(() => new Promise((done) => setTimeout(done, 600)))
+  rerender(studio("gandalf"))
+  await act(() => new Promise((done) => setTimeout(done, 900)))
+  await pass(300)
+  expect(stage().querySelector("[data-prop]")).not.toBeInTheDocument()
 })

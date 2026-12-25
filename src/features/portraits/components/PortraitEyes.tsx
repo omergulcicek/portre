@@ -54,7 +54,7 @@ export function PortraitEyes({
         return (
           <g
             key={x}
-            transform={`translate(${x + irisX * look} ${197 + e.irisY * look}) scale(${e.eyeSize})`}
+            transform={`translate(${x + irisX * look} ${197 - e.eyesUp + e.irisY * look}) scale(${e.eyeSize})`}
           >
             {clipped && (
               <clipPath id={`${clipId}-${x}`}>

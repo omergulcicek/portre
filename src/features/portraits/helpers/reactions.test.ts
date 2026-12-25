@@ -75,8 +75,8 @@ it("answers a hairstyle that takes the headscarf off as a hairstyle", () => {
 
 it("looks at the accessory that has the new color", () => {
   const color = { accessoryColor: "red" } as const
-  expect(change(color, { earrings: "stud", necklace: "chain" })?.look).toBe("aside")
-  expect(change(color, { necklace: "chain" })?.look).toBe("down")
+  expect(change(color, { earrings: "stud", necklace: "pendant" })?.look).toBe("aside")
+  expect(change(color, { necklace: "pendant" })?.look).toBe("down")
 })
 
 it("smiles once at a whole new portrait, and does nothing when nothing changed", () => {

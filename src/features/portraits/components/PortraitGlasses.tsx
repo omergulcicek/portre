@@ -4,6 +4,8 @@ import type { Portrait } from "@/features/portraits/types/portrait.types"
 
 type PortraitGlassesProps = {
   glasses: Portrait["glasses"]
+  /** Dark ones, instead of the color of the style. */
+  lenses?: string
   /** Headwear that covers the ears also covers the arms. */
   arms: boolean
   /** The glow colors the skin behind the eyes, so the eyes themselves stay clear. */
@@ -44,6 +46,15 @@ const STYLES: Record<Exclude<Portrait["glasses"], "none">, Style> = {
     opacity: 0.14,
     glow: 0.5
   },
+  aviator: {
+    lens: "M141 172H187Q196 172 195 182C193 213 183 227 165 227C146 227 135 213 132 183Q131 172 141 172Z",
+    bridge: "M194 178H206M194 188Q200 184 206 188",
+    frame: INK,
+    width: 5,
+    tint: "#e0433f",
+    opacity: 0.2,
+    glow: 0.5
+  },
   sun: {
     lens: "M138 170H187Q197 170 196 181C195 214 186 232 166 232C145 232 134 214 131 180Q130 170 138 170Z",
     bridge: "M195 180H205",
@@ -54,7 +65,7 @@ const STYLES: Record<Exclude<Portrait["glasses"], "none">, Style> = {
   }
 }
 
-export function PortraitGlasses({ glasses, arms, layer }: PortraitGlassesProps) {
+export function PortraitGlasses({ glasses, lenses, arms, layer }: PortraitGlassesProps) {
   if (glasses === "none") return null
 
   const { lens, bridge, frame, width, tint, opacity, glow } = STYLES[glasses]
@@ -71,7 +82,14 @@ export function PortraitGlasses({ glasses, arms, layer }: PortraitGlassesProps) 
     <g fill="none" stroke={frame} strokeLinecap="round" strokeLinejoin="round" strokeWidth="6">
       {SIDES.map((side) => (
         <g key={side} transform={side}>
-          {tint && <path d={lens} fill={tint} fillOpacity={opacity} stroke="none" />}
+          {tint && (
+            <path
+              d={lens}
+              fill={lenses ?? tint}
+              fillOpacity={lenses ? 0.9 : opacity}
+              stroke="none"
+            />
+          )}
           <path d={lens} strokeWidth={width} />
           {arms && <path d={tint ? "M132 192L124 190" : "M137 194L124 190"} />}
         </g>

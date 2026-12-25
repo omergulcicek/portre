@@ -1,7 +1,10 @@
+import type { CharacterId } from "@/features/portraits/constants/characters.constants"
 import { CODE_ORDER } from "@/features/portraits/constants/code-order.constants"
+import { isCostume } from "@/features/portraits/constants/costumes.constants"
 import { LOOKS } from "@/features/portraits/constants/looks.constants"
 import { BODY_PARTS, PARTS } from "@/features/portraits/constants/parts.constants"
 import { harmonize } from "@/features/portraits/helpers/harmonize"
+import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { PartName, Portrait } from "@/features/portraits/types/portrait.types"
 
 /** Marks the code format, and keeps an all-digit code from being read as a number in the URL. */
@@ -64,12 +67,21 @@ export function encodePortrait(portrait: Portrait) {
   return FORMAT + indexes.join("")
 }
 
+const isCharacter = (id: string, characters: object): id is CharacterId =>
+  Object.hasOwn(characters, id)
+
 /**
- * The default portrait without a code, and `null` for a code that nobody has. A code from before the
+ * The default portrait without a code, and `null` for a code that nobody has. The name of a ready-made
+ * portrait works like a code, once its file is loaded, see needs-wardrobe.ts. A code from before the
  * newest parts gets their defaults, and the parts of a newer one that are not known here are left out.
  */
 export function decodePortrait(code: string | undefined): Portrait | null {
   if (!code) return DEFAULT_PORTRAIT
+  const characters = getWardrobe()?.characters
+  if (characters && isCharacter(code, characters)) {
+    const portrait = decodePortrait(characters[code])
+    return portrait && { ...portrait, character: code }
+  }
   if (!PATTERN.test(code)) return null
 
   const indexes = code.slice(FORMAT.length)
@@ -86,7 +98,7 @@ export function randomPortrait(random: () => number = Math.random) {
 
   const portrait = buildPortrait((part) => {
     if ((BODY_PARTS as readonly PartName[]).includes(part)) return undefined
-    const options = look[part] ?? PARTS[part]
+    const options = look[part] ?? PARTS[part].filter((option) => !isCostume(part, option))
     // Half the time an optional part stays off, so faces do not come out wearing everything.
     if (options[0] === "none" && random() < 0.5) return "none"
     return options[Math.floor(random() * options.length)]

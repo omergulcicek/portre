@@ -1,8 +1,12 @@
+import type { CharacterId } from "@/features/portraits/constants/characters.constants"
 import type { PARTS } from "@/features/portraits/constants/parts.constants"
 
 export type PartName = keyof typeof PARTS
 
-export type Portrait = { [Part in PartName]: (typeof PARTS)[Part][number] }
+export type Portrait = { [Part in PartName]: (typeof PARTS)[Part][number] } & {
+  /** Who this is, when the portrait came from the name of a ready-made one. */
+  character?: CharacterId
+}
 
 /** The volume of a head with its hair pressed down, from a bald one up. */
 export type HatFit = "skull" | "regular" | "full"
@@ -22,6 +26,15 @@ export type ExpressionName =
   | "blinking"
   | "groove"
   | "blissful"
+  | "tongueOut"
+  | "frightened"
+  | "overGlasses"
+  | "overGlassesWink"
+  | "confident"
+  | "languid"
+  | "languidClosed"
+  | "angry"
+  | "roaring"
 
 /** Where the eyes go on their own. Without a look they follow the pointer. */
 export type LookName = "ahead" | "up" | "down" | "aside" | "inward"

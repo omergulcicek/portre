@@ -6,7 +6,20 @@ import { between, bump, during, valueAt } from "@/features/portraits/helpers/tra
 import type { Portrait } from "@/features/portraits/types/portrait.types"
 import type { PropPose, Trick } from "@/features/portraits/types/trick.types"
 
-const LIFTED: readonly Portrait["headwear"][] = ["beanie", "cap", "flatCap", "bucket", "fez"]
+const LIFTED: readonly Portrait["headwear"][] = [
+  "beanie",
+  "cap",
+  "flatCap",
+  "bucket",
+  "fedora",
+  "straw",
+  "pirate",
+  "horned",
+  "dwarven",
+  "wizard",
+  "starry",
+  "fez"
+]
 
 /** Whether the rabbit can sit under the hat that is worn. Otherwise it comes with a hat of its own. */
 const hasLooseHat = ({ headwear }: Portrait) => LIFTED.includes(headwear)

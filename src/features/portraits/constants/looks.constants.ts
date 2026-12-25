@@ -12,10 +12,10 @@ const HEADPHONES = ["none", "none", "none", "none", "earbuds", "overEar"] as con
  */
 export const LOOKS: readonly [Look, Look] = [
   {
-    hair: ["bald", "buzz", "short", "spiky", "curly", "afro", "lowPonytail"],
+    hair: ["bald", "buzz", "short", "spiky", "afro", "lowPonytail"],
     eyes: ["round", "dot"],
     earrings: ["none"],
-    necklace: ["none", "chain"],
+    necklace: ["none", "pendant"],
     clothes: [
       "tee",
       "striped",
@@ -30,17 +30,28 @@ export const LOOKS: readonly [Look, Look] = [
     hairpin: [...(["none", "none", "none", "none", "none"] as const), "crown"],
     headwear: [
       ...(["none", "none", "none", "none", "none", "none", "none", "none"] as const),
-      ...(["beanie", "cap", "flatCap", "bucket", "hood", "hood", "turban", "fez"] as const)
+      ...([
+        "beanie",
+        "cap",
+        "flatCap",
+        "bucket",
+        "fedora",
+        "straw",
+        "hood",
+        "hood",
+        "turban",
+        "fez"
+      ] as const)
     ],
     headphones: HEADPHONES
   },
   {
     hair: [
-      "curly",
       "long",
       "bun",
       "bob",
       "braids",
+      "sideBraid",
       "afro",
       "ponytail",
       "wavy",
@@ -55,7 +66,16 @@ export const LOOKS: readonly [Look, Look] = [
     ],
     headwear: [
       ...(["none", "none", "none", "none", "none", "none"] as const),
-      ...(["headscarf", "headscarf", "beanie", "bucket", "hood", "bonnet"] as const)
+      ...([
+        "headscarf",
+        "headscarf",
+        "beanie",
+        "bucket",
+        "fedora",
+        "straw",
+        "hood",
+        "bonnet"
+      ] as const)
     ],
     headphones: HEADPHONES
   }

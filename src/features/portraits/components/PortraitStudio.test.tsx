@@ -277,6 +277,7 @@ it("draws a full beard in another shape on every face", () => {
           color="black"
           face={face}
           expression={EXPRESSIONS.calm}
+          tucked={false}
           layer="beard"
         />
       </svg>
@@ -399,8 +400,8 @@ it("shows the whole body on its own tab only, there and in the options", async (
 
   await user.click(screen.getByRole("tab", { name: "Body" }))
   const heights = within(await screen.findByRole("group", { name: "Height" }))
-  // The large one, three heights, three builds, four bottoms and four pairs of shoes.
-  expect(legs()).toBe(15)
+  // The large one, three heights, three builds, five bottoms and five pairs of shoes.
+  expect(legs()).toBe(17)
   await user.click(heights.getByRole("radio", { name: "Tall" }))
   expect(lastPortrait(onCodeChange).height).toBe("tall")
 

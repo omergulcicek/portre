@@ -4,15 +4,15 @@ import { groundOf, openEdge, viewOf } from "@/features/portraits/helpers/frame-e
 import { mixPaths } from "@/features/portraits/helpers/mix-paths"
 
 /**
- * The body comes in under the clothes of the bust first, and then those fade away on top of it. Both
- * are cut by one outline that changes its shape, see Portrait.tsx, so no edge is there twice.
+ * The body is under the clothes of the bust from the start, and halfway, when everything moves the
+ * fastest, they are gone at once. Fading them out would show two collars and two ties on the way.
+ * Both are cut by one outline that changes its shape, see Portrait.tsx, so the edge stays the same.
  */
-const COME = { from: 0.05, to: 0.25 }
-const GO = { from: 0.25, to: 0.6 }
+const CUT = 0.5
 /** The line around both. At the ends the drawings have their own, with a collar over it. */
 const LINE = { from: 0, to: 0.15 }
 
-const passed = (body: number, { from, to }: typeof COME) =>
+const passed = (body: number, { from, to }: typeof LINE) =>
   Math.min(1, Math.max(0, (body - from) / (to - from)))
 
 /**
@@ -57,6 +57,6 @@ export function drawFrame(svg: SVGSVGElement, frame: Frame, fit: BodyFit) {
   write(".portrait-outline", {
     opacity: Math.min(passed(frame.body, LINE), passed(1 - frame.body, LINE))
   })
-  write(".portrait-bust", { transform: clothes.bust, opacity: 1 - passed(frame.body, GO) })
-  write(".portrait-whole", { transform: clothes.whole, opacity: passed(frame.body, COME) })
+  write(".portrait-bust", { transform: clothes.bust, opacity: frame.body < CUT ? 1 : 0 })
+  write(".portrait-whole", { transform: clothes.whole, opacity: frame.body > 0 ? 1 : 0 })
 }

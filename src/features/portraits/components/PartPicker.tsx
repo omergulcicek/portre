@@ -3,6 +3,7 @@ import { useId } from "react"
 import { cn } from "cn"
 
 import { Portrait } from "@/features/portraits/components/Portrait"
+import { isCostume } from "@/features/portraits/constants/costumes.constants"
 import {
   OPTION_LABELS,
   PART_LABELS,
@@ -57,7 +58,12 @@ export function PartPicker({ part, portrait, chosen = true, onChange }: PartPick
   const swatches = SWATCHES[part]
   const fullBody = (BODY_PARTS as readonly PartName[]).includes(part)
   const labels: Record<string, () => string> = OPTION_LABELS[part]
-  const options = PARTS[part].map((option) => ({
+  // A worn costume comes last, so it moves no other option when it comes and goes.
+  const usual = PARTS[part].filter((option) => !isCostume(part, option))
+  const costume = PARTS[part].filter(
+    (option) => isCostume(part, option) && option === portrait[part]
+  )
+  const options = [...usual, ...costume].map((option) => ({
     option,
     reason: whyUnavailable(part, { ...portrait, [part]: option })
   }))
@@ -86,7 +92,9 @@ export function PartPicker({ part, portrait, chosen = true, onChange }: PartPick
             ...portrait,
             ...(option !== portrait[part] && ownColor(part, option)),
             ...(hidden && (fullBody ? { clothes: "tee" as const } : { headwear: "none" as const })),
-            [part]: option
+            [part]: option,
+            // With another option it is nobody that has a name.
+            character: option === portrait[part] ? portrait.character : undefined
           }
           return (
             <label

@@ -14,11 +14,8 @@ import {
   INSTALL_COMMAND,
   SNIPPET_LANGUAGES
 } from "@/features/portraits/constants/portre-options.constants"
-import {
-  decodePortrait,
-  DEFAULT_PORTRAIT,
-  encodePortrait
-} from "@/features/portraits/helpers/portrait-code"
+import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
+import { portraitId } from "@/features/portraits/helpers/portrait-id"
 import type { PortreOptions, SnippetLanguage } from "@/features/portraits/types/portre.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -39,7 +36,7 @@ export function PortraitSnippet({ code, copies = 0, onCopy }: PortraitSnippetPro
 
   // The code of a broken link is not worth copying, so the default one takes its place here.
   const id = {
-    none: encodePortrait(decodePortrait(code) ?? DEFAULT_PORTRAIT),
+    none: portraitId(decodePortrait(code) ?? DEFAULT_PORTRAIT),
     brand: BRAND_ID,
     nobody: m.snippet_nobody_code()
   }[stranger ?? "none"]

@@ -3,14 +3,21 @@ import { PortraitStripes } from "@/features/portraits/components/PortraitStripes
 import { PortraitSuit } from "@/features/portraits/components/PortraitSuit"
 import { PortraitSweater } from "@/features/portraits/components/PortraitSweater"
 import { PortraitVarsity } from "@/features/portraits/components/PortraitVarsity"
+import { isCostume } from "@/features/portraits/constants/costumes.constants"
 import { SIDES, TORSO } from "@/features/portraits/constants/drawing.constants"
 import {
+  capeTop,
   CLOTHES_COLORS,
   clothesDetail,
+  DWARVEN,
   INK,
   innerTop,
-  SKIN_TONES
+  RANGER,
+  ROBE,
+  SKIN_TONES,
+  STEEL
 } from "@/features/portraits/constants/palette.constants"
+import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { Portrait } from "@/features/portraits/types/portrait.types"
 
 /** Bare shoulders that go on into the neck, without a line between the two. */
@@ -31,6 +38,7 @@ type PortraitClothesProps = {
   clothes: Portrait["clothes"]
   color: Portrait["clothesColor"]
   skin: Portrait["skin"]
+  beard: Portrait["beard"]
   clipId: string
   /** A necklace goes between the two. */
   layer: "body" | "collar"
@@ -41,7 +49,14 @@ const JACKET_SIDES = [
   "M236 316C302 330 338 356 338 420H218L230 352Z"
 ]
 
-export function PortraitClothes({ clothes, color, skin, clipId, layer }: PortraitClothesProps) {
+export function PortraitClothes({
+  clothes,
+  color,
+  skin,
+  beard,
+  clipId,
+  layer
+}: PortraitClothesProps) {
   const fill = CLOTHES_COLORS[color]
   const detail = clothesDetail(color)
   const line = {
@@ -71,7 +86,22 @@ export function PortraitClothes({ clothes, color, skin, clipId, layer }: Portrai
     const patterned = clothes === "sweater" || clothes === "striped"
     const top = OVER_A_TOP.includes(clothes) ? innerTop(color) : fill
     // The shirt of a suit is always white, even under a white jacket.
-    const bodyFill = clothes === "suit" ? CLOTHES_COLORS.white : top
+    const bodyFill =
+      clothes === "suit"
+        ? CLOTHES_COLORS.white
+        : clothes === "cape"
+          ? capeTop(color)
+          : clothes === "armor"
+            ? STEEL.base
+            : clothes === "ranger"
+              ? RANGER.tunic
+              : clothes === "chainmail"
+                ? DWARVEN.mail
+                : clothes === "mantle"
+                  ? ROBE.base
+                  : clothes === "sorceress"
+                    ? SKIN_TONES[skin].base
+                    : top
 
     return (
       <>
@@ -105,22 +135,27 @@ export function PortraitClothes({ clothes, color, skin, clipId, layer }: Portrai
           <circle cx="200" cy="378" r="5" fill={detail} />
         </>
       )}
-      {clothes === "turtleneck" && (
+      {/* A beard as wide as the collar would leave only its corners and the ends of the ribs. */}
+      {clothes === "turtleneck" && beard !== "long" && (
         <>
           <path
             d="M157 292C170 304 230 304 243 292Q249 290 249 297V330C232 350 168 350 151 330V297Q151 290 157 292Z"
             fill={fill}
             {...line}
           />
-          <path
-            d="M174 316V326M200 319V330M226 316V326"
-            fill="none"
-            {...line}
-            stroke={detail}
-            strokeWidth="5"
-          />
+          {beard !== "full" && (
+            <path
+              d="M174 316V326M200 319V330M226 316V326"
+              fill="none"
+              {...line}
+              stroke={detail}
+              strokeWidth="5"
+            />
+          )}
         </>
       )}
+      {isCostume("clothes", clothes) &&
+        getWardrobe()?.clothes({ clothes, fill, detail, skin: SKIN_TONES[skin].base })}
       {clothes === "jacket" && (
         <>
           {JACKET_SIDES.map((d) => (

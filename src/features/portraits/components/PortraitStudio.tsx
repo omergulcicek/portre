@@ -9,17 +9,20 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CopyIdButton } from "@/features/portraits/components/CopyIdButton"
 import { PartPicker } from "@/features/portraits/components/PartPicker"
+import { PeopleShortcut } from "@/features/portraits/components/PeopleShortcut"
+import { PlayTrickButton } from "@/features/portraits/components/PlayTrickButton"
 import { PortraitDownload } from "@/features/portraits/components/PortraitDownload"
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
 import { ShowOffButton } from "@/features/portraits/components/ShowOffButton"
 import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
 import { BODY_PARTS } from "@/features/portraits/constants/parts.constants"
+import { signatureTrick } from "@/features/portraits/helpers/next-trick"
 import {
   decodePortrait,
   DEFAULT_PORTRAIT,
-  encodePortrait,
   randomPortrait
 } from "@/features/portraits/helpers/portrait-code"
+import { changedId, portraitId } from "@/features/portraits/helpers/portrait-id"
 import { useLivePortrait } from "@/features/portraits/hooks/use-live-portrait"
 import { useShrink } from "@/features/portraits/hooks/use-shrink"
 import { useTricks } from "@/features/portraits/hooks/use-tricks"
@@ -33,7 +36,7 @@ type PortraitStudioProps = {
   copies?: number
   /** Runs after the ID is on the clipboard. */
   onCopy?: () => void
-  /** Shown after the options, over the whole width. */
+  /** Shown below the options, where the portrait is still in the window. */
   children?: ReactNode
 }
 
@@ -81,7 +84,14 @@ export function PortraitStudio({
   const tabs = useRef<HTMLDivElement>(null)
   const portrait = decodePortrait(code)
   const brand = code === BRAND_ID
-  const { frame, face, press } = useLivePortrait<HTMLButtonElement>({ portrait, copies })
+  const powerful = portrait !== null && signatureTrick(portrait) !== undefined
+  const { frame, face, press } = useLivePortrait<HTMLButtonElement>({
+    portrait,
+    copies,
+    onPower: powerful ? () => tricks.power() : undefined,
+    onPrepare: powerful ? () => tricks.prepare() : undefined,
+    powerOnClick: fullBody
+  })
   const onScreen = useOnScreen(frame)
   const stage = useShrink()
   const tricks = useTricks(frame, portrait, { active: fullBody, onScreen })
@@ -93,12 +103,12 @@ export function PortraitStudio({
     title: brand ? m.brand_label() : portrait ? m.studio_portrait_label() : m.ghost_label()
   }
 
-  const change = (next: PortraitData) => onCodeChange(encodePortrait(next))
+  const change = (next: PortraitData) => onCodeChange(changedId(next))
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-4 pb-12 [--mini:clamp(4rem,20svh,7rem)] sm:px-6 md:gap-12">
-      {/* The portrait stays in the window next to the options, and must stop before what follows them. On a
-          phone it stays over the ready-made portraits too, so there this box is not in the way. */}
+      {/* The portrait stays in the window next to the options and the ready-made portraits, so every
+          choice shows at once. On a phone it stays above them, and this box is not in the way. */}
       <div className="max-md:contents md:portrait-columns md:gap-y-6 md:pt-[calc(var(--portrait)*0.261-1.5rem)] md:[--portrait:clamp(13rem,100dvh-12.75rem,var(--portrait-column))]">
         {/* The background and the hair above it fill a square of `--portrait` together: 0.261 of it is for
           the hair, and that room is always there. The background is level with the tabs. On a wide screen
@@ -118,24 +128,25 @@ export function PortraitStudio({
                 ref={frame}
                 type="button"
                 {...press}
-                {...(tricks.playing && {
-                  onClick: tricks.showOff,
-                  onPointerDown: undefined,
-                  onKeyDown: undefined
-                })}
+                {...(tricks.playing &&
+                  !powerful && {
+                    onClick: tricks.showOff,
+                    onPointerDown: undefined,
+                    onKeyDown: undefined
+                  })}
                 // Holding it on a phone selects nothing and opens no menu, and the page still scrolls.
                 className="pointer-events-auto relative block w-full cursor-pointer touch-manipulation rounded-[18.3%/24.8%] outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-4 focus-visible:ring-ring"
               >
                 <PortraitOrGhost
                   {...drawing}
-                  {...(fullBody && tricks.drawing)}
-                  fullBody={fullBody || dressing}
-                  frame={dressing ? "waist" : "open"}
+                  {...((fullBody || tricks.powered) && tricks.drawing)}
+                  fullBody={fullBody || dressing || tricks.whole}
+                  frame={(dressing && !tricks.whole) || tricks.half ? "waist" : "open"}
                   hem
                   className="w-full"
                 />
               </button>
-              {fullBody && portrait && <ShowOffButton onClick={tricks.showOff} />}
+              {fullBody && portrait && !powerful && <ShowOffButton onClick={tricks.showOff} />}
             </div>
           </div>
           {/* On a phone the background of the portrait covers the first 0.625rem of the gap. */}
@@ -156,60 +167,66 @@ export function PortraitStudio({
               {m.studio_shuffle()}
             </Button>
             <PortraitDownload portrait={portrait} brand={brand} fullBody={fullBody} />
+            {powerful && <PlayTrickButton onClick={tricks.power} onPrepare={tricks.prepare} />}
           </div>
-          <CopyIdButton
-            id={encodePortrait(portrait ?? DEFAULT_PORTRAIT)}
-            disabled={!portrait}
-            onCopy={onCopy}
-          />
+          <div className="flex items-center justify-center gap-2">
+            <CopyIdButton
+              id={portraitId(portrait ?? DEFAULT_PORTRAIT)}
+              disabled={!portrait}
+              onCopy={onCopy}
+            />
+            {children && <PeopleShortcut />}
+          </div>
         </section>
 
-        {/* As tall as the fullest tab, Face, so the page below never moves. Measure again after adding a
+        <div className="min-w-0 max-md:contents md:flex md:flex-col md:gap-10">
+          {/* As tall as the fullest tab, Face, so the page below never moves. Measure again after adding a
           part, or options that start a new row. */}
-        <Tabs
-          ref={tabs}
-          value={tab}
-          onValueChange={(next: string) => {
-            // A tab is dozens of drawings, and the page must not wait for them.
-            startTransition(() => setTab(next))
-            rewind(tabs.current)
-          }}
-          className="min-h-215 min-w-0 gap-6 min-[361px]:min-h-232 md:max-[53rem]:min-h-206 lg:min-h-245"
-        >
-          <div className="max-md:sticky max-md:top-[calc(var(--mini)+1rem)] max-md:z-10 max-md:-mx-4 max-md:-my-2 max-md:bg-background max-md:px-4 max-md:py-2">
-            <TabsList className="h-11 w-full shrink-0 rounded-2xl p-0">
-              {GROUPS.map(({ id, label }) => (
-                <TabsTrigger
-                  key={id}
-                  value={id}
-                  className="h-full rounded-2xl border-3 border-transparent px-1 font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background max-[359px]:px-0.5 max-[359px]:text-[0.8125rem] data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
-                >
-                  {label()}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-          {GROUPS.map(({ id, parts }) => (
-            <TabsContent
-              key={id}
-              value={id}
-              // A closing panel stays for a few frames; hidden, it does not push the page down.
-              className="flex flex-col gap-6 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background inert:hidden max-md:scroll-mt-[calc(var(--mini)+6rem)] max-md:[&_input]:scroll-mt-[calc(var(--mini)+6rem)]"
-            >
-              {parts.map((part) => (
-                <PartPicker
-                  key={part}
-                  part={part}
-                  portrait={portrait ?? DEFAULT_PORTRAIT}
-                  chosen={portrait !== null}
-                  onChange={change}
-                />
-              ))}
-            </TabsContent>
-          ))}
-        </Tabs>
+          <Tabs
+            ref={tabs}
+            value={tab}
+            onValueChange={(next: string) => {
+              // A tab is dozens of drawings, and the page must not wait for them.
+              startTransition(() => setTab(next))
+              rewind(tabs.current)
+            }}
+            className="min-h-215 min-w-0 gap-6 min-[361px]:min-h-232 md:max-[53rem]:min-h-206 lg:min-h-245"
+          >
+            <div className="max-md:sticky max-md:top-[calc(var(--mini)+1rem)] max-md:z-10 max-md:-mx-4 max-md:-my-2 max-md:bg-background max-md:px-4 max-md:py-2">
+              <TabsList className="h-11 w-full shrink-0 rounded-2xl p-0">
+                {GROUPS.map(({ id, label }) => (
+                  <TabsTrigger
+                    key={id}
+                    value={id}
+                    className="h-full rounded-2xl border-3 border-transparent px-1 font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background max-[359px]:px-0.5 max-[359px]:text-[0.8125rem] data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
+                  >
+                    {label()}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
+            {GROUPS.map(({ id, parts }) => (
+              <TabsContent
+                key={id}
+                value={id}
+                // A closing panel stays for a few frames; hidden, it does not push the page down.
+                className="flex flex-col gap-6 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background inert:hidden max-md:scroll-mt-[calc(var(--mini)+6rem)] max-md:[&_input]:scroll-mt-[calc(var(--mini)+6rem)]"
+              >
+                {parts.map((part) => (
+                  <PartPicker
+                    key={part}
+                    part={part}
+                    portrait={portrait ?? DEFAULT_PORTRAIT}
+                    chosen={portrait !== null}
+                    onChange={change}
+                  />
+                ))}
+              </TabsContent>
+            ))}
+          </Tabs>
+          {children && <div className="border-t pt-8 md:pt-10">{children}</div>}
+        </div>
       </div>
-      <div className="max-md:[&_button]:scroll-mt-[calc(var(--mini)+2rem)]">{children}</div>
     </main>
   )
 }

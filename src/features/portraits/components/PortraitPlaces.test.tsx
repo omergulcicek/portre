@@ -2,9 +2,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 
 import { PortraitPlaces } from "@/features/portraits/components/PortraitPlaces"
+import { COMMENTERS } from "@/features/portraits/constants/commenters.constants"
 import { CARD_ART } from "@/features/portraits/constants/gitscout-card.constants"
 import { CLOTHES_COLORS, HEADWEAR_COLORS } from "@/features/portraits/constants/palette.constants"
-import { PEOPLE } from "@/features/portraits/constants/people.constants"
 import { cardRatings } from "@/features/portraits/helpers/card-ratings"
 import {
   decodePortrait,
@@ -116,7 +116,7 @@ it("answers a click, and offers nothing to the keyboard or a screen reader", () 
 })
 
 it("has three different people in the comments, whoever the visitor is", () => {
-  render(<PortraitPlaces code={PEOPLE.find(({ name }) => name === "Merve")?.code} />)
+  render(<PortraitPlaces code={COMMENTERS.Merve} />)
 
   for (const name of ["Merve", "Ömer", "Asya"]) expect(screen.getByText(name)).toBeInTheDocument()
   const drawings = portraits().map((drawing) => drawing?.innerHTML.replace(/_r_\w+_/g, ""))
@@ -148,30 +148,30 @@ it("blows the bubble of the card in front of its art, and only once", () => {
   inFront(".portrait-pop")
 })
 
-const codeOf = (person: string) => PEOPLE.find(({ name }) => name === person)?.code
 const ratings = () =>
   ["ACT", "IMP", "COM", "REP", "CON", "EXP"].map((label) =>
     Number(screen.getByText(label).previousElementSibling?.textContent)
   )
 
 it("is the card of the author while their portrait is chosen", () => {
-  render(<PortraitPlaces code={codeOf("Ömer")} />)
+  render(<PortraitPlaces code={COMMENTERS.Ömer} />)
 
   expect(screen.getByText("Ömer Gülçiçek")).toBeInTheDocument()
   expect(screen.getByText("80")).toBeInTheDocument()
   expect(ratings()).toEqual([89, 78, 70, 70, 83, 85])
 })
 
-it.each(["Asya", undefined])("is the card of the visitor with any other portrait: %s", (person) => {
-  render(<PortraitPlaces code={person && codeOf(person)} />)
+it.each([COMMENTERS.Asya, undefined])(
+  "is the card of the visitor with any other portrait: %s",
+  (code) => {
+    render(<PortraitPlaces code={code} />)
 
-  expect(screen.getByText(m.places_you())).toBeInTheDocument()
-  expect(screen.queryByText("Ömer Gülçiçek")).not.toBeInTheDocument()
-  const { stats } = cardRatings(
-    encodePortrait(decodePortrait(person && codeOf(person)) ?? DEFAULT_PORTRAIT)
-  )
-  expect(ratings()).toEqual(stats)
-})
+    expect(screen.getByText(m.places_you())).toBeInTheDocument()
+    expect(screen.queryByText("Ömer Gülçiçek")).not.toBeInTheDocument()
+    const { stats } = cardRatings(encodePortrait(decodePortrait(code) ?? DEFAULT_PORTRAIT))
+    expect(ratings()).toEqual(stats)
+  }
+)
 
 it("answers a click on the owner of the shop as well", () => {
   vi.useFakeTimers()

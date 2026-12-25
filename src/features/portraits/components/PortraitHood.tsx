@@ -1,4 +1,5 @@
 import { PortraitBraid } from "@/features/portraits/components/PortraitBraid"
+import { PortraitSideBraid } from "@/features/portraits/components/PortraitSideBraid"
 import { SIDES, TORSO } from "@/features/portraits/constants/drawing.constants"
 import { HOOD_GIVE, HOOD_OPENING } from "@/features/portraits/constants/hood.constants"
 import {
@@ -112,6 +113,7 @@ export function PortraitHood({ color, hair, hairColor, layer, cheeks }: Portrait
           <path d={LOCK_STRANDS} fill="none" {...line} strokeOpacity="0.4" strokeWidth="5" />
         </g>
       ))}
+      {hair === "sideBraid" && <PortraitSideBraid color={hairColor} braidOnly />}
       {hair === "braids" &&
         SIDES.map((side) => (
           <g key={side} transform={side}>

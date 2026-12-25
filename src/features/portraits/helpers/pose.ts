@@ -14,8 +14,15 @@ export const AT_REST: Pose = {
   legRight: 0,
   liftLeft: 0,
   liftRight: 0,
+  planted: 0,
   armLeft: 0,
   armRight: 0,
+  heldLeft: 0,
+  heldRight: 0,
+  empty: 0,
+  pulled: 0,
+  fade: 0,
+  glassesDown: 0,
   headTurn: 0,
   headUp: 0,
   hatUp: 0,
@@ -65,6 +72,9 @@ function stride(body: TrickBody) {
   if (!isSkirt(body)) return 1
   return body.portrait.bottoms === "longSkirt" ? 0.4 : 0.8
 }
+
+/** Where a trouser leg ends on the shoe, in units of the body. */
+const ANKLE = 4.4
 
 type Side = "left" | "right"
 
@@ -120,10 +130,10 @@ function around(at: Point, turn: number, width: number, height: number, x = 0, y
   return style(at.x - moved.x + x, at.y - moved.y + y, turn, width, height)
 }
 
-/** An arm on its way up comes in front of the hair at once, so it is never half there for long. */
+/** An arm on its way up comes in front of the hair at once. Half there, it would shine through itself. */
 const raised = (angle: number): PartStyle => ({
   ...style(0, 0, 0),
-  opacity: Math.min(1, Math.max(0, (angle - 3) / 9)).toFixed(3)
+  opacity: Math.abs(angle) > 4 ? "1" : "0"
 })
 
 /** The styles of every part by its class name. All of them are at rest in `AT_REST`. */
@@ -136,14 +146,33 @@ export function poseStyles(pose: Pose, body: TrickBody): Record<string, PartStyl
     const sign = side === "left" ? -1 : 1
     return around({ x: (sign * body.half) / 2 / BODY_SCALE, y: -hip }, -sign * angle, 1, length)
   }
+  // The left one is drawn as a mirror image.
+  const shoe = (side: Side) => {
+    const { angle, length } = legOf(pose, body, side)
+    const sign = side === "left" ? -1 : 1
+    // The leg stretches the shoe as well, which would tilt it again.
+    const slope = Math.tan(radians(angle - sign * pose.turn))
+    const turn = (Math.atan(slope / length) * 180 * pose.planted) / Math.PI
+    return around(
+      { x: body.half / 2 / BODY_SCALE, y: -ANKLE },
+      turn,
+      1,
+      1 + (1 / length - 1) * pose.planted
+    )
+  }
   const longest = Math.max(1 - pose.liftLeft, 1 - pose.liftRight)
   const spread = Math.max(0, pose.legLeft + pose.legRight) * stride(body)
 
   return {
     "portrait-scene": style(0, 0, 0, pose.zoom, pose.zoom),
-    "portrait-character": style(feet.x, -feet.y, pose.turn, pose.width * wide, pose.stretch),
+    "portrait-character": {
+      ...style(feet.x, -feet.y, pose.turn, pose.width * wide, pose.stretch),
+      opacity: (1 - pose.fade).toFixed(3)
+    },
     "portrait-leg-left": leg("left"),
     "portrait-leg-right": leg("right"),
+    "portrait-shoe-left": shoe("left"),
+    "portrait-shoe-right": shoe("right"),
     // It hangs from the hip, and gives way to the knees.
     "portrait-skirt": around(
       { x: 0, y: -hip },
@@ -154,9 +183,16 @@ export function poseStyles(pose: Pose, body: TrickBody): Record<string, PartStyl
     // They are drawn on their own side, so the same turn raises both.
     "portrait-arm-left": style(0, 0, -pose.armLeft),
     "portrait-arm-right": style(0, 0, -pose.armRight),
+    "portrait-held-left": { ...style(0, 0, -pose.heldLeft), opacity: (1 - pose.empty).toFixed(3) },
+    "portrait-held-right": {
+      ...style(0, 0, -pose.heldRight),
+      opacity: (1 - pose.empty).toFixed(3)
+    },
+    "portrait-string": { ...style(0, 0, 0), opacity: (1 - pose.pulled).toFixed(3) },
     "portrait-raised-left": raised(pose.armLeft),
     "portrait-raised-right": raised(pose.armRight),
     "portrait-head": style(0, -pose.headUp, pose.headTurn),
+    "portrait-glasses": style(0, pose.glassesDown, 0),
     "portrait-hat": around({ x: 200, y: 100 }, pose.hatTurn, 1, 1, 0, -pose.hatUp)
   }
 }

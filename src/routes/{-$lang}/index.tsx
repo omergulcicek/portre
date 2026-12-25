@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { use, useState } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
 import * as z from "zod/mini"
@@ -13,8 +13,10 @@ import { PortraitPeople } from "@/features/portraits/components/PortraitPeople"
 import { PortraitPlaces } from "@/features/portraits/components/PortraitPlaces"
 import { PortraitSnippet } from "@/features/portraits/components/PortraitSnippet"
 import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
-import { PEOPLE } from "@/features/portraits/constants/people.constants"
+import { isReadyMade } from "@/features/portraits/helpers/is-ready-made"
+import { needsWardrobe } from "@/features/portraits/helpers/needs-wardrobe"
 import { shareImagePath } from "@/features/portraits/helpers/share-image-path"
+import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -24,6 +26,10 @@ export const Route = createFileRoute("/{-$lang}/")({
   validateSearch: z.object({
     p: z.catch(z.optional(z.union([z.string(), z.number(), z.boolean()])), undefined)
   }),
+  // The drawing of a name is on the page from the start.
+  beforeLoad: async ({ search }) => {
+    if (needsWardrobe(search.p?.toString())) await loadWardrobe()
+  },
   head: ({ match }) => {
     // Without `p`: every portrait is the same page to a search engine.
     const url = localizedUrl("/", getLocale())
@@ -43,6 +49,8 @@ export const Route = createFileRoute("/{-$lang}/")({
 function Home() {
   const { p } = Route.useSearch()
   const portraitCode = p?.toString()
+  // Only while a page from the server comes alive: it waits as it is, instead of showing a ghost.
+  if (needsWardrobe(portraitCode)) use(loadWardrobe())
   const navigate = Route.useNavigate()
   const [copies, setCopies] = useState(0)
   const countCopy = () => setCopies((count) => count + 1)
@@ -64,7 +72,7 @@ function Home() {
           onPick={(code) =>
             void navigate({
               search: { p: code },
-              replace: PEOPLE.some((person) => person.code === portraitCode),
+              replace: isReadyMade(portraitCode),
               resetScroll: false
             })
           }

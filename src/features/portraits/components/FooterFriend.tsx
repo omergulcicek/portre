@@ -48,6 +48,7 @@ const STAR: Line = {
   face: { expression: "smile" }
 }
 const LINES = [GRUMBLE, STAR]
+const LINES_WITHOUT_REPO = [GRUMBLE]
 
 /**
  * The ghost of the logo looks over the top edge of the footer. A click makes it hop and say a line; the next one comes by
@@ -63,12 +64,13 @@ export function FooterFriend() {
   const [reading, setReading] = useState(false)
   const shownAt = useRef(0)
   const hoppedAt = useRef(-Infinity)
-  const { id, text, linger, face } = LINES[line] ?? GRUMBLE
+  const lines = siteConfig.repoPublic ? LINES : LINES_WITHOUT_REPO
+  const { id, text, linger, face } = lines[line] ?? GRUMBLE
   const alone = useMomentsAlone(frame, !open && !hovered, false)
   const { expression, look } = chooseFace(open ? face : null, hovered, alone)
   const readTime = readingTime(text())
   const time = readTime + linger
-  const last = line === LINES.length - 1
+  const last = line === lines.length - 1
 
   const hop = () => {
     const now = performance.now()
