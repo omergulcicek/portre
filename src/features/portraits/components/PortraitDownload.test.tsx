@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { PortraitDownload } from "@/features/portraits/components/PortraitDownload"
-import { DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
+import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
+import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 import * as m from "@/paraglide/messages.js"
 
 const png = new Blob(["png"], { type: "image/png" })
@@ -60,6 +61,16 @@ it("saves the portrait as portre.png, standing still and at full size", async ()
   expect(drawing).toContain('width="1024"')
   expect(drawing).not.toContain("portrait-blink")
   expect(screen.getByRole("status")).toBeEmptyDOMElement()
+})
+
+it("names the file of a ready-made portrait after the person", async () => {
+  await loadWardrobe()
+  const user = userEvent.setup()
+  render(<PortraitDownload portrait={decodePortrait("baris-manco")} fullBody={false} />)
+
+  await user.click(screen.getByRole("button", { name: m.studio_download() }))
+
+  await vi.waitFor(() => expect(saved).toEqual(["Barış Manço - portre.io.png"]))
 })
 
 it("saves the full body higher than wide, on its background", async () => {

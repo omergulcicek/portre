@@ -9,6 +9,7 @@ import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
 import { saveImage } from "@/features/portraits/helpers/save-image"
 import { svgToPng } from "@/features/portraits/helpers/svg-to-png"
+import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -23,6 +24,12 @@ type PortraitDownloadProps = {
 const SIZE = 1024
 /** Higher than the bust, so the face is not much smaller. */
 const FULL_BODY_SIZE = 1600
+
+/** Says who it is and where it comes from, when somebody finds it later or gets it from a friend. */
+function fileName(portrait: PortraitData | null) {
+  const name = portrait?.character && getWardrobe()?.names[portrait.character]
+  return name ? `${name} - portre.io.png` : "portre.png"
+}
 
 /** Drawn again away from the page: the one on the screen may be blinking or looking at the pointer. */
 async function drawPng(who: Pick<PortraitDownloadProps, "portrait" | "brand">, fullBody: boolean) {
@@ -45,7 +52,7 @@ export function PortraitDownload({ portrait, brand, fullBody }: PortraitDownload
   const download = async () => {
     setFailed(false)
     try {
-      await saveImage(await drawPng({ portrait, brand }, fullBody), "portre.png")
+      await saveImage(await drawPng({ portrait, brand }, fullBody), fileName(portrait))
     } catch (error) {
       reportError(error)
       setFailed(true)
