@@ -119,3 +119,9 @@ it("says where the drawing is from, once and only in a file of its own", () => {
   expect(portreSvg(code).split("<!-- Made with portre.io -->")).toHaveLength(2)
   expect(portreGroup(code)).not.toContain("portre.io")
 })
+
+it("writes only a number as the size", () => {
+  const withSize = (size: unknown) => portreSvg("brand", { size: size as number })
+  expect(withSize('1" onload="alert(1)')).toBe(portreSvg("brand"))
+  expect(withSize("64")).toBe(portreSvg("brand", { size: 64 }))
+})

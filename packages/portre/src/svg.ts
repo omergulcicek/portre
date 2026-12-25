@@ -36,7 +36,10 @@ const idOf = (code: string) => code || "nobody"
 const prefixFor = (code: string, kind: string) => `portre-${kind}-${code}-`
 
 export function portreSvg(code: string, options: SvgOptions = {}) {
-  const { size = DEFAULT_OPTIONS.size, fullBody = false, popOut = false, title } = options
+  const { fullBody = false, popOut = false, title } = options
+  // It is written into markup, and without types it can be any text, such as one from an address.
+  const asked = Number(options.size ?? DEFAULT_OPTIONS.size)
+  const size = asked > 0 && Number.isFinite(asked) ? asked : DEFAULT_OPTIONS.size
   const kind = fullBody ? "body" : popOut ? "out" : "bust"
   const { prefix = prefixFor(code, kind) } = options
   return drawStill({ id: idOf(code), title, popOut, fullBody }, prefix).replace(
