@@ -469,3 +469,20 @@ describe("after copying the ID", () => {
     expect(scroll).not.toHaveBeenCalled()
   })
 })
+
+it("shows the shoes from close up in a square, also under a long skirt", async () => {
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, bottoms: "longSkirt" })
+  renderWithProviders(<PortraitStudio code={code} onCodeChange={() => {}} />)
+
+  await user.click(screen.getByRole("tab", { name: "Body" }))
+  const shoes = await screen.findByRole("group", { name: "Shoes" })
+  const drawings = [...shoes.querySelectorAll("svg")]
+
+  expect(drawings).toHaveLength(5)
+  for (const drawing of drawings) {
+    const [, , width, height] = drawing.getAttribute("viewBox")?.split(" ") ?? []
+    expect(width).toBe(height)
+    expect(drawing.querySelector(".portrait-skirt")).toBeNull()
+  }
+})

@@ -3,6 +3,7 @@ import { useId } from "react"
 import { cn } from "cn"
 
 import { Portrait } from "@/features/portraits/components/Portrait"
+import { ShoesPreview } from "@/features/portraits/components/ShoesPreview"
 import { isCostume } from "@/features/portraits/constants/costumes.constants"
 import {
   OPTION_LABELS,
@@ -123,10 +124,14 @@ export function PartPicker({ part, portrait, chosen = true, onChange }: PartPick
                 <span
                   className={cn(
                     "block p-1 transition-shadow peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-4 peer-focus-visible:ring-ring peer-disabled:opacity-55 peer-disabled:grayscale",
-                    fullBody ? "rounded-2xl" : "rounded-portrait-1"
+                    fullBody && part !== "shoes" ? "rounded-2xl" : "rounded-portrait-1"
                   )}
                 >
-                  <Portrait portrait={preview} fullBody={fullBody} className="w-full" />
+                  {part === "shoes" ? (
+                    <ShoesPreview portrait={preview} className="w-full rounded-[22%]" />
+                  ) : (
+                    <Portrait portrait={preview} fullBody={fullBody} className="w-full" />
+                  )}
                 </span>
               )}
             </label>
