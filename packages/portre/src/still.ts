@@ -1,7 +1,7 @@
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
 import { needsWardrobe } from "@/features/portraits/helpers/needs-wardrobe"
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
-import type { PortreProps } from "@/features/portraits/types/portre.types"
+import type { PortreIdProps } from "@/features/portraits/types/portre.types"
 
 import { drawStill } from "./draw-still"
 
@@ -10,7 +10,7 @@ import { drawStill } from "./draw-still"
  * tag, so the live drawing in the shadow root takes its place. `key` has to be different for every
  * avatar on the page: unlike the live ones, these share their ids.
  */
-export function stillHtml(props: PortreProps, key: string) {
+export function stillHtml(props: PortreIdProps, key: string) {
   // The tag shows it as soon as its file is here. A server always has it.
   if (needsWardrobe(props.id)) return ""
   const size = Number(props.size ?? DEFAULT_OPTIONS.size)

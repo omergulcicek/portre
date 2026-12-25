@@ -18,7 +18,7 @@ export type PortreOptions = {
   animated: boolean
 }
 
-export type PortreProps = Partial<PortreOptions> & {
+export type PortreIdProps = Partial<PortreOptions> & {
   /** The portrait code, as in the address of a shared portrait. */
   id: string
   /**
@@ -27,3 +27,10 @@ export type PortreProps = Partial<PortreOptions> & {
    */
   title?: string
 }
+
+/** On its own it is somebody else every time. With a text or a number it is always the same one. */
+type Random = boolean | string | number
+
+/** What the npm package takes. An `id` goes first, and `random` is for who has none. */
+export type PortreProps = Omit<PortreIdProps, "id"> &
+  ({ id: string; random?: Random } | { id?: string; random: Random })

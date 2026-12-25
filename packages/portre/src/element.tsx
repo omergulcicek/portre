@@ -3,6 +3,7 @@ import type { Root } from "react-dom/client"
 
 import { Portre } from "@/features/portraits/components/Portre"
 import { needsWardrobe } from "@/features/portraits/helpers/needs-wardrobe"
+import { encodePortrait, randomPortrait } from "@/features/portraits/helpers/portrait-code"
 import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 
 import { ATTRIBUTES, readAttributes, TAG } from "./attributes"
@@ -30,6 +31,8 @@ class PortreAvatar extends Base {
 
   #root: Root | undefined
   #live = false
+  /** Whoever `random` picked stays until the page is loaded again. */
+  #anybody: string | undefined
 
   connectedCallback() {
     this.#live = true
@@ -49,7 +52,7 @@ class PortreAvatar extends Base {
 
   #draw() {
     if (!this.#live) return
-    const props = readAttributes(this)
+    const props = readAttributes(this, () => (this.#anybody ??= encodePortrait(randomPortrait())))
     // What the page shows until then stays: the drawing of the server, or the portrait before.
     if (needsWardrobe(props.id)) return void loadWardrobe().then(() => this.#draw())
     this.#root ??= this.#open()

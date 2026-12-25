@@ -14,9 +14,9 @@ import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import { warnUnknownCode } from "@/features/portraits/helpers/warn-unknown-code"
 import { useLivePortrait } from "@/features/portraits/hooks/use-live-portrait"
 import { useTricks } from "@/features/portraits/hooks/use-tricks"
-import type { PortreProps } from "@/features/portraits/types/portre.types"
+import type { PortreIdProps } from "@/features/portraits/types/portre.types"
 
-type LivePortreProps = PortreProps & {
+type LivePortreProps = PortreIdProps & {
   /** Only for this site: goes up by one every time the code is copied, and the portrait cheers. */
   copies?: number
 }

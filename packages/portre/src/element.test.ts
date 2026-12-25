@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
 import { DEFAULT_PORTRAIT, encodePortrait } from "@/features/portraits/helpers/portrait-code"
 import { optionTexts, portreCode } from "@/features/portraits/helpers/portre-code"
+import { seededId } from "@/features/portraits/helpers/seeded-id"
 
 import { readAttributes, SWITCHES, writeAttributes } from "./attributes"
 
@@ -60,6 +61,18 @@ describe("<portre-avatar>", () => {
     expect(inside(add(), ".portrait-float")).toBeNull()
   })
 
+  it("is somebody else every time with random, and stays that way on the page", () => {
+    const faces = Array.from({ length: 6 }, () => add({ code: "", random: "" }))
+    expect(new Set(faces.map((face) => inside(face, "svg")?.innerHTML)).size).toBeGreaterThan(1)
+
+    const [first] = faces
+    const colors = () =>
+      [...(first?.shadowRoot?.querySelectorAll("path") ?? [])].map((path) => path.outerHTML).join()
+    const before = colors()
+    act(() => first?.setAttribute("size", "64"))
+    expect(colors()).toBe(before)
+  })
+
   it("shares one stylesheet", () => {
     const [first, second] = [add(), add()].map(({ shadowRoot }) => shadowRoot?.adoptedStyleSheets)
 
@@ -110,11 +123,19 @@ describe("the attributes", () => {
   const read = (attributes: Record<string, string>) => {
     const element = document.createElement("div")
     for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
-    return readAttributes(element)
+    return readAttributes(element, () => "anybody")
   }
 
   it("leave the defaults of the site", () => {
     expect(read({ code })).toEqual({ ...DEFAULT_OPTIONS, id: code, title: undefined })
+  })
+
+  it("find the code for random, unless there is one", () => {
+    expect(read({ random: "1" }).id).toBe(seededId("1"))
+    expect(read({ random: "1", code }).id).toBe(code)
+    expect(read({ random: "1", code: "" }).id).toBe(seededId("1"))
+    expect(read({ random: "false" }).id).toBe("")
+    expect(["", "true"].map((random) => read({ random }).id)).toEqual(["anybody", "anybody"])
   })
 
   it("turn things off with false, and on with anything else", () => {
@@ -156,7 +177,7 @@ describe("the attributes", () => {
       box.innerHTML = portreCode(code, optionTexts(options, "html"), "html")
       const avatar = box.querySelector("portre-avatar")
 
-      expect(avatar && readAttributes(avatar)).toMatchObject({ id: code, ...options })
+      expect(avatar && readAttributes(avatar, () => "")).toMatchObject({ id: code, ...options })
     }
   })
 })

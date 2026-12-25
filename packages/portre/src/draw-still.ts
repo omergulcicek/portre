@@ -7,11 +7,11 @@ import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
 import { decodePortrait } from "@/features/portraits/helpers/portrait-code"
 import { portraitTitle } from "@/features/portraits/helpers/portrait-title"
-import type { PortreProps } from "@/features/portraits/types/portre.types"
+import type { PortreIdProps } from "@/features/portraits/types/portre.types"
 
 /** One drawing as text, `bare` without its background. The prefix keeps its ids apart from every other drawing on the page. */
 export function drawStill(
-  { id, title, popOut, fullBody, bare }: PortreProps & { bare?: boolean },
+  { id, title, popOut, fullBody, bare }: PortreIdProps & { bare?: boolean },
   prefix: string
 ) {
   const svg = renderToStaticMarkup(

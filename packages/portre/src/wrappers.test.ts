@@ -48,6 +48,18 @@ describe.each(Object.entries(FRAMEWORKS))("Portre for %s", (_, show) => {
     expect(avatar?.shadowRoot?.querySelector("button")).toHaveAccessibleName("Ada")
   })
 
+  it("takes random instead of an id", async () => {
+    const { container, update } = show({ random: 1 })
+    const avatar = container.querySelector("portre-avatar")
+    expect(avatar).toHaveAttribute("random", "1")
+    expect(avatar).not.toHaveAttribute("code")
+
+    await update({ random: true })
+    expect(avatar).toHaveAttribute("random", "")
+    await update({ id, random: false })
+    expect(avatar).not.toHaveAttribute("random")
+  })
+
   it("names a ready-made portrait in full, unless the title is empty", async () => {
     const { container, update } = show({ id: "einstein" })
     const avatar = container.querySelector("portre-avatar")

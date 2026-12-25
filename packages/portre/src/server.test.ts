@@ -53,6 +53,12 @@ describe.each(Object.entries(FRAMEWORKS))("Portre for %s on a server", (_, rende
     expect(drawing(ghost)).not.toBe(drawing(portrait))
   })
 
+  it("sends the face of a random text, and leaves the one that always changes to the browser", async () => {
+    expect(await render({ random: "1" })).toContain("<svg")
+    expect(await render({ random: "1" })).toBe(await render({ random: 1 }))
+    expect(await render({ random: true })).not.toContain("<svg")
+  })
+
   it("gives every avatar its own ids", async () => {
     const html = await render({ id }, { id })
 

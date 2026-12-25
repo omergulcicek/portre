@@ -3,6 +3,7 @@ import { computed, defineComponent, h, useId as nextId } from "vue"
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
 
 import { TAG, writeAttributes } from "./attributes"
+import { codeFor, randomAttribute } from "./random"
 import { boxStyle, stillHtml } from "./still"
 
 import "./element"
@@ -13,7 +14,9 @@ const toggle = (value: boolean) => ({ type: Boolean, default: value })
 export const Portre = defineComponent({
   name: "Portre",
   props: {
-    id: { type: String, required: true },
+    id: String,
+    // First a boolean, so that the name alone is one.
+    random: { type: [Boolean, String, Number], default: undefined },
     title: String,
     size: { type: Number, default: DEFAULT_OPTIONS.size },
     popOut: toggle(DEFAULT_OPTIONS.popOut),
@@ -25,7 +28,10 @@ export const Portre = defineComponent({
   },
   setup(props) {
     const key = nextId()
-    const still = computed(() => stillHtml(props, key))
+    const still = computed(() => {
+      const id = codeFor(props.id, randomAttribute(props.random))
+      return id === undefined ? "" : stillHtml({ ...props, id }, key)
+    })
     return () =>
       h(TAG, {
         ...writeAttributes(props),

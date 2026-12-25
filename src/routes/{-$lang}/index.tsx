@@ -11,6 +11,7 @@ import { hreflangLinks, localizedUrl } from "@/helpers/localized-url"
 import { Pending } from "@/components/shared/Pending"
 import { PortraitPeople } from "@/features/portraits/components/PortraitPeople"
 import { PortraitPlaces } from "@/features/portraits/components/PortraitPlaces"
+import { PortraitRandom } from "@/features/portraits/components/PortraitRandom"
 import { PortraitSnippet } from "@/features/portraits/components/PortraitSnippet"
 import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
 import { isReadyMade } from "@/features/portraits/helpers/is-ready-made"
@@ -79,6 +80,7 @@ function Home() {
       {siteConfig.showSnippet && (
         <PortraitSnippet code={portraitCode} copies={copies} onCopy={countCopy} />
       )}
+      {siteConfig.showSnippet && <PortraitRandom />}
       <PortraitPlaces code={portraitCode} />
     </>
   )

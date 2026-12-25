@@ -9,7 +9,7 @@ import { WARDROBE } from "@/features/portraits/constants/wardrobe.constants"
 import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
 import { provideWardrobe } from "@/features/portraits/helpers/wardrobe"
-import type { PortreProps } from "@/features/portraits/types/portre.types"
+import type { PortreIdProps } from "@/features/portraits/types/portre.types"
 
 import { drawStill } from "./draw-still"
 
@@ -17,7 +17,7 @@ type Options = {
   prefix?: string
 }
 
-type SvgOptions = Options & Pick<PortreProps, "size" | "fullBody" | "popOut" | "title">
+type SvgOptions = Options & Pick<PortreIdProps, "size" | "fullBody" | "popOut" | "title">
 
 /** Nobody sees it, but whoever opens the file finds out where it is from. */
 const CREDIT = "<!-- Made with portre.io -->"

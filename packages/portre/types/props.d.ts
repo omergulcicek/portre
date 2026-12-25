@@ -1,6 +1,7 @@
-export type PortreProps = {
-  /** The portrait code, as in the address of a shared portrait. */
-  id: string
+/** On its own it is somebody else every time. With a text or a number it is always the same one. */
+type Random = boolean | string | number
+
+type Options = {
   /**
    * The name for screen readers. A ready-made portrait has its full name by default, and any other is
    * decorative without it. An empty text makes every portrait decorative.
@@ -22,10 +23,27 @@ export type PortreProps = {
   animated?: boolean
 }
 
+/** An `id` goes first, and `random` is for who has none. */
+export type PortreProps = Options &
+  (
+    | {
+        /** The portrait code, as in the address of a shared portrait. */
+        id: string
+        random?: Random
+      }
+    | {
+        id?: string
+        /** Somebody else every time. With a text or a number it is the same one for everybody. */
+        random: Random
+      }
+  )
+
 /** The attributes of `<portre-avatar>`. What is on by default is turned off with "false". */
 export type PortreAvatarAttributes = {
-  /** The portrait code, as in the address of a shared portrait. */
-  code: string
+  /** The portrait code, as in the address of a shared portrait. It goes before `random`. */
+  code?: string
+  /** On its own it is somebody else every time. With a text or a number it is always the same one. */
+  random?: Random
   /**
    * The name for screen readers. A ready-made portrait has its full name by default, and any other is
    * decorative without it. An empty text makes every portrait decorative.
