@@ -1,0 +1,209 @@
+/* The shop of ArastaShopExample.tsx, with the movements of the Arasta repo (town.css there). Everything
+   follows `data-open`, which is there while the shop is on the screen: away from it nothing moves. */
+.shop-owner {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.86);
+  transform-origin: 50% 96%;
+  transition:
+    transform 0.45s ease-in,
+    opacity 0.15s 0.3s,
+    visibility 0s 0.45s;
+}
+
+.shop-door {
+  transform-origin: 122px 0;
+  transition: transform 0.35s ease-in-out 0.45s;
+}
+
+.shop-cat,
+.shop-cat-tail,
+.shop-cat-eyes,
+.shop-drip,
+.shop-steam {
+  transform-box: fill-box;
+}
+
+.shop-cat {
+  transform-origin: 50% 100%;
+}
+
+.shop-cat-tail {
+  transform-origin: 0 100%;
+}
+
+.shop-cat-eyes {
+  transform-origin: center;
+}
+
+/* The door opens, then the owner comes out. On the way back the owner goes first. */
+.shop[data-open] {
+  & .shop-door {
+    transform: scaleX(0.14);
+    transition-delay: 0.5s;
+  }
+
+  & .shop-owner {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(9%);
+    transition:
+      transform 0.55s ease-out 0.95s,
+      opacity 0.15s 0.85s,
+      visibility 0s 0.85s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-door,
+  .shop-owner {
+    transition: none !important;
+  }
+
+  .shop[data-open] .portrait-arm-right {
+    transform: rotate(-130deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop[data-open] {
+    & [class^="portrait-leg"] {
+      animation: shop-walk 0.14s ease-in-out 0.95s 4 alternate;
+    }
+
+    & .portrait-leg-right {
+      animation-delay: 1.09s;
+    }
+
+    /* Waves on arrival, and again now and then. */
+    & .portrait-arm-right {
+      animation: shop-wave 9s ease-in-out 1.5s infinite;
+    }
+
+    & .shop-cloud {
+      animation: shop-drift 13s ease-in-out infinite alternate;
+    }
+
+    & .shop-cat-tail {
+      animation: shop-wag 1.6s ease-in-out infinite alternate;
+    }
+
+    & .shop-cat-eyes {
+      animation: shop-blink 4.8s linear infinite;
+    }
+
+    & .shop-cat:hover {
+      animation: shop-hop 0.45s ease-out;
+    }
+
+    & .shop-drip {
+      animation: shop-drip 1.8s ease-in infinite;
+    }
+
+    & .shop-steam {
+      animation: shop-steam 3.6s ease-in-out infinite;
+    }
+
+    & .shop-steam + .shop-steam {
+      animation-delay: -1.2s;
+    }
+  }
+}
+
+@keyframes shop-walk {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes shop-wave {
+  0%,
+  31%,
+  100% {
+    transform: none;
+  }
+
+  4%,
+  12%,
+  20%,
+  27% {
+    transform: rotate(-146deg);
+  }
+
+  8%,
+  16%,
+  24% {
+    transform: rotate(-114deg);
+  }
+}
+
+@keyframes shop-drift {
+  from {
+    transform: translateX(-12%);
+  }
+
+  to {
+    transform: translateX(28%);
+  }
+}
+
+@keyframes shop-wag {
+  from {
+    transform: rotate(-7deg);
+  }
+
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes shop-blink {
+  0%,
+  95.5%,
+  100% {
+    transform: none;
+  }
+
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes shop-hop {
+  40% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes shop-drip {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  70%,
+  to {
+    opacity: 1;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes shop-steam {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  40% {
+    opacity: 0.9;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
