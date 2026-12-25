@@ -127,6 +127,57 @@ export function PortraitHeadwear({ headwear, color, fit, cheeks }: PortraitHeadw
           />
         </g>
       )
+    case "flatCap":
+      return (
+        <g>
+          <path
+            d={fitHat(
+              "M101 149C80 130 86 106 122 90C168 70 236 68 280 87C314 101 322 128 299 149C240 126 160 126 101 149Z",
+              fit
+            )}
+            fill={base}
+            {...line}
+          />
+          <path
+            d={fitHat("M108 125C114 110 134 99 164 94M292 125C286 110 266 99 236 93", fit)}
+            {...fold}
+          />
+          <path
+            d={fitHat(
+              "M130 126C166 108 234 108 270 126C284 140 282 152 268 149C226 137 174 137 132 149C118 152 116 140 130 126Z",
+              fit
+            )}
+            fill={shade}
+            {...line}
+          />
+        </g>
+      )
+    case "bucket":
+      return (
+        <g>
+          <path
+            d={fitHat(
+              "M113 116L124 60Q127 47 142 45C180 40 220 40 258 45Q273 47 276 60L287 116Z",
+              fit
+            )}
+            fill={base}
+            {...line}
+          />
+          <path
+            d={fitHat(
+              "M114 104C166 90 234 90 286 104C302 118 316 136 325 153Q329 165 316 161C240 137 160 137 84 161Q71 165 75 153C84 136 98 118 114 104Z",
+              fit
+            )}
+            fill={base}
+            {...line}
+          />
+          <path
+            d={fitHat("M107 122C166 105 234 105 293 122M97 139C164 119 236 119 303 139", fit)}
+            {...fold}
+            strokeWidth="4"
+          />
+        </g>
+      )
     case "bonnet":
       return (
         <g>

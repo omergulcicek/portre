@@ -1,5 +1,7 @@
 import { useId } from "react"
 
+import { cn } from "cn"
+
 import { Portrait } from "@/features/portraits/components/Portrait"
 import {
   OPTION_LABELS,
@@ -9,14 +11,16 @@ import {
 import {
   ACCESSORY_COLORS,
   BACKGROUND_COLORS,
+  BOTTOMS_COLORS,
   CLOTHES_COLORS,
   EYE_COLORS,
   HAIR_COLORS,
   HEADWEAR_COLORS,
-  HEADWEAR_OWN_COLORS,
+  ownColor,
+  SHOES_COLORS,
   SKIN_TONES
 } from "@/features/portraits/constants/palette.constants"
-import { PARTS } from "@/features/portraits/constants/parts.constants"
+import { BODY_PARTS, PARTS } from "@/features/portraits/constants/parts.constants"
 import { isHidden } from "@/features/portraits/helpers/is-hidden"
 import { whyUnavailable } from "@/features/portraits/helpers/why-unavailable"
 import type { PartName, Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
@@ -39,7 +43,9 @@ const SWATCHES: Partial<Record<PartName, Record<string, string>>> = {
   hairColor: HAIR_COLORS,
   eyeColor: EYE_COLORS,
   clothesColor: CLOTHES_COLORS,
-  background: BACKGROUND_COLORS
+  background: BACKGROUND_COLORS,
+  bottomsColor: baseTones(BOTTOMS_COLORS),
+  shoesColor: baseTones(SHOES_COLORS)
 }
 
 /**
@@ -49,6 +55,7 @@ const SWATCHES: Partial<Record<PartName, Record<string, string>>> = {
 export function PartPicker({ part, portrait, chosen = true, onChange }: PartPickerProps) {
   const name = useId()
   const swatches = SWATCHES[part]
+  const fullBody = (BODY_PARTS as readonly PartName[]).includes(part)
   const labels: Record<string, () => string> = OPTION_LABELS[part]
   const options = PARTS[part].map((option) => ({
     option,
@@ -60,19 +67,25 @@ export function PartPicker({ part, portrait, chosen = true, onChange }: PartPick
       <legend className="mb-2 text-sm font-medium group-disabled:opacity-60">
         {PART_LABELS[part]()}
       </legend>
-      <div className="flex flex-wrap gap-2">
+      {/* Five faces in a row, or all colors of a part, at every width: they shrink before they wrap. */}
+      <div
+        className={cn(
+          "grid gap-2",
+          swatches && "max-sm:gap-1.5",
+          swatches && options.length > 8 && "grid-cols-[repeat(9,minmax(0,2.5rem))]",
+          swatches && options.length <= 8 && "grid-cols-[repeat(8,minmax(0,2.5rem))]",
+          !swatches &&
+            "grid-cols-[repeat(5,minmax(0,4.5rem))] max-sm:gap-1 lg:grid-cols-[repeat(5,minmax(0,5rem))]"
+        )}
+      >
         {options.map(({ option, reason }) => {
           // A hairstyle takes off headwear that would cover it, and its preview shows that. Disabled
-          // options show themselves without the headwear too, or they would all look the same.
+          // options show themselves without the headwear or the overalls too, or they would all look the same.
           const hidden = isHidden(part, { ...portrait, [part]: option })
-          const ownColor =
-            part === "headwear" && option !== portrait.headwear
-              ? HEADWEAR_OWN_COLORS[option]
-              : undefined
           const preview = {
             ...portrait,
-            ...(ownColor && { headwearColor: ownColor }),
-            ...(hidden && { headwear: "none" as const }),
+            ...(option !== portrait[part] && ownColor(part, option)),
+            ...(hidden && (fullBody ? { clothes: "tee" as const } : { headwear: "none" as const })),
             [part]: option
           }
           return (
@@ -96,11 +109,16 @@ export function PartPicker({ part, portrait, chosen = true, onChange }: PartPick
               {swatches ? (
                 <span
                   style={{ backgroundColor: swatches[option] }}
-                  className="block size-10 rounded-full border ring-offset-2 ring-offset-background transition-shadow peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-4 peer-focus-visible:ring-ring peer-disabled:opacity-55 peer-disabled:grayscale"
+                  className="block aspect-square rounded-full border ring-offset-2 ring-offset-background transition-shadow peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-4 peer-focus-visible:ring-ring peer-disabled:opacity-55 peer-disabled:grayscale"
                 />
               ) : (
-                <span className="block rounded-portrait-1 p-1 transition-shadow peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-4 peer-focus-visible:ring-ring peer-disabled:opacity-55 peer-disabled:grayscale">
-                  <Portrait portrait={preview} className="size-16 lg:size-18" />
+                <span
+                  className={cn(
+                    "block p-1 transition-shadow peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-4 peer-focus-visible:ring-ring peer-disabled:opacity-55 peer-disabled:grayscale",
+                    fullBody ? "rounded-2xl" : "rounded-portrait-1"
+                  )}
+                >
+                  <Portrait portrait={preview} fullBody={fullBody} className="w-full" />
                 </span>
               )}
             </label>

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { PortraitDownload } from "@/features/portraits/components/PortraitDownload"
 import { DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
@@ -50,7 +50,7 @@ afterEach(() => {
 
 it("saves the portrait as portre.png, standing still and at full size", async () => {
   const user = userEvent.setup()
-  render(<PortraitDownload portrait={DEFAULT_PORTRAIT} />)
+  render(<PortraitDownload portrait={DEFAULT_PORTRAIT} fullBody={false} />)
 
   await user.click(screen.getByRole("button", { name: m.studio_download() }))
 
@@ -62,9 +62,22 @@ it("saves the portrait as portre.png, standing still and at full size", async ()
   expect(screen.getByRole("status")).toBeEmptyDOMElement()
 })
 
+it("saves the full body higher than wide, on its background", async () => {
+  const user = userEvent.setup()
+  render(<PortraitDownload portrait={DEFAULT_PORTRAIT} fullBody />)
+
+  await user.click(screen.getByRole("button", { name: m.studio_download() }))
+
+  await vi.waitFor(() => expect(saved).toEqual(["portre.png"]))
+  const drawing = decodeURIComponent(sources[0] ?? "")
+  expect(drawing).toContain('width="960" height="1600"')
+  expect(drawing).toContain("portrait-leg-left")
+  expect(drawing).toContain('width="360"')
+})
+
 it("says so when it fails, and takes the message back when it works", async () => {
   const user = userEvent.setup()
-  render(<PortraitDownload portrait={DEFAULT_PORTRAIT} />)
+  render(<PortraitDownload portrait={DEFAULT_PORTRAIT} fullBody={false} />)
   const button = screen.getByRole("button", { name: m.studio_download() })
 
   readable = false
@@ -80,7 +93,7 @@ it("says so when it fails, and takes the message back when it works", async () =
 
 it("saves the ghost too, with its eyes inside their outline", async () => {
   const user = userEvent.setup()
-  render(<PortraitDownload portrait={null} />)
+  render(<PortraitDownload portrait={null} fullBody={false} />)
 
   await user.click(screen.getByRole("button", { name: m.studio_download() }))
 
@@ -88,4 +101,59 @@ it("saves the ghost too, with its eyes inside their outline", async () => {
   const drawing = decodeURIComponent(sources[0] ?? "")
   expect(drawing).toMatch(/clip-path="url\(#[^"]*-eye-166\)"/)
   expect(drawing).not.toContain("portrait-float")
+})
+
+describe("on a phone", () => {
+  const share = vi.fn<(data: ShareData) => Promise<void>>()
+
+  beforeEach(() => {
+    share.mockReset().mockResolvedValue()
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }))
+    Object.assign(navigator, { share, canShare: () => true })
+    return () => {
+      Reflect.deleteProperty(navigator, "share")
+      Reflect.deleteProperty(navigator, "canShare")
+    }
+  })
+
+  const press = async () => {
+    const user = userEvent.setup()
+    render(<PortraitDownload portrait={DEFAULT_PORTRAIT} fullBody={false} />)
+    await user.click(screen.getByRole("button", { name: m.studio_download() }))
+    await vi.waitFor(() => expect(share).toHaveBeenCalledOnce())
+  }
+
+  it("opens the share sheet with nothing but the image, so it can go to the photos", async () => {
+    await press()
+
+    const data = share.mock.calls[0]?.[0]
+    expect(Object.keys(data ?? {})).toEqual(["files"])
+    expect(data?.files?.[0]).toMatchObject({ name: "portre.png", type: "image/png" })
+    expect(saved).toEqual([])
+  })
+
+  it("does nothing more when the sheet is closed", async () => {
+    share.mockRejectedValue(new DOMException("Closed", "AbortError"))
+    await press()
+
+    expect(saved).toEqual([])
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+  })
+
+  it("downloads the image when the sheet does not open", async () => {
+    share.mockRejectedValue(new DOMException("Too late", "NotAllowedError"))
+    await press()
+
+    await vi.waitFor(() => expect(saved).toEqual(["portre.png"]))
+  })
+
+  it("downloads the image when the browser cannot share files", async () => {
+    Object.assign(navigator, { canShare: () => false })
+    const user = userEvent.setup()
+    render(<PortraitDownload portrait={DEFAULT_PORTRAIT} fullBody={false} />)
+    await user.click(screen.getByRole("button", { name: m.studio_download() }))
+
+    await vi.waitFor(() => expect(saved).toEqual(["portre.png"]))
+    expect(share).not.toHaveBeenCalled()
+  })
 })

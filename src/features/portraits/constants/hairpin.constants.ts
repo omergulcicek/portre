@@ -21,3 +21,23 @@ export const HAIRPIN_SPOTS: Record<Portrait["hair"], HairpinSpot | null> = {
   extraLong: [251, 107, 44],
   sideSwept: [252, 108, 40]
 }
+
+/** Where a crown sits: a little back from the hairline, or on the skull without hair, and how far it leans, in degrees. */
+export const CROWN_SPOTS: Record<Portrait["hair"], HairpinSpot> = {
+  bald: [200, 96, 0],
+  buzz: [200, 94, 0],
+  short: [200, 75, 0],
+  spiky: [200, 86, 0],
+  curly: [200, 84, 0],
+  afro: [200, 84, 0],
+  bob: [200, 77, 0],
+  bun: [200, 88, 0],
+  // Moves away from the hair tie.
+  ponytail: [212, 82, 5],
+  lowPonytail: [200, 92, 0],
+  braids: [200, 86, 0],
+  long: [200, 77, 0],
+  wavy: [200, 76, 0],
+  extraLong: [200, 76, 0],
+  sideSwept: [200, 91, 0]
+}

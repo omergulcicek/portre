@@ -38,6 +38,9 @@ export function whyUnavailable(part: PartName, portrait: Portrait): UnavailableR
       // A hat over the hair is the first thing to take off.
       if (portrait.headwear === "none" && isHidden(part, portrait)) return "shortHair"
       return isHidden(part, portrait) ? covered : undefined
+    case "bottoms":
+    case "bottomsColor":
+      return isHidden(part, portrait) ? "overalls" : undefined
     default:
       return isHidden(part, portrait) ? covered : undefined
   }

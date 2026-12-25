@@ -53,19 +53,34 @@ it("opens the picked portrait in the studio, with its options selected in the ta
   renderWithProviders(<Page />)
   expect(option("Face", "Round")).toBeChecked()
 
-  await user.click(screen.getByRole("button", { name: "Merve" }))
+  await user.click(screen.getByRole("radio", { name: "Merve" }))
 
   expect(option("Face", "Oval")).toBeChecked()
-  expect(screen.getByRole("button", { name: "Merve" })).toHaveAttribute("aria-pressed", "true")
-  expect(screen.getByRole("button", { name: "Ömer" })).toHaveAttribute("aria-pressed", "false")
+  expect(screen.getByRole("radio", { name: "Merve" })).toBeChecked()
+  expect(screen.getByRole("radio", { name: "Ömer" })).not.toBeChecked()
 
   await user.click(screen.getByRole("tab", { name: "Hair" }))
   await screen.findByRole("group", { name: "Hair" })
   expect(option("Hair", "Wavy")).toBeChecked()
 })
 
+it("goes to the next and the previous person with the arrow keys", async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<Page />)
+  const person = (name: string) => screen.getByRole("radio", { name })
+
+  await user.click(person("Asya"))
+  await user.keyboard("{ArrowRight}")
+  expect(person("Merve")).toBeChecked()
+  expect(option("Face", "Oval")).toBeChecked()
+
+  await user.keyboard("{ArrowLeft}{ArrowLeft}")
+  expect(person("Ömer")).toBeChecked()
+  expect(person("Ömer")).toHaveFocus()
+})
+
 it("marks nobody while the ghost shows", () => {
   renderWithProviders(<PortraitPeople code="nobody-here" onPick={() => {}} />)
 
-  expect(screen.queryByRole("button", { pressed: true })).not.toBeInTheDocument()
+  expect(screen.queryByRole("radio", { checked: true })).not.toBeInTheDocument()
 })

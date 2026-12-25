@@ -2,8 +2,8 @@ import { TORSO } from "@/features/portraits/constants/drawing.constants"
 import {
   CLOTHES_COLORS,
   clothesDetail,
-  INK,
-  sweaterPattern
+  clothesPattern,
+  INK
 } from "@/features/portraits/constants/palette.constants"
 import type { Portrait } from "@/features/portraits/types/portrait.types"
 
@@ -30,7 +30,7 @@ export function PortraitSweater({ color, clipId }: PortraitSweaterProps) {
         d={ZIGZAG}
         clipPath={`url(#${clipId})`}
         fill="none"
-        stroke={sweaterPattern(color)}
+        stroke={clothesPattern(color)}
         strokeWidth="5"
         strokeLinejoin="round"
       />

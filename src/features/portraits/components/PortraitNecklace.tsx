@@ -47,6 +47,7 @@ const SHIRT: Falls = {
 
 const FALLS: Record<Portrait["clothes"], Falls> = {
   tee: OPEN,
+  striped: OPEN,
   sweater: OPEN,
   // Above the bib.
   overalls: {
@@ -69,6 +70,15 @@ const FALLS: Record<Portrait["clothes"], Falls> = {
   },
   shirt: SHIRT,
   varsity: SHIRT,
+  // Closed higher, for the tie.
+  suit: {
+    ...COLLARED,
+    chain: { width: 34, top: 292, bottom: 318, pull: 0 },
+    pearls: { width: 34, top: 290, bottom: 316, pull: 0 },
+    pendant: { width: 34, top: 288, bottom: 312, pull: 0.3 },
+    upper: { width: 34, top: 284, bottom: 303, pull: 0 },
+    lower: { width: 34, top: 290, bottom: 314, pull: 0 }
+  },
   // Over the fabric, from under the folded collar.
   turtleneck: {
     chain: { width: 46, top: 326, bottom: 361, pull: 0 },

@@ -1,26 +1,28 @@
 import type { Frame } from "@/features/portraits/constants/frames.constants"
 
 /** Far enough outside for any hair in any jump. */
-const OUTSIDE = { left: -100, right: 500, top: -100 }
+const OUTSIDE = { left: -300, right: 700, top: -300 }
 
 const mix = (from: number, to: number, progress: number) => from + (to - from) * progress
 
 /** Halfway between two frames the background is halfway too, and so is the opening for the hair. */
-export function mixFrames(from: Frame, to: Frame, progress: number): Frame {
-  const at = (key: keyof Frame) => mix(from[key], to[key], progress)
-  return {
-    viewX: at("viewX"),
-    viewY: at("viewY"),
-    viewWidth: at("viewWidth"),
-    viewHeight: at("viewHeight"),
-    x: at("x"),
-    y: at("y"),
-    width: at("width"),
-    height: at("height"),
-    radius: at("radius"),
-    open: at("open")
+export function mixFrames(from: Frame, to: Frame, progress: number) {
+  const frame = { ...to }
+  for (const key of Object.keys(to) as (keyof Frame)[]) {
+    frame[key] = mix(from[key], to[key], progress)
   }
+  return frame
 }
+
+/** What the background is drawn as. Behind the closed square it is larger, so no light edge shows. */
+export function groundOf({ x, y, width, height, radius, open, body }: Frame) {
+  return open || body
+    ? { x, y, width, height, rx: radius }
+    : { x: 0, y: 0, width: 400, height: 400, rx: 0 }
+}
+
+export const viewOf = ({ viewX, viewY, viewWidth, viewHeight }: Frame) =>
+  `${viewX} ${viewY} ${viewWidth} ${viewHeight}`
 
 /** The area where the character shows: only the lower corners cut it once the frame is open. */
 export function openEdge({ x, y, width, height, radius, open }: Frame) {

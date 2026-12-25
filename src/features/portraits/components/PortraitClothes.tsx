@@ -1,4 +1,6 @@
 import { PortraitOveralls } from "@/features/portraits/components/PortraitOveralls"
+import { PortraitStripes } from "@/features/portraits/components/PortraitStripes"
+import { PortraitSuit } from "@/features/portraits/components/PortraitSuit"
 import { PortraitSweater } from "@/features/portraits/components/PortraitSweater"
 import { PortraitVarsity } from "@/features/portraits/components/PortraitVarsity"
 import { SIDES, TORSO } from "@/features/portraits/constants/drawing.constants"
@@ -66,16 +68,25 @@ export function PortraitClothes({ clothes, color, skin, clipId, layer }: Portrai
   }
 
   if (layer === "body") {
+    const patterned = clothes === "sweater" || clothes === "striped"
+    const top = OVER_A_TOP.includes(clothes) ? innerTop(color) : fill
+    // The shirt of a suit is always white, even under a white jacket.
+    const bodyFill = clothes === "suit" ? CLOTHES_COLORS.white : top
+
     return (
       <>
-        <path d={TORSO} fill={OVER_A_TOP.includes(clothes) ? innerTop(color) : fill} />
-        {clothes !== "sweater" && <path d={TORSO} fill="none" {...line} />}
-        {clothes === "sweater" && (
+        <path d={TORSO} fill={bodyFill} />
+        {!patterned && <path d={TORSO} fill="none" {...line} />}
+        {patterned && (
           <>
             <clipPath id={clipId}>
               <path d={TORSO} />
             </clipPath>
-            <PortraitSweater color={color} clipId={clipId} />
+            {clothes === "sweater" ? (
+              <PortraitSweater color={color} clipId={clipId} />
+            ) : (
+              <PortraitStripes color={color} clipId={clipId} />
+            )}
           </>
         )}
         {clothes === "overalls" && <PortraitOveralls color={color} />}
@@ -85,6 +96,7 @@ export function PortraitClothes({ clothes, color, skin, clipId, layer }: Portrai
 
   return (
     <>
+      {clothes === "suit" && <PortraitSuit color={color} />}
       {clothes === "varsity" && <PortraitVarsity color={color} />}
       {clothes === "shirt" && (
         <>

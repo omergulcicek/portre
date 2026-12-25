@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { BODY_PARTS } from "@/features/portraits/constants/parts.constants"
 import {
   decodePortrait,
   DEFAULT_PORTRAIT,
@@ -27,16 +28,16 @@ describe("portrait code", () => {
     "a",
     "a01zz11000405200020",
     "b0121110004052000200",
-    "a012111000405200020",
-    "a012111000405200020z",
-    "a0121110004052000200-",
+    "a012111000405600020",
+    "a012111000405600020z",
+    "a0121110004056000200-",
     "A0121110004052000200"
   ])("finds nobody for %s", (code) => {
     expect(decodePortrait(code)).toBeNull()
   })
 
   it("opens a longer code from a newer version, without the parts it does not know", () => {
-    expect(decodePortrait("a012111000405200020000zz9")).toEqual(DEFAULT_PORTRAIT)
+    expect(decodePortrait("a012111000405600020000000000zz9")).toEqual(DEFAULT_PORTRAIT)
   })
 
   it("opens a code from before the mouths as it was, and writes it the same", () => {
@@ -54,13 +55,30 @@ describe("portrait code", () => {
   it("only makes a code longer for a mouth that was chosen", () => {
     const code = (changes: object) => encodePortrait({ ...DEFAULT_PORTRAIT, ...changes })
 
-    expect(code({ mouth: "grin" })).toBe("a01211100040520002003")
-    expect(decodePortrait("a01211100040520002003")).toEqual({ ...DEFAULT_PORTRAIT, mouth: "grin" })
-    expect(decodePortrait("a0121110004052000200z")).toBeNull()
+    expect(code({ mouth: "grin" })).toBe("a01211100040560002003")
+    expect(decodePortrait("a01211100040560002003")).toEqual({ ...DEFAULT_PORTRAIT, mouth: "grin" })
+    expect(decodePortrait("a0121110004056000200z")).toBeNull()
+  })
+
+  it("only makes a code longer for a body that was chosen", () => {
+    const code = (changes: object) => encodePortrait({ ...DEFAULT_PORTRAIT, ...changes })
+
+    expect(encodePortrait(DEFAULT_PORTRAIT)).toHaveLength(20)
+    expect(code({ height: "tall" })).toBe("a012111000405600020002")
+    expect(code({ shoesColor: "black" })).toBe("a01211100040560002000000007")
+    expect(decodePortrait("a01211100040560002000000007")).toMatchObject({ shoesColor: "black" })
+  })
+
+  it("leaves the body alone when it shuffles, so the code stays short", () => {
+    for (let index = 0; index < 50; index++) {
+      const portrait = randomPortrait()
+      expect(encodePortrait(portrait).length).toBeLessThanOrEqual(21)
+      for (const part of BODY_PARTS) expect(portrait[part]).toBe(DEFAULT_PORTRAIT[part])
+    }
   })
 
   it("stores every part in one character", () => {
-    expect(encodePortrait(DEFAULT_PORTRAIT)).toBe("a0121110004052000200")
+    expect(encodePortrait(DEFAULT_PORTRAIT)).toBe("a0121110004056000200")
     expect(decodePortrait("a00a0110141552000222")).toMatchObject({
       hair: "braids",
       beard: "stubble",
@@ -73,33 +91,33 @@ describe("portrait code", () => {
   })
 
   it("reads an option from its place in the stored list", () => {
-    expect(decodePortrait("a0121110000052000200")).toEqual({
+    expect(decodePortrait("a0121110000056000200")).toEqual({
       ...DEFAULT_PORTRAIT,
       clothes: "sleeveless"
     })
-    expect(decodePortrait("a01c1110004052000200")).toEqual({ ...DEFAULT_PORTRAIT, hair: "wavy" })
-    expect(decodePortrait("a0191110004052000200")).toEqual({
+    expect(decodePortrait("a01c1110004056000200")).toEqual({ ...DEFAULT_PORTRAIT, hair: "wavy" })
+    expect(decodePortrait("a0191110004056000200")).toEqual({
       ...DEFAULT_PORTRAIT,
       hair: "lowPonytail"
     })
-    expect(decodePortrait("a01d1110004052000200")).toEqual({
+    expect(decodePortrait("a01d1110004056000200")).toEqual({
       ...DEFAULT_PORTRAIT,
       hair: "extraLong"
     })
-    expect(decodePortrait("a01e1110004052000200")).toEqual({
+    expect(decodePortrait("a01e1110004056000200")).toEqual({
       ...DEFAULT_PORTRAIT,
       hair: "sideSwept"
     })
-    expect(decodePortrait("a0121110004052040200")).toEqual({
+    expect(decodePortrait("a0121110004056040200")).toEqual({
       ...DEFAULT_PORTRAIT,
       necklace: "layered"
     })
-    expect(decodePortrait("a0121110004052000250")).toEqual({
+    expect(decodePortrait("a0121110004056000250")).toEqual({
       ...DEFAULT_PORTRAIT,
       headwear: "turban"
     })
-    expect(decodePortrait("a0121110004052000230")).toEqual({ ...DEFAULT_PORTRAIT, headwear: "fez" })
-    expect(decodePortrait("a0121110004752000200")).toEqual({
+    expect(decodePortrait("a0121110004056000230")).toEqual({ ...DEFAULT_PORTRAIT, headwear: "fez" })
+    expect(decodePortrait("a0121110004756000200")).toEqual({
       ...DEFAULT_PORTRAIT,
       clothesColor: "black"
     })
@@ -122,9 +140,11 @@ describe("portrait code", () => {
         "extraLong",
         "sideSwept"
       ]).not.toContain(portrait.hair)
-      expect(["none", "beanie", "cap", "turban", "fez", "hood"]).toContain(portrait.headwear)
+      expect(["none", "beanie", "cap", "flatCap", "bucket", "turban", "fez", "hood"]).toContain(
+        portrait.headwear
+      )
       expect(["none", "chain"]).toContain(portrait.necklace)
-      expect(portrait).toMatchObject({ hairpin: "none" })
+      expect(["none", "crown"]).toContain(portrait.hairpin)
     }
   })
 
@@ -144,4 +164,9 @@ describe("portrait code", () => {
     const portraits = Array.from({ length: 1000 }, () => randomPortrait())
     expect(new Set(portraits.map(({ mouth }) => mouth)).size).toBe(4)
   })
+})
+
+it("knows nobody by a name, not even the brand", () => {
+  expect(decodePortrait("brand")).toBeNull()
+  expect(decodePortrait("Asya")).toBeNull()
 })

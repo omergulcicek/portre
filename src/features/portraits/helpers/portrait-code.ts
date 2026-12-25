@@ -1,6 +1,7 @@
 import { CODE_ORDER } from "@/features/portraits/constants/code-order.constants"
 import { LOOKS } from "@/features/portraits/constants/looks.constants"
-import { PARTS } from "@/features/portraits/constants/parts.constants"
+import { BODY_PARTS, PARTS } from "@/features/portraits/constants/parts.constants"
+import { harmonize } from "@/features/portraits/helpers/harmonize"
 import type { PartName, Portrait } from "@/features/portraits/types/portrait.types"
 
 /** Marks the code format, and keeps an all-digit code from being read as a number in the URL. */
@@ -26,14 +27,20 @@ export const DEFAULT_PORTRAIT: Portrait = {
   clothes: "sweater",
   clothesColor: "white",
   background: "turquoise",
-  headwearColor: "pink",
+  headwearColor: "navy",
   earrings: "none",
   necklace: "none",
   hairpin: "none",
   accessoryColor: "gold",
   headwear: "none",
   headphones: "none",
-  mouth: "smile"
+  mouth: "smile",
+  height: "medium",
+  build: "average",
+  bottoms: "trousers",
+  bottomsColor: "denim",
+  shoes: "sneakers",
+  shoesColor: "white"
 }
 
 function buildPortrait(pick: (part: PartName, position: number) => string | undefined) {
@@ -78,11 +85,12 @@ export function randomPortrait(random: () => number = Math.random) {
   const look = random() < 0.5 ? LOOKS[0] : LOOKS[1]
 
   const portrait = buildPortrait((part) => {
+    if ((BODY_PARTS as readonly PartName[]).includes(part)) return undefined
     const options = look[part] ?? PARTS[part]
     // Half the time an optional part stays off, so faces do not come out wearing everything.
     if (options[0] === "none" && random() < 0.5) return "none"
     return options[Math.floor(random() * options.length)]
   })
   const uncovered = portrait.headwear === "headscarf" && portrait.clothes === "sleeveless"
-  return uncovered ? { ...portrait, clothes: "tee" as const } : portrait
+  return harmonize(uncovered ? { ...portrait, clothes: "tee" } : portrait, random)
 }

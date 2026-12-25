@@ -36,7 +36,7 @@ export function PortraitEyes({
   }
 
   return (
-    <g className={animated && blink ? "portrait-blink" : undefined}>
+    <g className={animated && blink ? "portrait-eyes portrait-blink" : "portrait-eyes"}>
       {[166, 234].map((x) => {
         const wink = x > 200 ? e.wink : 0
         const upper = e.eyeUpper + (-16 - e.eyeUpper) * wink

@@ -1,3 +1,4 @@
+import { ownColor } from "@/features/portraits/constants/palette.constants"
 import { BUBBLE_TIME } from "@/features/portraits/helpers/bubble"
 import type {
   ClickAnswer,
@@ -71,7 +72,13 @@ const LOOKS: Record<PartName, LookName> = {
   earrings: "aside",
   headphones: "aside",
   accessoryColor: "aside",
-  background: "aside"
+  background: "aside",
+  height: "ahead",
+  build: "ahead",
+  bottoms: "down",
+  bottomsColor: "down",
+  shoes: "down",
+  shoesColor: "down"
 }
 
 /** The face for something new on the head. Every other part, and every color, only gets a look. */
@@ -88,12 +95,15 @@ function lookAt(part: PartName, { earrings, necklace }: Portrait): LookName {
   return necklace === "none" ? "up" : "down"
 }
 
-/** What was picked: a hairstyle can take a hat off, and a hat can bring its own color. */
-function pickedPart(changed: readonly PartName[]) {
+/** What was picked: a hairstyle can take a hat off, and some options bring their own color. */
+function pickedPart(changed: readonly PartName[], after: Portrait) {
   if (changed.length === 1) return changed[0]
-  if (changed.length !== 2 || !changed.includes("headwear")) return undefined
-  if (changed.includes("hair")) return "hair"
-  return changed.includes("headwearColor") ? "headwear" : undefined
+  if (changed.length === 2 && changed.includes("hair") && changed.includes("headwear"))
+    return "hair"
+  return changed.find((part) => {
+    const colors = ownColor(part, after[part])
+    return colors && changed.every((other) => other === part || other in colors)
+  })
 }
 
 /** The answer to a choice, or a single smile when the whole portrait is another one. */
@@ -101,7 +111,7 @@ export function answerChange(before: Portrait, after: Portrait): Step | null {
   const changed = (Object.keys(after) as PartName[]).filter((part) => before[part] !== after[part])
   if (changed.length === 0) return null
 
-  const part = pickedPart(changed)
+  const part = pickedPart(changed, after)
   if (!part) return { kind: "choice", expression: "smile", time: CHOICE_TIME }
 
   const expression = after[part] === "none" ? undefined : NEW_PART_FACES[part]

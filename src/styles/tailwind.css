@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./arasta-shop.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -39,6 +40,7 @@
   --ink: #211a27;
   --turquoise: #a5e3de;
   --turquoise-strong: #7fd3cd;
+  --github-star: oklch(0.72 0.17 75);
 }
 
 .dark {
@@ -69,6 +71,7 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 18%);
   --ring: oklch(0.556 0 0);
+  --github-star: oklch(0.85 0.17 90);
 }
 
 @theme inline {
@@ -103,6 +106,7 @@
   --color-ink: var(--ink);
   --color-turquoise: var(--turquoise);
   --color-turquoise-strong: var(--turquoise-strong);
+  --color-github-star: var(--github-star);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -124,6 +128,11 @@
 
 /* The big portrait and the options next to it. The first column is as wide as the portrait gets, and
    the options keep five to a row from `lg` up. */
+/* The curve of use-frame.ts, so a size changes together with the drawing inside it. */
+@utility ease-frame {
+  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
 @utility portrait-columns {
   --portrait-column: min(60.8vw - 3.95rem, 31.625rem);
   display: grid;
@@ -184,13 +193,96 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* The light on the Gitscout card, as on gitscout.io. The properties have a type so that the sweep can
+   animate them, and do not inherit, so a frame restyles only the two layers that use-card-tilt.ts
+   writes them on. */
+@property --light-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 35%;
+}
+
+@property --light-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 25%;
+}
+
+.card-tilt {
+  perspective: 900px;
+}
+
+.card-tilt-inner {
+  transition: transform 500ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.card-tilt[data-tilting] .card-tilt-inner {
+  scale: 1.02;
+  transition:
+    transform 80ms linear,
+    scale 300ms ease-out;
+  will-change: transform;
+}
+
+/* The polished band across the gold. */
+.card-shine {
+  background: linear-gradient(
+      115deg,
+      transparent 34%,
+      rgb(255 255 255 / 0.12) 42%,
+      rgb(255 255 255 / 0.42) 49%,
+      rgb(255 255 255 / 0.12) 56%,
+      transparent 64%
+    )
+    calc(100% - var(--light-x)) 0 / 250% 100%;
+}
+
+/* The light under the mouse. */
+.card-glare {
+  opacity: 0;
+  background: radial-gradient(
+    circle 260px at var(--light-x) var(--light-y),
+    rgb(255 255 255 / 0.6),
+    rgb(255 255 255 / 0.18) 45%,
+    transparent
+  );
+  transition: opacity 300ms ease-out;
+}
+
+.card-tilt[data-tilting] .card-glare {
+  opacity: 0.6;
+}
+
+/* Once over the card when it is first seen, so a phone sees the light too. `backwards`: a last frame
+   that stays would hide the light under the mouse for good. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-glare-sweep {
+    animation: card-glare-sweep 1100ms ease-out 250ms backwards;
+  }
+}
+
+@keyframes card-glare-sweep {
+  0% {
+    --light-x: -20%;
+    --light-y: 10%;
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    --light-x: 120%;
+    --light-y: 60%;
+    opacity: 0;
+  }
+}
+
 /* The live portrait: pupils follow --gaze-x/y (use-gaze.ts), as much as --gaze says, and the eyes blink now and then. */
 .portrait-gaze {
   transform: translate(
     calc(var(--gaze-x, 0px) * var(--gaze, 1)),
     calc(var(--gaze-y, 0px) * var(--gaze, 1))
   );
-  transition: transform 120ms ease-out;
 }
 
 .portrait-blink {

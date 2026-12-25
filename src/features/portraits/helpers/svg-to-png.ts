@@ -7,22 +7,25 @@ function loadImage(source: string) {
   })
 }
 
-/** Draws a square SVG on a transparent PNG. Only what is in the SVG itself counts, not the CSS of the page. */
-export async function svgToPng(svg: SVGSVGElement, size: number) {
+/** Draws an SVG on a transparent PNG. Only what is in the SVG itself counts, not the CSS of the page. */
+export async function svgToPng(
+  svg: SVGSVGElement,
+  { width, height }: { width: number; height: number }
+) {
   const copy = svg.cloneNode(true) as SVGSVGElement
   // Without a size of its own, some browsers draw an SVG image small and then stretch it, or not at all.
-  copy.setAttribute("width", String(size))
-  copy.setAttribute("height", String(size))
+  copy.setAttribute("width", String(width))
+  copy.setAttribute("height", String(height))
   const markup = new XMLSerializer().serializeToString(copy)
 
   // A data URL, because Safari has refused to read a canvas back after a blob URL.
   const image = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`)
   const canvas = document.createElement("canvas")
-  canvas.width = size
-  canvas.height = size
+  canvas.width = width
+  canvas.height = height
   const context = canvas.getContext("2d")
   if (!context) throw new Error("The browser has no 2D canvas")
-  context.drawImage(image, 0, 0, size, size)
+  context.drawImage(image, 0, 0, width, height)
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {

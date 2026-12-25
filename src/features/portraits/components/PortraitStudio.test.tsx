@@ -46,6 +46,49 @@ it.each([
   expect(lastPortrait(onCodeChange)).toMatchObject({ headwear, headwearColor })
 })
 
+it.each([
+  [
+    "Clothes",
+    "Suit",
+    "White",
+    { clothes: "suit", clothesColor: "black", bottomsColor: "black" },
+    { clothesColor: "white" }
+  ],
+  [
+    "Accessories",
+    "Crown",
+    "Gold",
+    { hairpin: "crown", accessoryColor: "pearl" },
+    { accessoryColor: "gold" }
+  ]
+] as const)(
+  "%s: picks the %s in its own color, also without hair, and lets the color change",
+  async (tab, name, color, picked, recolored) => {
+    const onCodeChange = vi.fn<(code: string) => void>()
+    const user = userEvent.setup()
+    const before = {
+      ...DEFAULT_PORTRAIT,
+      hair: "bald",
+      clothesColor: "navy",
+      accessoryColor: "gold"
+    } as const
+    const { rerender } = renderWithProviders(
+      <PortraitStudio code={encodePortrait(before)} onCodeChange={onCodeChange} />
+    )
+
+    await user.click(screen.getByRole("tab", { name: tab }))
+    await user.click(await screen.findByRole("radio", { name }))
+    expect(lastPortrait(onCodeChange)).toEqual({ ...before, ...picked })
+
+    rerender(<PortraitStudio code={onCodeChange.mock.lastCall?.[0]} onCodeChange={onCodeChange} />)
+    const swatches = tab === "Clothes" ? "Clothes color" : "Jewelry color"
+    await user.click(
+      within(screen.getByRole("group", { name: swatches })).getByRole("radio", { name: color })
+    )
+    expect(lastPortrait(onCodeChange)).toEqual({ ...before, ...picked, ...recolored })
+  }
+)
+
 it("takes the headscarf off when a hairstyle is picked, even the one under it", async () => {
   const onCodeChange = vi.fn<(code: string) => void>()
   const user = userEvent.setup()
@@ -155,7 +198,7 @@ it("keeps every section in its place, whatever the portrait wears", async () => 
       <PortraitStudio code={encodePortrait(portrait)} onCodeChange={vi.fn()} />
     )
     const counts: string[] = []
-    for (const tab of ["Face", "Hair", "Clothes", "Accessories"]) {
+    for (const tab of ["Face", "Hair", "Clothes", "Accessories", "Body"]) {
       await user.click(screen.getByRole("tab", { name: tab }))
       const panel = await screen.findByRole("tabpanel", { name: tab })
       const groups = within(panel).getAllByRole("group")
@@ -343,4 +386,44 @@ it("shows the ghost for a code nobody has, until something is chosen", async () 
   rerender(<PortraitStudio code={onCodeChange.mock.lastCall?.[0]} onCodeChange={onCodeChange} />)
   expect(screen.getByRole("img", { name: m.studio_portrait_label() })).toBeInTheDocument()
   expect(screen.queryByText(m.ghost_message())).not.toBeInTheDocument()
+})
+
+it("shows the whole body on its own tab only, there and in the options", async () => {
+  const onCodeChange = vi.fn<(code: string) => void>()
+  const user = userEvent.setup()
+  renderWithProviders(
+    <PortraitStudio code={encodePortrait(DEFAULT_PORTRAIT)} onCodeChange={onCodeChange} />
+  )
+  const legs = () => document.querySelectorAll(".portrait-leg-left").length
+  expect(legs()).toBe(0)
+
+  await user.click(screen.getByRole("tab", { name: "Body" }))
+  const heights = within(await screen.findByRole("group", { name: "Height" }))
+  // The large one, three heights, three builds, four bottoms and four pairs of shoes.
+  expect(legs()).toBe(15)
+  await user.click(heights.getByRole("radio", { name: "Tall" }))
+  expect(lastPortrait(onCodeChange).height).toBe("tall")
+
+  await user.click(screen.getByRole("tab", { name: "Hair" }))
+  await vi.waitFor(() => expect(legs()).toBe(0))
+})
+
+it("copies the ID, says so, and leaves the ghost without one", async () => {
+  const onCopy = vi.fn()
+  const user = userEvent.setup()
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, height: "tall" })
+  const { rerender } = renderWithProviders(
+    <PortraitStudio code={code} onCodeChange={vi.fn()} onCopy={onCopy} />
+  )
+
+  await user.click(screen.getByRole("button", { name: m.studio_copy_id() }))
+  expect(await navigator.clipboard.readText()).toBe(code)
+  expect(onCopy).toHaveBeenCalledOnce()
+  expect(screen.getByRole("button", { name: m.snippet_copied() })).toBeInTheDocument()
+
+  rerender(<PortraitStudio code="nobody" onCodeChange={vi.fn()} onCopy={onCopy} />)
+  await vi.waitFor(
+    () => expect(screen.getByRole("button", { name: m.studio_copy_id() })).toBeDisabled(),
+    3000
+  )
 })

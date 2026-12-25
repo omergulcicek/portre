@@ -1,3 +1,4 @@
+import { PortraitCrown } from "@/features/portraits/components/PortraitCrown"
 import { HAIRPIN_SPOTS } from "@/features/portraits/constants/hairpin.constants"
 import { ACCESSORY_COLORS, INK } from "@/features/portraits/constants/palette.constants"
 import type { Portrait } from "@/features/portraits/types/portrait.types"
@@ -28,6 +29,10 @@ const BOW = {
 const PETALS = Array.from({ length: 9 }, (_, index) => index * 40)
 
 export function PortraitHairpin({ portrait }: PortraitHairpinProps) {
+  if (portrait.hairpin === "crown") {
+    return <PortraitCrown hair={portrait.hair} color={portrait.accessoryColor} />
+  }
+
   const spot = HAIRPIN_SPOTS[portrait.hair]
   if (portrait.hairpin === "none" || !spot) return null
 

@@ -43,6 +43,8 @@ it.each([
   [{ hair: "long" }, "smile", "up"],
   [{ headwear: "beanie" }, "smile", "up"],
   [{ headwear: "fez", headwearColor: "red" }, "smile", "up"],
+  [{ hairpin: "crown", accessoryColor: "pearl" }, "smile", "up"],
+  [{ clothes: "suit", clothesColor: "black" }, "calm", "down"],
   [{ glasses: "round" }, "curious", "inward"],
   [{ clothes: "varsity" }, "calm", "down"],
   [{ necklace: "pearls" }, "calm", "down"],

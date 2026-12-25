@@ -1,4 +1,4 @@
-import type { Portrait } from "@/features/portraits/types/portrait.types"
+import type { PartName, Portrait } from "@/features/portraits/types/portrait.types"
 
 /** These colors belong to the drawing, not to the interface, so they do not follow the theme. */
 export const INK = "#211a27"
@@ -53,11 +53,17 @@ export const HEADWEAR_COLORS: Record<Portrait["headwearColor"], Tone> = {
   black: BLACK
 }
 
-/** Headwear with a color it is known for: picking it also picks that color, which stays free to change. */
-export const HEADWEAR_OWN_COLORS: Record<string, Portrait["headwearColor"] | undefined> = {
-  fez: "red",
-  turban: "white"
+type OwnColors = { [Part in PartName]?: Partial<Record<Portrait[Part], Partial<Portrait>>> }
+
+const OWN_COLORS: OwnColors = {
+  headwear: { fez: { headwearColor: "red" }, turban: { headwearColor: "white" } },
+  clothes: { suit: { clothesColor: "black", bottomsColor: "black" } },
+  hairpin: { crown: { accessoryColor: "pearl" } }
 }
+
+/** The color an option is known for: picking it also picks that color, which stays free to change. */
+export const ownColor = (part: PartName, option: string): Partial<Portrait> | undefined =>
+  (OWN_COLORS[part] as Record<string, Partial<Portrait>> | undefined)?.[option]
 
 export const ACCESSORY_COLORS: Record<Portrait["accessoryColor"], Tone> = {
   pearl: { base: "#fff7ea", shade: "#d9c4a8" },
@@ -66,6 +72,16 @@ export const ACCESSORY_COLORS: Record<Portrait["accessoryColor"], Tone> = {
   roseGold: { base: "#e3a28f", shade: "#b56d5e" },
   turquoise: TURQUOISE,
   red: RED
+}
+
+/** The gem of a crown and its pearls, which stand out from the metal in every color. */
+export const CROWN_STONES: Record<Portrait["accessoryColor"], { gem: string; pearl: string }> = {
+  pearl: { gem: PINK.base, pearl: "#e9cfa6" },
+  silver: { gem: "#4590cf", pearl: WHITE.base },
+  gold: { gem: RED.base, pearl: "#fff7ea" },
+  roseGold: { gem: TURQUOISE.base, pearl: "#fff7ea" },
+  turquoise: { gem: "#f5bd42", pearl: "#fff7ea" },
+  red: { gem: "#f5bd42", pearl: "#fff7ea" }
 }
 
 /** Black is a very dark brown, so the pupil still stands out. */
@@ -89,12 +105,34 @@ export const CLOTHES_COLORS: Record<Portrait["clothesColor"], string> = {
   black: BLACK.base
 }
 
+export const BOTTOMS_COLORS: Record<Portrait["bottomsColor"], Tone> = {
+  white: WHITE,
+  beige: { base: "#dcc4a0", shade: "#b0936a" },
+  pink: PINK,
+  red: RED,
+  green: { base: "#5d9566", shade: "#3f6c48" },
+  denim: { base: "#5b86bf", shade: "#3d6090" },
+  navy: NAVY,
+  black: BLACK
+}
+
+export const SHOES_COLORS: Record<Portrait["shoesColor"], Tone> = {
+  white: WHITE,
+  beige: { base: "#dcc4a0", shade: "#b0936a" },
+  yellow: { base: "#f6bf45", shade: "#c9821f" },
+  pink: PINK,
+  red: RED,
+  brown: { base: "#8a5a3c", shade: "#5f3b28" },
+  navy: NAVY,
+  black: BLACK
+}
+
 /** Buttons, ribs and seams drawn on the fabric. Ink would disappear on black. */
 export const clothesDetail = (color: Portrait["clothesColor"]) =>
   color === "black" ? "#a99fb3" : INK
 
-/** The knitted band of a sweater. */
-export const sweaterPattern = (color: Portrait["clothesColor"]) => {
+/** The zigzag of a sweater and the stripes of a tee. */
+export const clothesPattern = (color: Portrait["clothesColor"]) => {
   if (color === "white") return NAVY.base
   return color === "yellow" ? "#8a4f2e" : CREAM
 }
@@ -107,11 +145,21 @@ export const varsitySleeves = (color: Portrait["clothesColor"]) =>
 export const innerTop = (color: Portrait["clothesColor"]) =>
   color === "white" ? "#6d6478" : WHITE.base
 
+/** A tie that stands out from the jacket as well as from the white shirt. */
+export const tieColor = (color: Portrait["clothesColor"]) =>
+  color === "navy" || color === "black" ? RED.base : NAVY.base
+
+/** Behind the ghost of Portre itself, and one of the backgrounds. White stands out on it in a small icon too. */
+export const BRAND_BLUE = "#3f94e4"
+
 export const BACKGROUND_COLORS: Record<Portrait["background"], string> = {
   turquoise: "#a5e3de",
   cream: "#f4e4c8",
   pink: "#f9c6cc",
   yellow: "#fde49a",
   lilac: "#dacdf4",
-  green: "#cbe4b7"
+  green: "#cbe4b7",
+  blue: BRAND_BLUE,
+  coral: "#f58a72",
+  sky: "#bbd9f8"
 }

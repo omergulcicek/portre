@@ -9,10 +9,10 @@ export const PEOPLE = [
   { name: "Onuralp", code: "a1190111502052000200" },
   { name: "Ender", code: "a1125111727617000220" },
   { name: "FKA", code: "a1120111636741000220" },
-  { name: "Ömer", code: "a0121142707755000230" },
-  { name: "Asya", code: "a0181110003422003500" },
-  { name: "Merve", code: "a10c2210001732210200" },
+  { name: "Ömer", code: "a012114270105500023002" },
+  { name: "Asya", code: "a0181110003422003500011" },
+  { name: "Merve", code: "a10c2210001732130100001" },
   { name: "Pınar", code: "a10c1230001702000200" },
-  { name: "Gamze", code: "a11d0210001722030100" },
-  { name: "Yıldız", code: "a00e1251000742240100" }
+  { name: "Gamze", code: "a11d0210001722030100001002" },
+  { name: "Yıldız", code: "a00e125100074224010000107" }
 ] as const satisfies readonly { name: string; code: string }[]

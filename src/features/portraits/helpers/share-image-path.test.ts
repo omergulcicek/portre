@@ -10,7 +10,7 @@ it("points to the image of the portrait, with a version for the caches", () => {
 })
 
 it("gives one portrait one address, even when its code has parts that are not known here", () => {
-  expect(shareImagePath(`${code}0zz`)).toBe(shareImagePath(code))
+  expect(shareImagePath(`${code}0000000zz`)).toBe(shareImagePath(code))
 })
 
 it.each([undefined, "", "a1", "123", "a344423941201112347", "../../etc"])(

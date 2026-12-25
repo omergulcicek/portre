@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Portre } from "@/features/portraits/components/Portre"
@@ -8,6 +8,13 @@ import type { PortreProps } from "@/features/portraits/types/portre.types"
 const id = encodePortrait(DEFAULT_PORTRAIT)
 
 beforeEach(() => {
+  // The eyes move in the next frame.
+  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] })
+  // jsdom measures nothing, and nobody sees a portrait without a size move its eyes.
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+    ...{ x: 0, y: 0, left: 0, top: 0, right: 160, bottom: 160, width: 160, height: 160 },
+    toJSON: () => ({})
+  })
   vi.stubGlobal(
     "IntersectionObserver",
     class {
@@ -18,13 +25,18 @@ beforeEach(() => {
       disconnect() {}
     }
   )
-  return () => vi.unstubAllGlobals()
+  return () => {
+    vi.mocked(Element.prototype.getBoundingClientRect).mockRestore()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  }
 })
 
 function show(props: Partial<PortreProps> = {}) {
   const { container } = render(<Portre id={id} title="Me" {...props} />)
   const svg = container.querySelector("svg")
   fireEvent.pointerMove(window, { clientX: 500, clientY: 500 })
+  vi.advanceTimersByTime(50)
   return {
     svg,
     box: container.firstElementChild,
@@ -65,6 +77,45 @@ describe("Portre", () => {
 
     expect(box).toHaveStyle({ width: "64px", height: "64px" })
     expect(svg).toHaveAttribute("overflow", "visible")
+  })
+
+  it("shows the whole body, as high as its size", () => {
+    const { svg, box } = show({ fullBody: true, size: 200 })
+
+    expect(box).toHaveStyle({ width: "120px", height: "200px" })
+    expect(svg?.querySelector(".portrait-leg-left")).toBeInTheDocument()
+    expect(show({ id: "nobody", fullBody: true, size: 200 }).box).toHaveStyle({ width: "120px" })
+  })
+
+  it("keeps the background behind the whole body, and the head can rise out of it", () => {
+    const top = (svg: Element | null | undefined) =>
+      Number(svg?.querySelector("rect[rx][fill]")?.getAttribute("y"))
+    const closed = show({ fullBody: true, animated: false }).svg
+    const popOut = show({ fullBody: true, popOut: true, animated: false }).svg
+
+    expect(closed).not.toHaveAttribute("overflow")
+    expect(popOut).toHaveAttribute("overflow", "visible")
+    expect(top(popOut)).toBeGreaterThan(top(closed))
+  })
+
+  it("zooms from the bust to the body in one move, and keeps only the body", () => {
+    const { container, rerender } = render(<Portre id={id} />)
+    const svg = container.querySelector("svg")
+    const parts = () =>
+      ["bust", "leg-left"].map((name) => !!svg?.querySelector(`.portrait-${name}`))
+    expect(parts()).toEqual([true, false])
+
+    rerender(<Portre id={id} fullBody />)
+    expect(svg).toHaveAttribute("viewBox", "20 14 360 360")
+    expect(parts()).toEqual([true, true])
+    act(() => vi.advanceTimersByTime(210))
+    const height = Number(svg?.getAttribute("viewBox")?.split(" ")[3])
+    expect(height).toBeGreaterThan(360)
+    expect(height).toBeLessThan(600)
+
+    act(() => vi.advanceTimersByTime(400))
+    expect(svg).toHaveAttribute("viewBox", "20 14 360 600")
+    expect(parts()).toEqual([false, true])
   })
 
   describe("with a code nobody has", () => {

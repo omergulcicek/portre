@@ -31,17 +31,45 @@ const LISTS = {
   nose: ["button", "long", "wide"],
   beard: ["none", "stubble", "mustache", "crescent", "goatee", "circle", "thin", "short", "full"],
   glasses: ["none", "round", "square", "tinted", "sun"],
-  clothes: ["sleeveless", "tee", "shirt", "overalls", "sweater", "turtleneck", "varsity", "jacket"],
+  clothes: [
+    "sleeveless",
+    "tee",
+    "shirt",
+    "overalls",
+    "sweater",
+    "turtleneck",
+    "varsity",
+    "jacket",
+    "striped",
+    "suit"
+  ],
   clothesColor: ["white", "yellow", "pink", "turquoise", "red", "green", "navy", "black"],
-  background: ["cream", "yellow", "pink", "lilac", "green", "turquoise"],
+  background: ["cream", "yellow", "pink", "lilac", "green", "turquoise", "blue", "coral", "sky"],
   headwearColor: ["white", "cream", "pink", "lilac", "turquoise", "red", "navy", "black"],
   earrings: ["none", "stud", "hoop", "drop"],
   necklace: ["none", "chain", "pearls", "pendant", "layered"],
-  hairpin: ["none", "clip", "bow", "flower"],
+  hairpin: ["none", "clip", "bow", "flower", "crown"],
   accessoryColor: ["pearl", "silver", "gold", "roseGold", "turquoise", "red"],
-  headwear: ["none", "beanie", "cap", "fez", "bonnet", "turban", "hood", "headscarf"],
+  headwear: [
+    "none",
+    "beanie",
+    "cap",
+    "fez",
+    "bonnet",
+    "turban",
+    "hood",
+    "headscarf",
+    "bucket",
+    "flatCap"
+  ],
   headphones: ["none", "earbuds", "overEar"],
-  mouth: ["smile", "flat", "smirk", "grin"]
+  mouth: ["smile", "flat", "smirk", "grin"],
+  height: ["medium", "short", "tall"],
+  build: ["average", "slim", "broad"],
+  bottoms: ["trousers", "shorts", "skirt", "longSkirt"],
+  bottomsColor: ["denim", "white", "beige", "pink", "red", "green", "navy", "black"],
+  shoes: ["sneakers", "sandals", "classic", "boots"],
+  shoesColor: ["white", "beige", "yellow", "pink", "red", "brown", "navy", "black"]
 } as const satisfies { [Part in PartName]: readonly Portrait[Part][] }
 
 /** Options the studio shows but a code cannot hold yet. */

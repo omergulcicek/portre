@@ -11,9 +11,16 @@ it.each<[PartName, Partial<Portrait>, ReturnType<typeof whyUnavailable>]>([
   ["accessoryColor", { hairpin: "bow" }, undefined],
   ["accessoryColor", { hairpin: "bow", headwear: "cap" }, "noJewelry"],
   ["accessoryColor", { earrings: "stud", headwear: "headscarf" }, "headscarf"],
-  ["hairpin", { hair: "buzz" }, "shortHair"],
+  ["hairpin", { hair: "buzz", hairpin: "bow" }, "shortHair"],
   ["hairpin", { hair: "bald", headwear: "beanie" }, "headwear"],
   ["hairpin", { hair: "short" }, undefined],
+  ["hairpin", { hair: "buzz", hairpin: "crown" }, undefined],
+  ["hairpin", { hair: "bald", hairpin: "crown" }, undefined],
+  ["hairpin", { hair: "bald" }, undefined],
+  ["hairpin", { hair: "long", hairpin: "crown", headwear: "cap" }, "headwear"],
+  ["accessoryColor", { hairpin: "crown", hair: "bald" }, undefined],
+  ["hairpin", { hair: "long", headwear: "bucket" }, "headwear"],
+  ["hairpin", { hair: "long", headwear: "flatCap" }, "headwear"],
   ["accessoryColor", { hairpin: "bow", hair: "bald" }, "noJewelry"],
   ["clothes", { headwear: "hood" }, "headwear"],
   ["clothesColor", { headwear: "hood" }, "headwear"],
@@ -29,7 +36,12 @@ it.each<[PartName, Partial<Portrait>, ReturnType<typeof whyUnavailable>]>([
   ["hairColor", { hair: "bald", beard: "short" }, undefined],
   ["hairColor", { headwear: "bonnet" }, "headwear"],
   ["hairColor", { headwear: "headscarf", beard: "goatee" }, "headscarf"],
-  ["hair", { headwear: "headscarf" }, undefined]
+  ["hair", { headwear: "headscarf" }, undefined],
+  ["bottoms", {}, undefined],
+  ["bottoms", { clothes: "overalls" }, "overalls"],
+  ["bottomsColor", { clothes: "overalls" }, "overalls"],
+  ["bottoms", { clothes: "overalls", headwear: "hood" }, undefined],
+  ["shoes", { clothes: "overalls" }, undefined]
 ])("%s with %o: %s", (part, changes, reason) => {
   expect(whyUnavailable(part, { ...DEFAULT_PORTRAIT, ...changes })).toBe(reason)
 })

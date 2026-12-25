@@ -28,7 +28,13 @@ export const PART_LABELS: Record<PartName, Label> = {
   hairpin: m.part_hairpin,
   accessoryColor: m.part_accessory_color,
   headwear: m.part_headwear,
-  headphones: m.part_headphones
+  headphones: m.part_headphones,
+  height: m.part_height,
+  build: m.part_build,
+  bottoms: m.part_bottoms,
+  bottomsColor: m.part_bottoms_color,
+  shoes: m.part_shoes,
+  shoesColor: m.part_shoes_color
 }
 
 export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> } = {
@@ -105,12 +111,14 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
   clothes: {
     sleeveless: m.clothes_sleeveless,
     tee: m.clothes_tee,
+    striped: m.clothes_striped,
     shirt: m.clothes_shirt,
     overalls: m.clothes_overalls,
     sweater: m.clothes_sweater,
     turtleneck: m.clothes_turtleneck,
     varsity: m.clothes_varsity,
-    jacket: m.clothes_jacket
+    jacket: m.clothes_jacket,
+    suit: m.clothes_suit
   },
   clothesColor: {
     turquoise: m.color_turquoise,
@@ -128,7 +136,10 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     pink: m.color_pink,
     yellow: m.color_yellow,
     lilac: m.color_lilac,
-    green: m.color_green
+    green: m.color_green,
+    blue: m.color_blue,
+    coral: m.color_coral,
+    sky: m.color_light_blue
   },
   headwearColor: {
     pink: m.color_pink,
@@ -157,7 +168,8 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     none: m.option_none,
     clip: m.hairpin_clip,
     bow: m.hairpin_bow,
-    flower: m.hairpin_flower
+    flower: m.hairpin_flower,
+    crown: m.hairpin_crown
   },
   accessoryColor: {
     gold: m.color_gold,
@@ -172,6 +184,8 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     headscarf: m.headwear_headscarf,
     beanie: m.headwear_beanie,
     cap: m.headwear_cap,
+    flatCap: m.headwear_flat_cap,
+    bucket: m.headwear_bucket,
     bonnet: m.headwear_bonnet,
     turban: m.headwear_turban,
     fez: m.headwear_fez,
@@ -181,6 +195,40 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     none: m.option_none,
     earbuds: m.headphones_earbuds,
     overEar: m.headphones_over_ear
+  },
+  height: { short: m.height_short, medium: m.height_medium, tall: m.height_tall },
+  build: { slim: m.build_slim, average: m.build_average, broad: m.build_broad },
+  bottoms: {
+    shorts: m.bottoms_shorts,
+    skirt: m.bottoms_skirt,
+    longSkirt: m.bottoms_long_skirt,
+    trousers: m.bottoms_trousers
+  },
+  bottomsColor: {
+    white: m.color_white,
+    beige: m.color_beige,
+    pink: m.color_pink,
+    red: m.color_red,
+    green: m.color_green,
+    denim: m.color_denim,
+    navy: m.color_navy,
+    black: m.color_black
+  },
+  shoes: {
+    sandals: m.shoes_sandals,
+    classic: m.shoes_classic,
+    sneakers: m.shoes_sneakers,
+    boots: m.shoes_boots
+  },
+  shoesColor: {
+    white: m.color_white,
+    beige: m.color_beige,
+    yellow: m.color_yellow,
+    pink: m.color_pink,
+    red: m.color_red,
+    brown: m.color_brown,
+    navy: m.color_navy,
+    black: m.color_black
   }
 }
 
@@ -188,6 +236,7 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
 export const UNAVAILABLE_LABELS: Record<UnavailableReason, Label> = {
   headscarf: m.unavailable_headscarf,
   headwear: m.unavailable_headwear,
+  overalls: m.unavailable_overalls,
   noHeadwear: m.unavailable_no_headwear,
   noJewelry: m.unavailable_no_jewelry,
   noHair: m.unavailable_no_hair,

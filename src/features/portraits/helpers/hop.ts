@@ -1,5 +1,5 @@
-/** Times in milliseconds with the value at that time. It turns softly at each of them. */
-type Track = readonly (readonly [time: number, value: number])[]
+import { valueAt } from "@/features/portraits/helpers/track"
+import type { Track } from "@/features/portraits/helpers/track"
 
 /** How far the body is up, on the 400 grid: a crouch, the jump, the landing and one soft bounce. */
 const HEIGHT: Track = [
@@ -43,15 +43,6 @@ const HEADPHONES_DELAY = 30
 
 export const HOP_DURATION = 720
 const FRAMES = 45
-
-function valueAt(track: Track, time: number) {
-  const next = track.findIndex(([at]) => at > time)
-  const [from, start] = track[(next === -1 ? track.length : next) - 1] ?? [0, track[0]?.[1] ?? 0]
-  const [to, end] = track[next] ?? [from, start]
-  if (to === from || time <= from) return start
-  const progress = (time - from) / (to - from)
-  return start + (end - start) * progress * progress * (3 - 2 * progress)
-}
 
 function frames(transformAt: (time: number) => string): Keyframe[] {
   return Array.from({ length: FRAMES + 1 }, (_, index) => ({

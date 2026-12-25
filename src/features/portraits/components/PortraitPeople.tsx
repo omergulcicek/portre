@@ -39,24 +39,36 @@ export function PortraitPeople({ code, onPick }: PortraitPeopleProps) {
         {m.people_title()}
       </h2>
       {/* The widths are shares of the row, so a narrow column shrinks the faces and keeps the rows. */}
-      <ul
+      <div
+        role="radiogroup"
+        aria-labelledby={titleId}
         style={ROWS}
         className="flex w-full max-w-[calc(var(--per-row)*4.5rem)] flex-wrap justify-center gap-y-3 [--per-row:var(--narrow)] md:-mx-1 md:w-[calc(100%+0.5rem)] md:max-w-none md:gap-y-3 md:[--per-row:var(--wide)]"
       >
         {PEOPLE.map((person) => (
-          <li key={person.code} className="w-[calc(100%/var(--per-row))] max-md:px-1">
-            <button
-              type="button"
-              aria-pressed={shown === person.code}
-              onClick={() => onPick(person.code)}
+          <div key={person.code} className="w-[calc(100%/var(--per-row))] max-md:px-1">
+            <label
               onPointerEnter={() => {
                 setHovered(person.code)
                 setLively(person.code)
               }}
               onPointerLeave={() => setHovered(null)}
-              className="group flex w-full touch-manipulation flex-col items-center gap-1 rounded-2xl text-xs text-muted-foreground transition-colors outline-none hover:text-foreground aria-pressed:font-semibold aria-pressed:text-foreground"
+              className="group relative flex w-full cursor-pointer touch-manipulation flex-col items-center gap-1 rounded-2xl text-center text-xs text-muted-foreground transition-colors hover:text-foreground has-checked:font-semibold has-checked:text-foreground"
             >
-              <span className="block w-full rounded-portrait-1 p-1 transition-shadow group-focus-visible:ring-4 group-focus-visible:ring-ring group-aria-pressed:ring-2 group-aria-pressed:ring-foreground">
+              <input
+                type="radio"
+                name={titleId}
+                checked={shown === person.code}
+                onChange={(event) => {
+                  // Safari does not focus what is clicked, and the arrow keys go on from the focus.
+                  event.currentTarget.focus({ preventScroll: true })
+                  onPick(person.code)
+                }}
+                aria-label={person.name}
+                // Invisible but as large as the face, so keyboard focus scrolls all of it into view.
+                className="absolute inset-0 size-full cursor-pointer opacity-0"
+              />
+              <span className="block w-full rounded-portrait-1 p-1 transition-shadow group-has-checked:ring-2 group-has-checked:ring-foreground group-has-focus-visible:ring-4 group-has-focus-visible:ring-ring">
                 <Portrait
                   portrait={decodePortrait(person.code) ?? DEFAULT_PORTRAIT}
                   mood={hovered === person.code ? "smile" : "calm"}
@@ -67,10 +79,10 @@ export function PortraitPeople({ code, onPick }: PortraitPeopleProps) {
               <span translate="no" className="w-full wrap-break-word">
                 {person.name}
               </span>
-            </button>
-          </li>
+            </label>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   )
 }

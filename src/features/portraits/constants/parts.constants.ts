@@ -33,14 +33,53 @@ export const PARTS = {
   mouth: ["flat", "smile", "smirk", "grin"],
   beard: ["none", "stubble", "mustache", "crescent", "goatee", "circle", "thin", "short", "full"],
   glasses: ["none", "round", "square", "tinted", "sun"],
-  clothes: ["sleeveless", "tee", "shirt", "overalls", "sweater", "turtleneck", "varsity", "jacket"],
+  clothes: [
+    "sleeveless",
+    "tee",
+    "striped",
+    "shirt",
+    "overalls",
+    "sweater",
+    "turtleneck",
+    "varsity",
+    "jacket",
+    "suit"
+  ],
   clothesColor: ["white", "yellow", "pink", "turquoise", "red", "green", "navy", "black"],
-  background: ["cream", "yellow", "pink", "lilac", "green", "turquoise"],
+  // The strong ones come last: a pastel goes with any clothes, and they do not.
+  background: ["cream", "yellow", "pink", "lilac", "sky", "green", "turquoise", "blue", "coral"],
   headwearColor: ["white", "cream", "pink", "lilac", "turquoise", "red", "navy", "black"],
   earrings: ["none", "stud", "hoop", "drop"],
   necklace: ["none", "chain", "pearls", "pendant", "layered"],
-  hairpin: ["none", "clip", "bow", "flower"],
+  hairpin: ["none", "clip", "bow", "flower", "crown"],
   accessoryColor: ["pearl", "silver", "gold", "roseGold", "turquoise", "red"],
-  headwear: ["none", "beanie", "cap", "fez", "bonnet", "turban", "hood", "headscarf"],
-  headphones: ["none", "earbuds", "overEar"]
+  headwear: [
+    "none",
+    "beanie",
+    "cap",
+    "flatCap",
+    "bucket",
+    "fez",
+    "bonnet",
+    "turban",
+    "hood",
+    "headscarf"
+  ],
+  headphones: ["none", "earbuds", "overEar"],
+  height: ["short", "medium", "tall"],
+  build: ["slim", "average", "broad"],
+  bottoms: ["shorts", "skirt", "longSkirt", "trousers"],
+  bottomsColor: ["white", "beige", "pink", "red", "green", "denim", "navy", "black"],
+  shoes: ["sandals", "classic", "sneakers", "boots"],
+  shoesColor: ["white", "beige", "yellow", "pink", "red", "brown", "navy", "black"]
 } as const
+
+/** Only the full body shows these. The shuffle leaves them alone, or every code would get longer. */
+export const BODY_PARTS = [
+  "height",
+  "build",
+  "bottoms",
+  "bottomsColor",
+  "shoes",
+  "shoesColor"
+] as const satisfies readonly (keyof typeof PARTS)[]

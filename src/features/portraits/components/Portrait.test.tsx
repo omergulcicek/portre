@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
 import { Portrait } from "@/features/portraits/components/Portrait"
-import { PARTS } from "@/features/portraits/constants/parts.constants"
+import { BODY_PARTS, PARTS } from "@/features/portraits/constants/parts.constants"
 import { DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
 import type { PartName, Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
 
@@ -18,7 +18,12 @@ describe("every two options together", () => {
     for (const one of PARTS[first]) {
       for (const other of PARTS[second]) {
         const portrait: PortraitData = { ...DEFAULT_PORTRAIT, [first]: one, [second]: other }
-        const drawing = renderToStaticMarkup(<Portrait portrait={portrait} />)
+        const drawing = renderToStaticMarkup(
+          <>
+            <Portrait portrait={portrait} />
+            <Portrait portrait={portrait} fullBody />
+          </>
+        )
 
         expect(drawing).not.toMatch(/NaN|undefined|null|Infinity/)
       }
@@ -49,7 +54,8 @@ it("clips the eyes only where they move, because every clip is one more thing to
 describe("the open background", () => {
   const open = (changes: Partial<PortraitData>, frame: "open" | "popOut" = "open") =>
     renderToStaticMarkup(<Portrait portrait={{ ...DEFAULT_PORTRAIT, ...changes }} frame={frame} />)
-  const ground = (drawing: string) => /<rect x="20"[^>]*>/.exec(drawing)?.[0]
+  const ground = (drawing: string) =>
+    /<rect class="portrait-ground" x="20"[^>]*>/.exec(drawing)?.[0]
 
   it("lets the character out, and stays the same for every hairstyle and hat", () => {
     const expected = ground(open({}))
@@ -73,13 +79,13 @@ describe("the open background", () => {
   })
 
   it("cuts the character only at its lower corners", () => {
-    expect(/-frame"><path d="([^"]*)"/.exec(open({}))?.[1]).toContain("V314H380A66 66")
+    expect(/class="portrait-edge" d="([^"]*)"/.exec(open({}))?.[1]).toContain("V314H380A66 66")
   })
 
   it("is only for the big portrait: the others keep everything inside", () => {
     const closed = renderToStaticMarkup(<Portrait portrait={DEFAULT_PORTRAIT} />)
     expect(closed).toContain('viewBox="20 14 360 360"')
-    expect(closed).toMatch(/-frame"><rect x="20" y="14" width="360" height="360" rx="80"/)
+    expect(closed).toContain("M20 294V94A80 80 0 0 1 100 14H300")
     expect(closed).not.toContain("overflow")
   })
 })
@@ -96,4 +102,45 @@ it("draws a line under white clothes only where it is asked for", () => {
   expect(hems({ hem: true, clothesColor: "white" })).toBe(1)
   expect(hems({ hem: true, clothesColor: "navy" })).toBe(0)
   expect(hems({ clothesColor: "white" })).toBe(0)
+})
+
+it("puts a crown on every head, also without hair, but not over headwear", () => {
+  const draw = (changes: Partial<PortraitData>) =>
+    renderToStaticMarkup(<Portrait portrait={{ ...DEFAULT_PORTRAIT, ...changes }} />)
+
+  for (const hair of PARTS.hair) {
+    expect(draw({ hair, hairpin: "crown" }), hair).not.toBe(draw({ hair }))
+  }
+  expect(draw({ headwear: "cap", hairpin: "crown" })).toBe(draw({ headwear: "cap" }))
+})
+
+describe("the full body", () => {
+  const body = (changes: Partial<PortraitData>) =>
+    renderToStaticMarkup(<Portrait portrait={{ ...DEFAULT_PORTRAIT, ...changes }} fullBody />)
+
+  it.each(BODY_PARTS)("looks different for every option of %s", (part) => {
+    expect(new Set(PARTS[part].map((option) => body({ [part]: option }))).size).toBe(
+      PARTS[part].length
+    )
+  })
+
+  it("looks different in all clothes", () => {
+    expect(new Set(PARTS.clothes.map((clothes) => body({ clothes }))).size).toBe(
+      PARTS.clothes.length
+    )
+  })
+
+  it("wears overalls down to the shoes", () => {
+    expect(body({ clothes: "overalls", bottoms: "skirt", bottomsColor: "red" })).toBe(
+      body({ clothes: "overalls" })
+    )
+  })
+
+  it("changes nothing on the bust", () => {
+    const bust = (changes: Partial<PortraitData>) =>
+      renderToStaticMarkup(<Portrait portrait={{ ...DEFAULT_PORTRAIT, ...changes }} />)
+    for (const part of BODY_PARTS) {
+      for (const option of PARTS[part]) expect(bust({ [part]: option })).toBe(bust({}))
+    }
+  })
 })

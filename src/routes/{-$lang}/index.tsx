@@ -13,6 +13,7 @@ import { PortraitPeople } from "@/features/portraits/components/PortraitPeople"
 import { PortraitPlaces } from "@/features/portraits/components/PortraitPlaces"
 import { PortraitSnippet } from "@/features/portraits/components/PortraitSnippet"
 import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
+import { PEOPLE } from "@/features/portraits/constants/people.constants"
 import { shareImagePath } from "@/features/portraits/helpers/share-image-path"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -44,30 +45,35 @@ function Home() {
   const portraitCode = p?.toString()
   const navigate = Route.useNavigate()
   const [copies, setCopies] = useState(0)
+  const countCopy = () => setCopies((count) => count + 1)
 
   return (
     <>
       <PortraitStudio
         code={portraitCode}
         copies={copies}
+        onCopy={countCopy}
         onCodeChange={(code) =>
           void navigate({ search: { p: code }, replace: true, resetScroll: false })
         }
       >
         <PortraitPeople
           code={portraitCode}
-          // A new history entry: the back button returns to the visitor's own portrait.
-          onPick={(code) => void navigate({ search: { p: code }, resetScroll: false })}
+          // One new history entry, however many people are tried: the back button returns to the
+          // visitor's own portrait.
+          onPick={(code) =>
+            void navigate({
+              search: { p: code },
+              replace: PEOPLE.some((person) => person.code === portraitCode),
+              resetScroll: false
+            })
+          }
         />
       </PortraitStudio>
-      <PortraitPlaces code={portraitCode} />
-      {siteConfig.showReactSnippet && (
-        <PortraitSnippet
-          code={portraitCode}
-          copies={copies}
-          onCopy={() => setCopies((count) => count + 1)}
-        />
+      {siteConfig.showSnippet && (
+        <PortraitSnippet code={portraitCode} copies={copies} onCopy={countCopy} />
       )}
+      <PortraitPlaces code={portraitCode} />
     </>
   )
 }

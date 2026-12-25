@@ -34,4 +34,11 @@ export type Effect =
 
 /** What keeps a choice from showing on the portrait. */
 export type UnavailableReason =
-  "headscarf" | "headwear" | "noHeadwear" | "noJewelry" | "noHair" | "shortHair" | "dotEyes"
+  | "headscarf"
+  | "headwear"
+  | "overalls"
+  | "noHeadwear"
+  | "noJewelry"
+  | "noHair"
+  | "shortHair"
+  | "dotEyes"

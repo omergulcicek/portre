@@ -5,8 +5,10 @@ import { cn } from "cn"
 import { useOnScreen } from "@/hooks/use-on-screen"
 
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
+import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
 import { decodePortrait } from "@/features/portraits/helpers/portrait-code"
+import { portreWidth } from "@/features/portraits/helpers/portre-width"
 import { warnUnknownCode } from "@/features/portraits/helpers/warn-unknown-code"
 import { useLivePortrait } from "@/features/portraits/hooks/use-live-portrait"
 import type { PortreProps } from "@/features/portraits/types/portre.types"
@@ -21,6 +23,7 @@ export function Portre({
   id,
   title,
   popOut = DEFAULT_OPTIONS.popOut,
+  fullBody = DEFAULT_OPTIONS.fullBody,
   size = DEFAULT_OPTIONS.size,
   followPointer = DEFAULT_OPTIONS.followPointer,
   blink = DEFAULT_OPTIONS.blink,
@@ -37,7 +40,10 @@ export function Portre({
   })
   const onScreen = useOnScreen(frame)
   const answers = animated && reactions
-  const unknown = portrait === null
+  const brand = id === BRAND_ID
+  const unknown = portrait === null && !brand
+  // Nobody can say what a button without a name does, so it is only for the pointer then.
+  const Press = title ? "button" : "span"
 
   useEffect(() => {
     if (unknown) warnUnknownCode(id)
@@ -46,20 +52,22 @@ export function Portre({
   return (
     <span
       ref={frame}
-      style={{ width: size, height: size }}
+      style={{ width: portreWidth(size, fullBody), height: size }}
       className={cn(
         "relative inline-block",
         animated &&
-          "transition-[width,height] duration-[420ms] ease-in-out motion-reduce:transition-none"
+          "transition-[width,height] duration-[520ms] ease-frame motion-reduce:transition-none"
       )}
     >
       <PortraitOrGhost
         portrait={portrait}
+        brand={brand}
         {...face}
         animated={animated}
         blink={blink && onScreen}
         followPointer={followPointer && onScreen}
         frame={popOut ? "popOut" : "closed"}
+        fullBody={fullBody}
         hem
         // The button has the name when there is one.
         title={answers ? undefined : title}
@@ -67,10 +75,10 @@ export function Portre({
       />
       {/* On top of the drawing, not around it: it comes and goes, and the drawing stays the same. */}
       {answers && (
-        <button
-          type="button"
-          aria-label={title}
+        <Press
+          {...(title ? { type: "button", "aria-label": title } : { "aria-hidden": true })}
           {...press}
+          style={fullBody ? { borderRadius: "16.7% / 10%" } : undefined}
           className="absolute inset-0 cursor-pointer touch-manipulation rounded-portrait-0 outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-4 focus-visible:ring-ring"
         />
       )}

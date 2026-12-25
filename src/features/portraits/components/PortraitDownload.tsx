@@ -6,7 +6,8 @@ import { createRoot } from "react-dom/client"
 
 import { Button } from "@/components/ui/button"
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
-import { saveFile } from "@/features/portraits/helpers/save-file"
+import { portreWidth } from "@/features/portraits/helpers/portre-width"
+import { saveImage } from "@/features/portraits/helpers/save-image"
 import { svgToPng } from "@/features/portraits/helpers/svg-to-png"
 import type { Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
 import * as m from "@/paraglide/messages.js"
@@ -14,31 +15,37 @@ import * as m from "@/paraglide/messages.js"
 type PortraitDownloadProps = {
   /** `null` saves the ghost. */
   portrait: PortraitData | null
+  /** Saves the ghost of the brand then. */
+  brand?: boolean
+  fullBody: boolean
 }
 
 const SIZE = 1024
+/** Higher than the bust, so the face is not much smaller. */
+const FULL_BODY_SIZE = 1600
 
 /** Drawn again away from the page: the one on the screen may be blinking or looking at the pointer. */
-async function drawPng(portrait: PortraitData | null) {
+async function drawPng(who: Pick<PortraitDownloadProps, "portrait" | "brand">, fullBody: boolean) {
   const box = document.createElement("div")
   const root = createRoot(box)
   try {
-    flushSync(() => root.render(<PortraitOrGhost portrait={portrait} />))
+    flushSync(() => root.render(<PortraitOrGhost {...who} fullBody={fullBody} />))
     const svg = box.querySelector("svg")
     if (!svg) throw new Error("The portrait was not drawn")
-    return await svgToPng(svg, SIZE)
+    const height = fullBody ? FULL_BODY_SIZE : SIZE
+    return await svgToPng(svg, { width: portreWidth(height, fullBody), height })
   } finally {
     root.unmount()
   }
 }
 
-export function PortraitDownload({ portrait }: PortraitDownloadProps) {
+export function PortraitDownload({ portrait, brand, fullBody }: PortraitDownloadProps) {
   const [failed, setFailed] = useState(false)
 
   const download = async () => {
     setFailed(false)
     try {
-      saveFile(await drawPng(portrait), "portre.png")
+      await saveImage(await drawPng({ portrait, brand }, fullBody), "portre.png")
     } catch (error) {
       reportError(error)
       setFailed(true)

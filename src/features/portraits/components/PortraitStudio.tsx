@@ -1,13 +1,19 @@
-import { useRef } from "react"
+import { startTransition, useRef, useState } from "react"
 import type { ReactNode } from "react"
 
 import { ShuffleIcon } from "lucide-react"
 
+import { useOnScreen } from "@/hooks/use-on-screen"
+
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { CopyIdButton } from "@/features/portraits/components/CopyIdButton"
 import { PartPicker } from "@/features/portraits/components/PartPicker"
 import { PortraitDownload } from "@/features/portraits/components/PortraitDownload"
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
+import { ShowOffButton } from "@/features/portraits/components/ShowOffButton"
+import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
+import { BODY_PARTS } from "@/features/portraits/constants/parts.constants"
 import {
   decodePortrait,
   DEFAULT_PORTRAIT,
@@ -16,6 +22,7 @@ import {
 } from "@/features/portraits/helpers/portrait-code"
 import { useLivePortrait } from "@/features/portraits/hooks/use-live-portrait"
 import { useShrink } from "@/features/portraits/hooks/use-shrink"
+import { useTricks } from "@/features/portraits/hooks/use-tricks"
 import type { PartName, Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -24,6 +31,8 @@ type PortraitStudioProps = {
   onCodeChange: (code: string) => void
   /** Goes up by one every time the code is copied, and the portrait cheers. */
   copies?: number
+  /** Runs after the ID is on the clipboard. */
+  onCopy?: () => void
   /** Shown after the options, over the whole width. */
   children?: ReactNode
 }
@@ -44,7 +53,8 @@ const GROUPS: readonly { id: string; label: () => string; parts: readonly PartNa
     id: "accessories",
     label: m.group_accessories,
     parts: ["glasses", "headphones", "earrings", "necklace", "hairpin", "accessoryColor"]
-  }
+  },
+  { id: "body", label: m.group_body, parts: BODY_PARTS }
 ]
 
 /**
@@ -58,11 +68,30 @@ function rewind(tabs: HTMLElement | null) {
   if (passed > 0) window.scrollBy({ top: -passed, behavior: "instant" })
 }
 
-export function PortraitStudio({ code, onCodeChange, copies = 0, children }: PortraitStudioProps) {
+export function PortraitStudio({
+  code,
+  onCodeChange,
+  copies = 0,
+  onCopy,
+  children
+}: PortraitStudioProps) {
+  const [tab, setTab] = useState("face")
+  const fullBody = tab === "body"
+  const dressing = tab === "clothes"
   const tabs = useRef<HTMLDivElement>(null)
   const portrait = decodePortrait(code)
+  const brand = code === BRAND_ID
   const { frame, face, press } = useLivePortrait<HTMLButtonElement>({ portrait, copies })
+  const onScreen = useOnScreen(frame)
   const stage = useShrink()
+  const tricks = useTricks(frame, portrait, { active: fullBody, onScreen })
+  const drawing = {
+    portrait,
+    brand,
+    ...face,
+    animated: onScreen,
+    title: brand ? m.brand_label() : portrait ? m.studio_portrait_label() : m.ghost_label()
+  }
 
   const change = (next: PortraitData) => onCodeChange(encodePortrait(next))
 
@@ -70,7 +99,7 @@ export function PortraitStudio({ code, onCodeChange, copies = 0, children }: Por
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-4 pb-12 [--mini:clamp(4rem,20svh,7rem)] sm:px-6 md:gap-12">
       {/* The portrait stays in the window next to the options, and must stop before what follows them. On a
           phone it stays over the ready-made portraits too, so there this box is not in the way. */}
-      <div className="max-md:contents md:portrait-columns md:gap-y-6 md:pt-[calc(var(--portrait)*0.261-1.5rem)] md:[--portrait:clamp(13rem,100dvh-10.5rem,var(--portrait-column))]">
+      <div className="max-md:contents md:portrait-columns md:gap-y-6 md:pt-[calc(var(--portrait)*0.261-1.5rem)] md:[--portrait:clamp(13rem,100dvh-12.75rem,var(--portrait-column))]">
         {/* The background and the hair above it fill a square of `--portrait` together: 0.261 of it is for
           the hair, and that room is always there. The background is level with the tabs. On a wide screen
           it fills its column, unless the header and the buttons need the height: the whole column fits in
@@ -84,23 +113,30 @@ export function PortraitStudio({ code, onCodeChange, copies = 0, children }: Por
             ref={stage}
             className="flex w-full justify-center max-md:pointer-events-none max-md:sticky max-md:top-2 max-md:z-20 max-md:h-64 max-md:shrink-0 max-md:[--portrait:max(var(--mini),16rem-var(--shrunk,0px))] max-md:before:absolute max-md:before:-inset-x-4 max-md:before:-top-2 max-md:before:h-[calc(var(--portrait)+1.125rem)] max-md:before:bg-background"
           >
-            <button
-              ref={frame}
-              type="button"
-              {...press}
-              // Holding it on a phone selects nothing and opens no menu, and the page still scrolls.
-              className="pointer-events-auto relative w-full max-w-(--portrait) cursor-pointer touch-manipulation self-start rounded-[18.3%/24.8%] outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-4 focus-visible:ring-ring max-md:mt-[calc(var(--portrait)*0.261)]"
-            >
-              <PortraitOrGhost
-                portrait={portrait}
-                {...face}
-                animated
-                frame="open"
-                hem
-                title={portrait ? m.studio_portrait_label() : m.ghost_label()}
-                className="w-full"
-              />
-            </button>
+            <div className="@container relative w-full max-w-(--portrait) self-start max-md:mt-[calc(var(--portrait)*0.261)]">
+              <button
+                ref={frame}
+                type="button"
+                {...press}
+                {...(tricks.playing && {
+                  onClick: tricks.showOff,
+                  onPointerDown: undefined,
+                  onKeyDown: undefined
+                })}
+                // Holding it on a phone selects nothing and opens no menu, and the page still scrolls.
+                className="pointer-events-auto relative block w-full cursor-pointer touch-manipulation rounded-[18.3%/24.8%] outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-4 focus-visible:ring-ring"
+              >
+                <PortraitOrGhost
+                  {...drawing}
+                  {...(fullBody && tricks.drawing)}
+                  fullBody={fullBody || dressing}
+                  frame={dressing ? "waist" : "open"}
+                  hem
+                  className="w-full"
+                />
+              </button>
+              {fullBody && portrait && <ShowOffButton onClick={tricks.showOff} />}
+            </div>
           </div>
           {/* On a phone the background of the portrait covers the first 0.625rem of the gap. */}
           <div className="relative mt-2.5 flex w-full justify-center gap-3">
@@ -109,7 +145,7 @@ export function PortraitStudio({ code, onCodeChange, copies = 0, children }: Por
               role="status"
               className="absolute inset-x-0 bottom-full pb-1.5 text-center text-sm font-medium md:pb-2 md:text-[0.8125rem] md:leading-4"
             >
-              {!portrait && m.ghost_message()}
+              {!portrait && !brand && m.ghost_message()}
             </p>
             <Button
               size="lg"
@@ -119,17 +155,26 @@ export function PortraitStudio({ code, onCodeChange, copies = 0, children }: Por
               <ShuffleIcon aria-hidden />
               {m.studio_shuffle()}
             </Button>
-            <PortraitDownload portrait={portrait} />
+            <PortraitDownload portrait={portrait} brand={brand} fullBody={fullBody} />
           </div>
+          <CopyIdButton
+            id={encodePortrait(portrait ?? DEFAULT_PORTRAIT)}
+            disabled={!portrait}
+            onCopy={onCopy}
+          />
         </section>
 
         {/* As tall as the fullest tab, Face, so the page below never moves. Measure again after adding a
           part, or options that start a new row. */}
         <Tabs
           ref={tabs}
-          onValueChange={() => rewind(tabs.current)}
-          defaultValue="face"
-          className="min-h-293 min-w-0 gap-6 min-[360px]:min-h-253 md:max-[53rem]:min-h-293 lg:min-h-245"
+          value={tab}
+          onValueChange={(next: string) => {
+            // A tab is dozens of drawings, and the page must not wait for them.
+            startTransition(() => setTab(next))
+            rewind(tabs.current)
+          }}
+          className="min-h-215 min-w-0 gap-6 min-[361px]:min-h-232 md:max-[53rem]:min-h-206 lg:min-h-245"
         >
           <div className="max-md:sticky max-md:top-[calc(var(--mini)+1rem)] max-md:z-10 max-md:-mx-4 max-md:-my-2 max-md:bg-background max-md:px-4 max-md:py-2">
             <TabsList className="h-11 w-full shrink-0 rounded-2xl p-0">
@@ -137,7 +182,7 @@ export function PortraitStudio({ code, onCodeChange, copies = 0, children }: Por
                 <TabsTrigger
                   key={id}
                   value={id}
-                  className="h-full rounded-2xl border-3 border-transparent px-1 font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
+                  className="h-full rounded-2xl border-3 border-transparent px-1 font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background max-[359px]:px-0.5 max-[359px]:text-[0.8125rem] data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
                 >
                   {label()}
                 </TabsTrigger>
