@@ -21,15 +21,25 @@
 
 The whole portrait fits in a short code in the page address. Anyone who opens the link sees the same face, and nothing is stored.
 
+## Ready-made portraits
+
+Some of them have a move of their own. Pick one, then press and hold.
+
+<p align="center">
+  <img src=".github/assets/portre-moves.webp" alt="Tony Stark puts on his suit and flies, Gandalf lights his staff, Michael Jackson leans over, Jack Sparrow lifts his hat and Harry Potter catches the snitch" width="840" />
+</p>
+
 ## Use it on your site
 
-The code of your portrait is in the page address, after `p=`.
+Make a portrait on [portre.io](https://portre.io) and copy its ID.
 
-### React
+For React, Vue and other frameworks, install it once:
 
 ```bash
 npm install portre
 ```
+
+### React
 
 <!-- prettier-ignore -->
 ```jsx
@@ -39,10 +49,6 @@ import { Portre } from "portre/react"
 ```
 
 ### Vue
-
-```bash
-npm install portre
-```
 
 ```vue
 <script setup>

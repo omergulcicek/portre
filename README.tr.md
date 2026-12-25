@@ -21,15 +21,25 @@
 
 Portrenin tamamı sayfa adresindeki kısa koda sığar. Bağlantıyı açan herkes aynı yüzü görür, hiçbir şey saklanmaz.
 
+## Hazır portreler
+
+Bazılarının kendine özgü bir hareketi var. Birini seç, sonra basılı tut.
+
+<p align="center">
+  <img src=".github/assets/portre-moves.webp" alt="Tony Stark zırhını giyip uçuyor, Gandalf asasını parlatıyor, Michael Jackson öne eğiliyor, Jack Sparrow şapkasını kaldırıyor, Harry Potter altın snitch’i yakalıyor" width="840" />
+</p>
+
 ## Sitende kullan
 
-Portrenin kodu sayfa adresinde, `p=` kısmından sonra yazar.
+[portre.io](https://portre.io/tr) adresinde portreni oluştur, ID’sini kopyala.
 
-### React
+React, Vue ve diğer framework’ler için bir kez kur:
 
 ```bash
 npm install portre
 ```
+
+### React
 
 <!-- prettier-ignore -->
 ```jsx
@@ -39,10 +49,6 @@ import { Portre } from "portre/react"
 ```
 
 ### Vue
-
-```bash
-npm install portre
-```
 
 ```vue
 <script setup>

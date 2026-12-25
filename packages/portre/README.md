@@ -2,7 +2,11 @@
 
 Live avatars that blink, follow your cursor and react to clicks. For React, Vue, HTML and any other framework.
 
-Make a portrait on the [Portre site](https://portre.io) and copy its code.
+Make a portrait on the [Portre site](https://portre.io) and copy its ID.
+
+```bash
+npm install portre
+```
 
 ## React
 
@@ -35,7 +39,7 @@ In React and Vue the server sends the drawing with the page, so it shows without
 <portre-avatar code="a0181110003422003500" label="Ada"></portre-avatar>
 ```
 
-With a bundler, run `npm install portre` and write `import "portre"` instead of the script.
+No install needed. With a bundler, write `import "portre"` instead of the script.
 
 The tag is empty until the script runs. Give it a size in your CSS, and nothing on the page moves:
 
@@ -49,7 +53,7 @@ portre-avatar {
 
 ## Angular, Svelte and others
 
-Use the `<portre-avatar>` tag here too. Run `npm install portre` and write `import "portre"` once.
+Use the `<portre-avatar>` tag here too, and write `import "portre"` once.
 
 ```svelte
 <script>
