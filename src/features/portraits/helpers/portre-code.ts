@@ -1,33 +1,72 @@
 import {
   DEFAULT_OPTIONS,
-  NEED_ANIMATION,
   OPTION_ORDER
 } from "@/features/portraits/constants/portre-options.constants"
-import type { PortreOptions } from "@/features/portraits/types/portre.types"
+import { hasNoEffect } from "@/features/portraits/helpers/has-no-effect"
+import type { PortreOptions, SnippetLanguage } from "@/features/portraits/types/portre.types"
 
 /** An empty text is an option that is not in the code. */
 export type OptionTexts = Record<keyof PortreOptions, string>
 
+/** `followPointer` in React, `follow-pointer` in HTML and Vue. */
+function optionName(name: keyof PortreOptions, language: SnippetLanguage) {
+  return language === "react"
+    ? name
+    : name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+}
+
 /** Only what is different from the default is written, and nothing that has no effect. */
-export function optionTexts(options: PortreOptions): OptionTexts {
-  const text = (name: keyof PortreOptions) => {
-    const value = options[name]
-    if (value === DEFAULT_OPTIONS[name]) return ""
-    if (!options.animated && NEED_ANIMATION.includes(name)) return ""
-    return value === true ? name : `${name}={${value}}`
+export function optionTexts(options: PortreOptions, language: SnippetLanguage): OptionTexts {
+  const text = (option: keyof PortreOptions) => {
+    const value = options[option]
+    if (value === DEFAULT_OPTIONS[option]) return ""
+    if (hasNoEffect(option, options)) return ""
+    const name = optionName(option, language)
+    if (value === true) return name
+    if (language === "react") return `${name}={${value}}`
+    return `${language === "vue" ? ":" : ""}${name}="${value}"`
   }
   return Object.fromEntries(OPTION_ORDER.map((name) => [name, text(name)])) as OptionTexts
 }
 
-export function portreCode(id: string, options: PortreOptions) {
-  const texts = optionTexts(options)
-  const lines = [`id="${id}"`, ...OPTION_ORDER.map((name) => texts[name]).filter(Boolean)]
-  return `import { Portre } from "portre"\n\n<Portre\n${lines.map((line) => `  ${line}\n`).join("")}/>`
+/**
+ * The code of a portrait. Everything has a line of its own, so that it fits
+ * next to the example.
+ */
+export function portreCode(id: string, texts: OptionTexts, language: SnippetLanguage) {
+  const written = OPTION_ORDER.map((name) => texts[name]).filter(Boolean)
+  const attributes = (indent: string, ...lines: string[]) =>
+    [...lines, ...written].map((line) => `${indent}${line}\n`).join("")
+
+  switch (language) {
+    case "html":
+      return `<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/portre@1"
+></script>
+
+<portre-avatar
+${attributes("  ", `code="${id}"`)}></portre-avatar>`
+    case "react":
+      return `import { Portre } from "portre/react"
+
+<Portre
+${attributes("  ", `id="${id}"`)}/>`
+    case "vue":
+      return `<script setup>
+import { Portre } from "portre/vue"
+</script>
+
+<template>
+  <Portre
+${attributes("    ", `id="${id}"`)}  />
+</template>`
+  }
 }
 
 /**
  * One key press on the way from the shown texts to the new ones. Whatever has to go is deleted
- * first, so the code never has more lines than its box has room for. The same object when done.
+ * first, so the code does not grow just to shrink again. The same object when done.
  */
 export function typeStep(shown: OptionTexts, goal: OptionTexts): OptionTexts {
   const deletes = OPTION_ORDER.some((name) => !goal[name].startsWith(shown[name]))

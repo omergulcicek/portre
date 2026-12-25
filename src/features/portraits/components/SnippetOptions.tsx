@@ -2,22 +2,25 @@ import { useId } from "react"
 
 import {
   EXAMPLE_SIZES,
-  NEED_ANIMATION,
   OPTION_ORDER
 } from "@/features/portraits/constants/portre-options.constants"
+import { hasNoEffect } from "@/features/portraits/helpers/has-no-effect"
 import type { PortreOptions } from "@/features/portraits/types/portre.types"
 import * as m from "@/paraglide/messages.js"
+
+/** Who the example shows instead of the portrait: Portre itself, or the ghost of a wrong code. */
+export type Stranger = "brand" | "nobody"
 
 type SnippetOptionsProps = {
   options: PortreOptions
   onChange: (options: PortreOptions) => void
-  /** The example has a code that nobody has. */
-  nobody: boolean
-  onNobodyChange: (nobody: boolean) => void
+  stranger: Stranger | undefined
+  onStrangerChange: (stranger: Stranger | undefined) => void
 }
 
 const LABELS: Record<keyof PortreOptions, () => string> = {
   popOut: m.option_pop_out,
+  fullBody: m.option_full_body,
   size: m.option_size,
   animated: m.option_animated,
   followPointer: m.option_follow_pointer,
@@ -25,26 +28,32 @@ const LABELS: Record<keyof PortreOptions, () => string> = {
   reactions: m.option_reactions
 }
 
-const rowClass = "relative flex h-9 items-center gap-2 text-sm md:h-10"
-const nameClass = "font-mono text-xs text-muted-foreground max-[360px]:hidden"
+const STRANGERS = [
+  { name: "brand", label: m.snippet_brand },
+  { name: "nobody", label: m.snippet_nobody }
+] as const satisfies readonly { name: Stranger; label: () => string }[]
+
+const rowClass = "relative flex h-9 items-center gap-2 text-sm"
 const switchClass =
   "relative ml-auto h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-muted-foreground transition-colors outline-none before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-muted-foreground before:transition-transform checked:border-ink checked:bg-turquoise checked:before:translate-x-4 checked:before:bg-ink focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:before:transition-none"
 
-/** Every option of the component, to turn on and off one by one, and what happens to a wrong code. */
-export function SnippetOptions({ options, onChange, nobody, onNobodyChange }: SnippetOptionsProps) {
+/** Every option of the component, to turn on and off one by one, and who else a code can show. */
+export function SnippetOptions({
+  options,
+  onChange,
+  stranger,
+  onStrangerChange
+}: SnippetOptionsProps) {
   const sizeId = useId()
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="divide-y">
+    <div className="@container flex flex-col gap-2">
+      <div className="grid gap-x-8 *:border-b @md:grid-cols-2">
         {OPTION_ORDER.map((name) => {
           if (name === "size") {
             return (
               <div key={name} role="radiogroup" aria-labelledby={sizeId} className={rowClass}>
                 <span id={sizeId}>{LABELS.size()}</span>
-                <span aria-hidden translate="no" className={nameClass}>
-                  size
-                </span>
                 <span className="ml-auto flex">
                   {EXAMPLE_SIZES.map((size) => (
                     <label key={size} className="relative cursor-pointer">
@@ -65,16 +74,13 @@ export function SnippetOptions({ options, onChange, nobody, onNobodyChange }: Sn
             )
           }
 
-          const disabled = !options.animated && NEED_ANIMATION.includes(name)
+          const disabled = hasNoEffect(name, options)
           return (
             <label
               key={name}
               className={`${rowClass} cursor-pointer has-disabled:cursor-not-allowed has-disabled:text-muted-foreground`}
             >
               {LABELS[name]()}
-              <span aria-hidden translate="no" className={nameClass}>
-                {name}
-              </span>
               <input
                 type="checkbox"
                 role="switch"
@@ -87,17 +93,21 @@ export function SnippetOptions({ options, onChange, nobody, onNobodyChange }: Sn
           )
         })}
       </div>
-      {/* On a ground of its own and without a name in code: it is not an option of the component. */}
-      <label className={`${rowClass} cursor-pointer rounded-xl bg-muted/70 px-3`}>
-        {m.snippet_nobody()}
-        <input
-          type="checkbox"
-          role="switch"
-          checked={nobody}
-          onChange={(event) => onNobodyChange(event.target.checked)}
-          className={switchClass}
-        />
-      </label>
+      {/* On a ground of their own below the others: they are not options of the component. */}
+      <div className="grid gap-2 @md:grid-cols-2">
+        {STRANGERS.map(({ name, label }) => (
+          <label key={name} className={`${rowClass} cursor-pointer rounded-xl bg-muted/70 px-3`}>
+            {label()}
+            <input
+              type="checkbox"
+              role="switch"
+              checked={stranger === name}
+              onChange={(event) => onStrangerChange(event.target.checked ? name : undefined)}
+              className={switchClass}
+            />
+          </label>
+        ))}
+      </div>
     </div>
   )
 }

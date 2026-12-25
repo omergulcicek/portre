@@ -1,7 +1,8 @@
-import type { PortreOptions } from "@/features/portraits/types/portre.types"
+import type { PortreOptions, SnippetLanguage } from "@/features/portraits/types/portre.types"
 
 export const DEFAULT_OPTIONS: PortreOptions = {
   popOut: false,
+  fullBody: false,
   size: 160,
   followPointer: true,
   blink: true,
@@ -12,6 +13,7 @@ export const DEFAULT_OPTIONS: PortreOptions = {
 /** The order they are written in, on the page and in the code. */
 export const OPTION_ORDER = [
   "popOut",
+  "fullBody",
   "size",
   "animated",
   "followPointer",
@@ -19,12 +21,14 @@ export const OPTION_ORDER = [
   "reactions"
 ] as const satisfies readonly (keyof PortreOptions)[]
 
-/** Without animation these change nothing, so they can not be chosen and are not in the code. */
-export const NEED_ANIMATION: readonly (keyof PortreOptions)[] = [
-  "followPointer",
-  "blink",
-  "reactions"
-]
+/** The tabs of the code, in the order of the page. */
+export const SNIPPET_LANGUAGES = [
+  { id: "react", label: "React" },
+  { id: "vue", label: "Vue" },
+  { id: "html", label: "HTML" }
+] as const satisfies readonly { id: SnippetLanguage; label: string }[]
+
+export const INSTALL_COMMAND = "npm install portre"
 
 /** The last one is as large as the example gets, see the stage in PortraitSnippet. */
 export const EXAMPLE_SIZES = [64, 160, 240] as const

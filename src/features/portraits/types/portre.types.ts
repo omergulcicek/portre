@@ -1,8 +1,13 @@
+/** What the code in the "Use it on your site" section is written in. */
+export type SnippetLanguage = "html" | "react" | "vue"
+
 /** Everything that can be set on `<Portre />` besides the portrait itself. */
 export type PortreOptions = {
   /** The head rises out of a lower background. It all still fits in `size`. */
   popOut: boolean
-  /** Width and height in pixels. */
+  /** From head to toe, on a higher background. */
+  fullBody: boolean
+  /** Width and height in pixels. Of a full body it is the height, and the width is 0.6 of it. */
   size: number
   /** The eyes follow the pointer. */
   followPointer: boolean
