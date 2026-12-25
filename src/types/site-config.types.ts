@@ -7,6 +7,8 @@ export type SiteConfig = {
     github: string
     buyMeACoffee: string
   }
+  /** Off, nothing links to the repo, because GitHub shows visitors a missing page. */
+  repoPublic: boolean
   /** The "Use it on your site" section on the home page. */
   showSnippet: boolean
   /** Off, that section says the package is still to come. */

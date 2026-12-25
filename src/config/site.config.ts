@@ -10,6 +10,8 @@ export const siteConfig: SiteConfig = {
     github: "https://github.com/omergulcicek/portre",
     buyMeACoffee: "https://buymeacoffee.com/omergulcicek"
   },
+  // The repo is still private. Turn this on when it opens, and the links and the star count appear.
+  repoPublic: false,
   showSnippet: true,
   // The npm package is not published yet. Turn this on when it is, and the "coming soon" label goes.
   npmPublished: false

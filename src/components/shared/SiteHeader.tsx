@@ -21,7 +21,7 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-1">
           <LanguageSwitcher />
-          <GithubLink />
+          {siteConfig.repoPublic && <GithubLink />}
           <ThemeToggle />
         </div>
       </div>
