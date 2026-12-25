@@ -5,8 +5,10 @@ import {
   STREET_SCALE
 } from "@/features/portraits/constants/body.constants"
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
+import { WARDROBE } from "@/features/portraits/constants/wardrobe.constants"
 import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
+import { provideWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { PortreProps } from "@/features/portraits/types/portre.types"
 
 import { drawStill } from "./draw-still"
@@ -16,6 +18,9 @@ type Options = {
 }
 
 type SvgOptions = Options & Pick<PortreProps, "size" | "fullBody" | "popOut" | "title">
+
+// The functions answer at once, so here the ready-made portraits can not come later.
+provideWardrobe(WARDROBE)
 
 /** Whether somebody has this code. No code at all is nobody, and the brand is not a person. */
 export const isPortreCode = (code: unknown): code is string =>

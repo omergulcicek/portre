@@ -5,7 +5,7 @@ const config = {
     "src/start.ts",
     "src/server.ts",
     "src/routes/**/*.{ts,tsx}",
-    "packages/portre/src/{element.tsx,react.ts,vue.ts,svg.ts,cn.ts}",
+    "packages/portre/src/{element.tsx,react.ts,vue.ts,svg.ts,cn.ts,wardrobe-packed.ts,cdn.ts}",
     "packages/portre/types/{index,react,vue,svg}.d.ts"
   ],
   project: ["src/**/*.{ts,tsx,js,jsx}", "packages/**/*.{ts,tsx}", "!packages/*/dist/**"],

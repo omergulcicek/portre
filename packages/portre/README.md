@@ -2,7 +2,7 @@
 
 Live avatars that blink, follow your cursor and react to clicks. For React, Vue, HTML and any other framework.
 
-Make a portrait on the [Portre site](https://github.com/omergulcicek/portre) and copy its code.
+Make a portrait on the [Portre site](https://portre.io) and copy its code.
 
 ## React
 
@@ -89,6 +89,10 @@ export class App {
 | `followPointer` | `follow-pointer` | `true`  | The eyes follow the pointer.                           |
 | `blink`         | `blink`          | `true`  | Blinks now and then.                                   |
 | `reactions`     | `reactions`      | `true`  | Answers when it is hovered, clicked or held down.      |
+
+The ready-made portraits have a name for an id, such as `bob-marley`, `frida-kahlo` or `einstein`. When a drawing gets better in a new version, a name shows the new one, and a code stays as it is. Pick one on the [Portre site](https://portre.io) and copy its ID.
+
+Their drawings are in a separate file, which a browser loads only when a page shows one of them. The special moves of some characters are in more files, for the first time somebody holds one down. An avatar of your own loads none of this. Only `portre/svg` always has the drawings, because its functions answer at once.
 
 The id `brand` is always the ghost of Portre itself, for a link or a credit.
 

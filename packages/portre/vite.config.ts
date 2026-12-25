@@ -43,6 +43,32 @@ const smallCn: Plugin = {
   resolveId: (id) => (id === "cn" ? path("src/cn.ts") : undefined)
 }
 
+/** Where a file finds the ready-made portraits, which only some avatars need. */
+export const WARDROBES = {
+  lazy: path("../../src/features/portraits/helpers/wardrobe-source.ts"),
+  packed: path("src/wardrobe-packed.ts"),
+  characters: path("../../src/features/portraits/constants/wardrobe.constants.tsx")
+}
+
+/** Without a file it stays an import: package.json gives a browser the lazy one, a server the other. */
+export const wardrobe = (file?: string): Plugin => ({
+  name: "portre:wardrobe",
+  enforce: "pre",
+  resolveId(id) {
+    if (id.endsWith("/helpers/wardrobe-source")) return file ?? { id: "#wardrobe", external: true }
+  }
+})
+
+const { version } = JSON.parse(readFileSync(path("package.json"), "utf8")) as { version: string }
+
+/** Vite wraps every `import()` in a loader for stylesheets, and no file of the package has one. */
+const bareImports: Plugin = {
+  name: "portre:bare-imports",
+  transform(_, id) {
+    if (id === "\0vite/preload-helper.js") return "export const __vitePreload = (load) => load()"
+  }
+}
+
 const SITE_STYLES = path("../../src/styles/tailwind.css")
 
 /** The portrait animations are the last part of the stylesheet of the site, from this comment on. */
@@ -63,9 +89,16 @@ const styles: Plugin = {
   }
 }
 
-export default defineConfig({
+export const SHARED = {
   root: path("."),
-  publicDir: false,
+  publicDir: false as const,
+  define: { PORTRE_VERSION: JSON.stringify(version) },
   resolve: { alias: { "@": path("../../src") } },
-  plugins: [preact, smallCn, styles]
+  plugins: [preact, smallCn, styles, bareImports]
+}
+
+/** For the tests, which draw like a server. The package itself is built in build.ts. */
+export default defineConfig({
+  ...SHARED,
+  plugins: [...SHARED.plugins, wardrobe(WARDROBES.packed)]
 })

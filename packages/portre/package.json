@@ -24,7 +24,7 @@
     "nextjs",
     "nuxt"
   ],
-  "homepage": "https://github.com/omergulcicek/portre#readme",
+  "homepage": "https://portre.io",
   "bugs": {
     "url": "https://github.com/omergulcicek/portre/issues"
   },
@@ -43,8 +43,21 @@
   "sideEffects": [
     "./dist/index.js",
     "./dist/element.js",
-    "./dist/cdn.js"
+    "./dist/cdn.js",
+    "./dist/cdn/index.js",
+    "./dist/svg.js"
   ],
+  "imports": {
+    "#wardrobe": {
+      "workerd": "./dist/wardrobe-packed.js",
+      "edge-light": "./dist/wardrobe-packed.js",
+      "deno": "./dist/wardrobe-packed.js",
+      "bun": "./dist/wardrobe-packed.js",
+      "browser": "./dist/wardrobe-lazy.js",
+      "node": "./dist/wardrobe-packed.js",
+      "default": "./dist/wardrobe-lazy.js"
+    }
+  },
   "exports": {
     ".": {
       "types": "./types/index.d.ts",

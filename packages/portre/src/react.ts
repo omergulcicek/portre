@@ -17,6 +17,8 @@ export function Portre(props: PortreProps) {
   return createElement(TAG, {
     ...writeAttributes(props),
     style: boxStyle(size, fullBody),
-    dangerouslySetInnerHTML: still
+    dangerouslySetInnerHTML: still,
+    // The server already has the drawing of a name, and the browser is still loading it.
+    suppressHydrationWarning: true
   })
 }

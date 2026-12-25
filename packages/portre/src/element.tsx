@@ -2,6 +2,8 @@ import { createRoot } from "react-dom/client"
 import type { Root } from "react-dom/client"
 
 import { Portre } from "@/features/portraits/components/Portre"
+import { needsWardrobe } from "@/features/portraits/helpers/needs-wardrobe"
+import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 
 import { ATTRIBUTES, readAttributes, TAG } from "./attributes"
 import styles from "./portre.css?inline"
@@ -27,13 +29,10 @@ class PortreAvatar extends Base {
   static observedAttributes = ATTRIBUTES
 
   #root: Root | undefined
+  #live = false
 
   connectedCallback() {
-    // First, so that a browser without shared sheets keeps the drawing of the server.
-    const shared = sharedSheet()
-    const shadow = this.shadowRoot ?? this.attachShadow({ mode: "open" })
-    shadow.adoptedStyleSheets = [shared]
-    this.#root = createRoot(shadow)
+    this.#live = true
     this.#draw()
   }
 
@@ -43,12 +42,26 @@ class PortreAvatar extends Base {
 
   /** Ends its timers and listeners. A tag that only moves is connected again right after this. */
   disconnectedCallback() {
+    this.#live = false
     this.#root?.unmount()
     this.#root = undefined
   }
 
   #draw() {
-    this.#root?.render(<Portre {...readAttributes(this)} />)
+    if (!this.#live) return
+    const props = readAttributes(this)
+    // What the page shows until then stays: the drawing of the server, or the portrait before.
+    if (needsWardrobe(props.id)) return void loadWardrobe().then(() => this.#draw())
+    this.#root ??= this.#open()
+    this.#root.render(<Portre {...props} />)
+  }
+
+  #open() {
+    // First, so that a browser without shared sheets keeps the drawing of the server.
+    const shared = sharedSheet()
+    const shadow = this.shadowRoot ?? this.attachShadow({ mode: "open" })
+    shadow.adoptedStyleSheets = [shared]
+    return createRoot(shadow)
   }
 }
 

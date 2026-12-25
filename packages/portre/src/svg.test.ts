@@ -2,11 +2,12 @@
 import type * as Published from "portre/svg"
 import { describe, expect, expectTypeOf, it } from "vitest"
 
+import { CHARACTERS } from "@/features/portraits/constants/characters.constants"
 import { DEFAULT_PORTRAIT, encodePortrait } from "@/features/portraits/helpers/portrait-code"
 
 import { isPortreCode, portreGroup, portreShoulders, portreSvg } from "./svg"
 
-const code = encodePortrait({ ...DEFAULT_PORTRAIT, clothes: "striped", necklace: "chain" })
+const code = encodePortrait({ ...DEFAULT_PORTRAIT, clothes: "striped", necklace: "pendant" })
 const ids = (text: string) => [...text.matchAll(/ id="([^"]+)"/g)].map((match) => match[1] ?? "")
 const uses = (text: string) => [...text.matchAll(/url\(#([^)]+)\)/g)].map((match) => match[1])
 
@@ -97,4 +98,11 @@ it("publishes the functions that it has", () => {
   expectTypeOf<Parameters<typeof Published.portreGroup>>().branded.toEqualTypeOf<
     Parameters<typeof portreGroup>
   >()
+})
+
+it("draws a ready-made portrait by its name", () => {
+  expect(isPortreCode("bob-marley")).toBe(true)
+  expect(isPortreCode("bob-marlee")).toBe(false)
+  const named = portreSvg("bob-marley", { prefix: "x-" })
+  expect(named).toBe(portreSvg(CHARACTERS["bob-marley"], { prefix: "x-" }))
 })
