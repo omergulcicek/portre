@@ -1,3 +1,4 @@
+import { GalaBody } from "@/features/portraits/components/GalaBody"
 import { GownBody } from "@/features/portraits/components/GownBody"
 import { KaftanBody } from "@/features/portraits/components/KaftanBody"
 import {
@@ -324,6 +325,15 @@ export function BodyCostume(props: BodyCostumeProps) {
     case "gown":
       return (
         <GownBody
+          {...{ half, shoulder, hip, torso }}
+          cloth={props.fill ?? cloth}
+          skin={SKIN_TONES[portrait.skin].base}
+          size={portrait}
+        />
+      )
+    case "gala":
+      return (
+        <GalaBody
           {...{ half, shoulder, hip, torso }}
           cloth={props.fill ?? cloth}
           skin={SKIN_TONES[portrait.skin].base}

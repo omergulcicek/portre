@@ -65,6 +65,7 @@ export const PARTS = {
     "mantle",
     "kaftan",
     "gown",
+    "gala",
     "cape",
     "armor"
   ],

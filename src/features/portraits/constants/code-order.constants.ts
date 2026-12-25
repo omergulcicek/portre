@@ -64,7 +64,8 @@ const LISTS = {
     "spySuit",
     "sorceress",
     "kaftan",
-    "gown"
+    "gown",
+    "gala"
   ],
   clothesColor: ["white", "yellow", "pink", "turquoise", "red", "green", "navy", "black"],
   background: ["cream", "yellow", "pink", "lilac", "green", "turquoise", "blue", "coral", "sky"],

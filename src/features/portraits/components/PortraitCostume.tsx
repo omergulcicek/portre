@@ -1,3 +1,4 @@
+import { GalaChest } from "@/features/portraits/components/GalaChest"
 import { GownChest } from "@/features/portraits/components/GownChest"
 import { KaftanBust } from "@/features/portraits/components/KaftanBust"
 import { SIDES } from "@/features/portraits/constants/drawing.constants"
@@ -231,6 +232,7 @@ export function PortraitCostume(props: PortraitCostumeProps) {
       )}
       {clothes === "kaftan" && <KaftanBust />}
       {clothes === "gown" && <GownChest skin={skin} />}
+      {clothes === "gala" && <GalaChest skin={skin} />}
       {clothes === "armor" && (
         <>
           <path

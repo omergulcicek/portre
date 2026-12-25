@@ -13,14 +13,14 @@ export const THEMES: readonly Theme[] = [
     id: "turkey",
     title: m.theme_turkey,
     home: "tr",
-    // Anatolian rock first, then the sultan, then the stage and the screen, and the tales last.
+    // Anatolian rock first, then the sultan, then the stage and the screen.
     people: [
       { name: "Barış Manço", id: "baris-manco" },
       { name: "Cem Karaca", id: "cem-karaca" },
       { name: m.person_mehmed, id: "fatih-sultan-mehmet" },
       { name: "Zeki Müren", id: "zeki-muren" },
       { name: "Türkan Şoray", id: "turkan-soray" },
-      { name: "Keloğlan", id: "keloglan" }
+      { name: "Bülent Ersoy", id: "bulent-ersoy" }
     ]
   },
   {

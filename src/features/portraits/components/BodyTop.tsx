@@ -219,6 +219,7 @@ export function BodyTop({ portrait, size: { half, shoulder, hip }, clipId, fill 
     case "mantle":
     case "kaftan":
     case "gown":
+    case "gala":
     case "armor":
     case "cape":
       return getWardrobe()?.top({ portrait, half, bend, shoulder, hip, torso, hem, fill })

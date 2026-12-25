@@ -27,7 +27,7 @@ type BodyArmProps = {
   fill?: string
 }
 
-const SHORT_SLEEVES: readonly Portrait["clothes"][] = ["tee", "striped", "overalls"]
+const SHORT_SLEEVES: readonly Portrait["clothes"][] = ["tee", "striped", "overalls", "gala"]
 
 const BARE: readonly Portrait["clothes"][] = ["sleeveless", "sorceress"]
 

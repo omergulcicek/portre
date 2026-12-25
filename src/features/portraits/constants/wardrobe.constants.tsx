@@ -1,9 +1,11 @@
 import { BodyCostume } from "@/features/portraits/components/BodyCostume"
+import { GalaChest } from "@/features/portraits/components/GalaChest"
 import { GownChest } from "@/features/portraits/components/GownChest"
 import { HeldInFront } from "@/features/portraits/components/HeldInFront"
 import { HeldItem } from "@/features/portraits/components/HeldItem"
 import { KaftanChest } from "@/features/portraits/components/KaftanChest"
 import { KaftanCloak } from "@/features/portraits/components/KaftanCloak"
+import { PortraitBouffant } from "@/features/portraits/components/PortraitBouffant"
 import { PortraitBrocade } from "@/features/portraits/components/PortraitBrocade"
 import { PortraitCostume } from "@/features/portraits/components/PortraitCostume"
 import { PortraitCostumeHat } from "@/features/portraits/components/PortraitCostumeHat"
@@ -11,6 +13,7 @@ import { PortraitElfEars } from "@/features/portraits/components/PortraitElfEars
 import { PortraitGrayTemples } from "@/features/portraits/components/PortraitGrayTemples"
 import { PortraitLeaningCap } from "@/features/portraits/components/PortraitLeaningCap"
 import { PortraitPleats } from "@/features/portraits/components/PortraitPleats"
+import { PortraitPolkaDots } from "@/features/portraits/components/PortraitPolkaDots"
 import { PortraitScar } from "@/features/portraits/components/PortraitScar"
 import { PortraitSequins } from "@/features/portraits/components/PortraitSequins"
 import { PortraitSultanTurban } from "@/features/portraits/components/PortraitSultanTurban"
@@ -39,12 +42,11 @@ export const WARDROBE: Wardrobe = {
   halfBodies: HALF_BODIES,
   clothes: (props) => <PortraitCostume {...props} />,
   top: (props) => <BodyCostume {...props} />,
-  chest: ({ clothes, skin, ...props }) =>
-    clothes === "kaftan" ? (
-      <KaftanChest {...props} />
-    ) : (
-      clothes === "gown" && <GownChest {...props} skin={skin} />
-    ),
+  chest: ({ clothes, skin, ...props }) => {
+    if (clothes === "kaftan") return <KaftanChest {...props} />
+    if (clothes === "gown") return <GownChest {...props} skin={skin} />
+    return clothes === "gala" && <GalaChest {...props} skin={skin} />
+  },
   cloak: ({ clothes, ...props }) => clothes === "kaftan" && <KaftanCloak {...props} />,
   headwear: (props) => <PortraitCostumeHat {...props} />,
   traits: {
@@ -55,6 +57,12 @@ export const WARDROBE: Wardrobe = {
       // Thin, and its ends hang down like a crescent.
       mustache:
         "M200 231C184 227 161 233 155 269C167 249 184 241 200 242C216 241 233 249 245 269C239 233 216 227 200 231Z"
+    },
+    "bulent-ersoy": {
+      ownHair: <PortraitBouffant />,
+      eyeShadow: ["#35c4b5", "#ffd34d"],
+      lips: "#e2413f",
+      cloth: (props) => <PortraitPolkaDots {...props} />
     },
     "mona-lisa": {
       cloth: (props) => <PortraitPleats {...props} />,

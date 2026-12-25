@@ -1,12 +1,21 @@
 import { TrickProp } from "@/features/portraits/components/TrickProp"
 import { TrickSparkles } from "@/features/portraits/components/TrickSparkles"
 import { SKIN_TONES } from "@/features/portraits/constants/palette.constants"
+import {
+  grip,
+  MICROPHONE,
+  MICROPHONE_STEEL,
+  NOTE,
+  NOTES,
+  notesFrom,
+  POOL
+} from "@/features/portraits/constants/singing.constants"
 import { feetLine } from "@/features/portraits/helpers/body-size"
 import { handAt } from "@/features/portraits/helpers/pose"
 import { twinkle } from "@/features/portraits/helpers/props"
 import { between, bump, during, valueAt } from "@/features/portraits/helpers/track"
 import type { Shape } from "@/features/portraits/types/shape.types"
-import type { PropPose, Trick, TrickBody } from "@/features/portraits/types/trick.types"
+import type { Trick } from "@/features/portraits/types/trick.types"
 
 const CATCH = 1050
 const LET_GO = 5650
@@ -17,29 +26,9 @@ const REST = 5350
 /** Below this angle the shirt covers a part of the arm, so the longer one stays away. */
 const RAISED = 52
 
-const BLACK = "#3a3442"
-const STEEL = "#c9ced8"
-
-/** The hand holds it at 0,0. The pole is a prop of its own, as long as the way to the ground. */
-const MICROPHONE: readonly Shape[] = [
-  { d: "M-9 -38H9L7 34H-7Z", fill: BLACK },
-  { d: "M-17 -54A17 18 0 1 1 17 -54Q17 -42 9 -38H-9Q-17 -42 -17 -54Z", fill: BLACK },
-  { d: "M-16 -52H16", stroke: STEEL, strokeWidth: 5 },
-  { d: "M-7 -64Q-3 -68 3 -67", stroke: STEEL, strokeWidth: 4 }
-]
-
 const POLE: readonly Shape[] = [
   { d: "M0 0V100", strokeWidth: 12 },
-  { d: "M0 0V100", stroke: STEEL, strokeWidth: 3 }
-]
-
-/** Fingers around the microphone. */
-const grip = (skin: string): readonly Shape[] => [
-  {
-    d: "M-14 -17H12Q21 -16 20 -7Q23 -2 20 4Q21 12 14 17H-12Q-21 14 -20 0Q-20 -13 -14 -17Z",
-    fill: skin
-  },
-  { d: "M19 -6H-3M19 5H-3", strokeWidth: 4.5 }
+  { d: "M0 0V100", stroke: MICROPHONE_STEEL, strokeWidth: 3 }
 ]
 
 /** From the elbow down, without a line where it goes on into the arm. */
@@ -58,36 +47,7 @@ const fist = (skin: string): readonly Shape[] => [
   { d: "M-25 0Q-6 -8 12 0Q18 5 11 9Q-4 7 -14 9", fill: skin, strokeWidth: 5 }
 ]
 
-const POOL: readonly Shape[] = [
-  { d: "M-215 0A215 34 0 1 0 215 0A215 34 0 1 0 -215 0Z", fill: "#ffffff77", stroke: "none" },
-  { d: "M-160 0A160 23 0 1 0 160 0A160 23 0 1 0 -160 0Z", fill: "#ffffff88", stroke: "none" }
-]
-
-const NOTE: readonly Shape[] = [
-  { d: "M8 16V-34Q12 -20 28 -16", strokeWidth: 6 },
-  { d: "M-14 18A11 9 0 1 0 8 18A11 9 0 1 0 -14 18Z", fill: "#fdfbf7" }
-]
-
-const NOTES = ["note-1", "note-2", "note-3", "note-4"]
 const STARS = ["star-1", "star-2", "star-3", "star-4", "star-5", "star-6"]
-
-/** They rise from the mouth to both sides while he sings. */
-const notes = (time: number, body: TrickBody): Record<string, PropPose> =>
-  Object.fromEntries(
-    NOTES.map((name, index) => {
-      const risen = between(time, 1750 + index * 380, 3050 + index * 380)
-      const side = index % 2 === 0 ? -1 : 1
-      return [
-        name,
-        {
-          x: side * (120 + 75 * risen) + 10 * Math.sin(risen * 9),
-          y: body.height * 0.72 + 150 * risen,
-          turn: 14 * Math.sin(risen * 8),
-          opacity: Math.min(1, risen * 6, (1 - risen) * 4)
-        }
-      ]
-    })
-  )
 
 const HOLD = { armRight: 27, legLeft: 23, legRight: 23 }
 
@@ -172,7 +132,7 @@ export const encore = {
         },
         fist: { ...along(long), turn: pose.armLeft, opacity: reaching },
         pool: { x: 0, y: 2, opacity: during(time, 500, 6400, 600) },
-        ...notes(time, body),
+        ...notesFrom(time, body, 1750),
         ...twinkle(STARS, time, PUNCH, { x: 0, y: body.height * 0.6 }, 200)
       }
     }

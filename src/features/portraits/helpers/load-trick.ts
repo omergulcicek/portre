@@ -10,6 +10,7 @@ const SIGNATURES: Record<SignatureTrick, () => Promise<Trick>> = {
     (await import("@/features/portraits/constants/trick-tongue.constants")).tongueOut,
   encore: async () =>
     (await import("@/features/portraits/constants/trick-encore.constants")).encore,
+  aria: async () => (await import("@/features/portraits/constants/trick-aria.constants")).aria,
   lensGlow: async () =>
     (await import("@/features/portraits/constants/trick-lens-glow.constants")).lensGlow,
   smoothLean: async () =>

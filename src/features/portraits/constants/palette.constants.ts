@@ -73,6 +73,7 @@ const OWN_COLORS: OwnColors = {
     mantle: { clothesColor: "white", bottomsColor: "beige" },
     kaftan: { clothesColor: "red", bottomsColor: "red" },
     gown: { clothesColor: "green", bottomsColor: "green" },
+    gala: { clothesColor: "navy", bottomsColor: "navy" },
     tactical: { clothesColor: "black", bottomsColor: "black" },
     spySuit: { clothesColor: "black", bottomsColor: "black" },
     sorceress: { clothesColor: "red", bottomsColor: "black" },
@@ -200,6 +201,19 @@ export const GOWN = {
   trim: "#b98a3f",
   sleeve: "#b5803a",
   sleeveFold: "#8a5c26"
+}
+
+/** The dress and the shawl of a star, and the stones around her neck and on her head. */
+export const GALA = {
+  cloth: "#7b4bd6",
+  fold: "#5632a3",
+  dot: "#ffd34d",
+  stone: "#b9f0ea",
+  crystal: "#ffffff",
+  setting: "#dfe7f2",
+  /** Darker than any hair of the studio, with a light on the curls. */
+  hair: "#2b2530",
+  lock: "#5b5168"
 }
 
 /** The wide collar of a kaftan. */

@@ -8,6 +8,8 @@ type PortraitMouthProps = {
   /** The skin in shadow, for a hint of the lower lip. */
   shade: string
   clipId: string
+  /** The color of a lipstick. */
+  lips?: string
 }
 
 /** Makes room for the beard: under a mustache, over a chin beard, or between the two. */
@@ -23,7 +25,7 @@ const FITS: Partial<Record<Portrait["beard"], string>> = {
   full: "translate(0 4)"
 }
 
-export function PortraitMouth({ expression: e, beard, shade, clipId }: PortraitMouthProps) {
+export function PortraitMouth({ expression: e, beard, shade, clipId, lips }: PortraitMouthProps) {
   const left = e.mouthX - e.mouthWidth
   const right = e.mouthX + e.mouthWidth
   const innerLeft = e.mouthX - e.mouthWidth * e.mouthRoundness
@@ -44,8 +46,14 @@ export function PortraitMouth({ expression: e, beard, shade, clipId }: PortraitM
 
   return (
     <g transform={FITS[beard]}>
+      {lips && (
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d={shape} stroke={INK} strokeWidth="23" />
+          <path d={shape} stroke={lips} strokeWidth="14.5" />
+        </g>
+      )}
       <path d={shape} fill="#8c2f3b" />
-      {lipOpacity > 0 && (
+      {lipOpacity > 0 && !lips && (
         <path
           d={`M${e.mouthX - 8} ${lip}Q${e.mouthX} ${lip + 4} ${e.mouthX + 8} ${lip}`}
           fill="none"
@@ -75,7 +83,7 @@ export function PortraitMouth({ expression: e, beard, shade, clipId }: PortraitM
         d={shape}
         fill="none"
         stroke={INK}
-        strokeWidth="7"
+        strokeWidth={lips ? 5 : 7}
         strokeLinecap="round"
         strokeLinejoin="round"
       />

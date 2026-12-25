@@ -11,6 +11,7 @@ import { PortraitEarbuds } from "@/features/portraits/components/PortraitEarbuds
 import { PortraitEarrings } from "@/features/portraits/components/PortraitEarrings"
 import { PortraitEffect } from "@/features/portraits/components/PortraitEffect"
 import { PortraitEyes } from "@/features/portraits/components/PortraitEyes"
+import { PortraitEyeShadow } from "@/features/portraits/components/PortraitEyeShadow"
 import { PortraitGlasses } from "@/features/portraits/components/PortraitGlasses"
 import { PortraitHair } from "@/features/portraits/components/PortraitHair"
 import { PortraitHairpin } from "@/features/portraits/components/PortraitHairpin"
@@ -392,7 +393,7 @@ export function Portrait({
                     </g>
                   </g>
                 )}
-                {hairShown && !hooded && (
+                {hairShown && !hooded && !trait?.ownHair && (
                   <g {...head}>
                     <g className="portrait-hair">
                       <g clipPath={hairClip}>
@@ -524,6 +525,7 @@ export function Portrait({
                     beard={portrait.beard}
                     shade={skin.shade}
                     clipId={`${id}-mouth`}
+                    lips={trait?.lips}
                   />
                   <PortraitBeard {...beard} layer="mustache" />
                   <path
@@ -542,6 +544,9 @@ export function Portrait({
                       layer="glow"
                     />
                   </g>
+                  {trait?.eyeShadow && (
+                    <PortraitEyeShadow expression={expression} colors={trait.eyeShadow} />
+                  )}
                   <PortraitEyes
                     eyes={portrait.eyes}
                     color={portrait.eyeColor}
@@ -564,7 +569,7 @@ export function Portrait({
                   {hairShown && portrait.headwear !== "bonnet" && (
                     <g className="portrait-hair">
                       <g clipPath={hairClip}>
-                        <PortraitHair {...hair} layer="front" />
+                        {trait?.ownHair ?? <PortraitHair {...hair} layer="front" />}
                         {trait?.hair}
                       </g>
                     </g>

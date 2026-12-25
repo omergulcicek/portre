@@ -10,6 +10,7 @@ export type SignatureTrick =
   | "highVoltage"
   | "lensGlow"
   | "encore"
+  | "aria"
   | "smoothLean"
   | "ringSign"
   | "whiteLight"

@@ -19,6 +19,12 @@ export type Trait = {
   ears?: (tone: Tone) => ReactNode
   /** On the forehead, where the hair hides the start of it. */
   forehead?: ReactNode
+  /** Instead of the hair of the portrait. */
+  ownHair?: ReactNode
+  /** On the lids: next to the brow, and next to the eye. */
+  eyeShadow?: readonly [string, string]
+  /** The color of a lipstick. */
+  lips?: string
   /** On top of the hair, but under a hat. */
   hair?: ReactNode
   /** The two brows are one line. */
