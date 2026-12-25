@@ -12,7 +12,6 @@ export const SIGNATURE_TRICKS: Partial<Record<CharacterId, SignatureTrick>> = {
   "zeki-muren": "goodEvening",
   "turkan-soray": "longLashes",
   gandalf: "whiteLight",
-  frodo: "vanish",
   legolas: "archery",
   aragorn: "swordplay",
   gimli: "warCry",

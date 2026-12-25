@@ -25,12 +25,9 @@ function Page() {
 const option = (group: string, name: string) =>
   within(screen.getByRole("group", { name: group })).getByRole("radio", { name })
 
-it.each(THEMES)(
-  "has one person, or a half or a full row of different ones in $id",
-  ({ people }) => {
-    expect([1, 3, 6]).toContain(new Set(people.map(({ id }) => id)).size)
-  }
-)
+it.each(THEMES)("has different people in $id, as many as fit in a row", ({ people }) => {
+  expect([1, 3, 5, 6]).toContain(new Set(people.map(({ id }) => id)).size)
+})
 
 it("leads from the portrait to the ready-made ones", async () => {
   // The test browser has no layout, and no such method either.
@@ -45,11 +42,11 @@ it("leads from the portrait to the ready-made ones", async () => {
   expect(screen.getByRole("heading", { name: "Ready-made portraits" })).toHaveFocus()
 })
 
-it("shows a theme of one locale only there", () => {
+it("shows every theme, and translates the names that need it", () => {
   renderWithProviders(<PortraitPeople code={undefined} onPick={() => {}} />)
 
-  expect(screen.getAllByRole("radiogroup")).toHaveLength(THEMES.filter(({ only }) => !only).length)
-  expect(screen.queryByRole("radio", { name: "Barış Manço" })).not.toBeInTheDocument()
+  expect(screen.getAllByRole("radiogroup")).toHaveLength(THEMES.length)
+  expect(screen.getByRole("radio", { name: "Barış Manço" })).toBeInTheDocument()
   expect(screen.getByRole("radio", { name: "Girl with a Pearl Earring" })).toBeInTheDocument()
 })
 
@@ -94,7 +91,7 @@ it("has a named group for every series, and one choice for all of them", async (
   const user = userEvent.setup()
   renderWithProviders(<Page />)
   const series = within(screen.getByRole("radiogroup", { name: "The Lord of the Rings" }))
-  expect(series.getAllByRole("radio")).toHaveLength(6)
+  expect(series.getAllByRole("radio")).toHaveLength(5)
 
   await user.click(screen.getByRole("radio", { name: "Einstein" }))
   await user.click(series.getByRole("radio", { name: "Gandalf" }))

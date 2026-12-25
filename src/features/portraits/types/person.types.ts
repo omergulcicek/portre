@@ -11,7 +11,7 @@ export type Person = {
 export type Theme = {
   id: string
   title: () => string
-  /** The one locale that shows it, for people whom few know elsewhere. */
-  only?: Locale
+  /** The locale whose readers know these people best, see themes-for.ts. */
+  home?: Locale
   people: readonly Person[]
 }

@@ -15,7 +15,6 @@ export type SignatureTrick =
   | "goodEvening"
   | "longLashes"
   | "whiteLight"
-  | "vanish"
   | "archery"
   | "swordplay"
   | "warCry"
@@ -81,8 +80,6 @@ export type Pose = {
   empty: number
   /** 1 when the string of a bow is pulled, and a prop takes its place. */
   pulled: number
-  /** 1 is invisible. */
-  fade: number
   /** How far the glasses slide down the nose. */
   glassesDown: number
   headTurn: number

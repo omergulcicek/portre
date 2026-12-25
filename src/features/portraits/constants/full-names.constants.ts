@@ -21,7 +21,6 @@ export const FULL_NAMES: Record<CharacterId, string> = {
   "leonardo-da-vinci": "Leonardo da Vinci",
   picasso: "Pablo Picasso",
   gandalf: "Gandalf",
-  frodo: "Frodo Baggins",
   legolas: "Legolas",
   aragorn: "Aragorn",
   gimli: "Gimli",

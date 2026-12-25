@@ -5,10 +5,14 @@ import { cn } from "cn"
 import { useOnScreen } from "@/hooks/use-on-screen"
 
 import { PortraitPerson } from "@/features/portraits/components/PortraitPerson"
-import { PEOPLE_ID, THEMES } from "@/features/portraits/constants/themes.constants"
+import { PEOPLE_ID } from "@/features/portraits/constants/themes.constants"
+import { themesFor } from "@/features/portraits/helpers/themes-for"
 import { useWardrobe } from "@/features/portraits/hooks/use-wardrobe"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+
+/** Of the six columns, one for each person, so the faces are as large everywhere. */
+const SPANS: Record<number, string> = { 1: "col-span-1", 3: "col-span-3", 5: "col-span-5" }
 
 type PortraitPeopleProps = {
   code: string | undefined
@@ -17,7 +21,6 @@ type PortraitPeopleProps = {
 
 export function PortraitPeople({ code, onPick }: PortraitPeopleProps) {
   const titleId = useId()
-  const locale = getLocale()
   const [hovered, setHovered] = useState<string | null>(null)
   // Only the face touched last is alive, so it can glide back to calm and the others stay still.
   const [lively, setLively] = useState<string | null>(null)
@@ -37,17 +40,24 @@ export function PortraitPeople({ code, onPick }: PortraitPeopleProps) {
         {m.people_title()}
       </h2>
       <div className="grid w-full max-w-108 grid-cols-6 gap-y-7 md:max-w-none">
-        {THEMES.filter(({ only }) => !only || only === locale).map(({ id, title, people }) => (
+        {themesFor(getLocale()).map(({ id, title, people }) => (
           <div
             key={id}
             className={cn(
-              "flex flex-col items-center gap-2 md:items-start",
-              people.length <= 3 ? "col-span-3" : "col-span-6"
+              "row-span-2 grid grid-cols-1 grid-rows-subgrid gap-y-2",
+              SPANS[people.length] ?? "col-span-6"
             )}
           >
+            {/* On the faces of its row, also when the title next to it is longer. */}
             <h3
               id={`${titleId}-${id}`}
-              className="text-center text-sm text-muted-foreground max-[359px]:text-xs md:px-1 md:text-start"
+              className={cn(
+                "self-end justify-self-center text-center text-sm text-muted-foreground max-[359px]:text-xs md:px-1",
+                // The title of one person is wider than the face on a tablet, and there it stays centered.
+                people.length === 1
+                  ? "lg:justify-self-start lg:text-start"
+                  : "md:justify-self-start md:text-start"
+              )}
             >
               {title()}
             </h3>
@@ -58,10 +68,7 @@ export function PortraitPeople({ code, onPick }: PortraitPeopleProps) {
               className="flex w-full max-md:justify-center"
             >
               {people.map((person) => (
-                <div
-                  key={person.id}
-                  className={cn("min-w-0 max-md:px-0.5", people.length < 3 ? "w-1/3" : "flex-1")}
-                >
+                <div key={person.id} className="min-w-0 flex-1 max-md:px-0.5">
                   <PortraitPerson
                     person={person}
                     drawn={drawn}

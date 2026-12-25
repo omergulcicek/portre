@@ -5,14 +5,14 @@ import * as m from "@/paraglide/messages.js"
 export const PEOPLE_ID = "people"
 
 /**
- * Ready-made portraits to start from. A theme has six people, one row, or three, and then the next one
- * has three too and shares the row. Neighbours have different backgrounds.
+ * Ready-made portraits to start from. A row has six people: of one theme, or of two next to each other,
+ * three and three or five and one. Neighbours have different backgrounds.
  */
 export const THEMES: readonly Theme[] = [
   {
     id: "turkey",
     title: m.theme_turkey,
-    only: "tr",
+    home: "tr",
     people: [
       { name: "Barış Manço", id: "baris-manco" },
       { name: "Zeki Müren", id: "zeki-muren" },
@@ -20,6 +20,58 @@ export const THEMES: readonly Theme[] = [
       { name: "Cem Karaca", id: "cem-karaca" },
       { name: "Keloğlan", id: "keloglan" },
       { name: "Türkan Şoray", id: "turkan-soray" }
+    ]
+  },
+  {
+    id: "rings",
+    title: m.theme_rings,
+    people: [
+      { name: "Gandalf", id: "gandalf" },
+      { name: "Legolas", id: "legolas" },
+      { name: "Aragorn", id: "aragorn" },
+      { name: "Gimli", id: "gimli" },
+      { name: "Galadriel", id: "galadriel" }
+    ]
+  },
+  {
+    id: "pirates",
+    title: m.theme_pirates,
+    people: [{ name: "Jack Sparrow", id: "jack-sparrow" }]
+  },
+  {
+    id: "marvel",
+    title: m.theme_marvel,
+    people: [
+      { name: "Tony Stark", id: "tony-stark" },
+      { name: "Black Widow", id: "black-widow" },
+      { name: "Thor", id: "thor" },
+      { name: "Scarlet Witch", id: "scarlet-witch" },
+      { name: "Doctor Strange", id: "doctor-strange" },
+      { name: "Loki", id: "loki" }
+    ]
+  },
+  {
+    id: "wizards",
+    title: m.theme_wizards,
+    people: [
+      { name: "Harry Potter", id: "harry-potter" },
+      { name: "Hermione", id: "hermione" },
+      { name: "Ron", id: "ron" },
+      { name: "Dumbledore", id: "dumbledore" },
+      { name: "Snape", id: "snape" },
+      { name: "Hagrid", id: "hagrid" }
+    ]
+  },
+  {
+    id: "art",
+    title: m.theme_art,
+    people: [
+      { name: "Van Gogh", id: "van-gogh" },
+      { name: "Mona Lisa", id: "mona-lisa" },
+      { name: m.person_pearl_earring, id: "girl-with-a-pearl-earring" },
+      { name: "Frida Kahlo", id: "frida-kahlo" },
+      { name: "Leonardo da Vinci", id: "leonardo-da-vinci" },
+      { name: "Picasso", id: "picasso" }
     ]
   },
   {
@@ -39,59 +91,6 @@ export const THEMES: readonly Theme[] = [
       { name: "Tesla", id: "tesla" },
       { name: "Steve Jobs", id: "steve-jobs" }
     ]
-  },
-  {
-    id: "art",
-    title: m.theme_art,
-    people: [
-      { name: "Van Gogh", id: "van-gogh" },
-      { name: "Mona Lisa", id: "mona-lisa" },
-      { name: m.person_pearl_earring, id: "girl-with-a-pearl-earring" },
-      { name: "Frida Kahlo", id: "frida-kahlo" },
-      { name: "Leonardo da Vinci", id: "leonardo-da-vinci" },
-      { name: "Picasso", id: "picasso" }
-    ]
-  },
-  {
-    id: "rings",
-    title: m.theme_rings,
-    people: [
-      { name: "Gandalf", id: "gandalf" },
-      { name: "Frodo", id: "frodo" },
-      { name: "Legolas", id: "legolas" },
-      { name: "Aragorn", id: "aragorn" },
-      { name: "Gimli", id: "gimli" },
-      { name: "Galadriel", id: "galadriel" }
-    ]
-  },
-  {
-    id: "wizards",
-    title: m.theme_wizards,
-    people: [
-      { name: "Harry Potter", id: "harry-potter" },
-      { name: "Hermione", id: "hermione" },
-      { name: "Ron", id: "ron" },
-      { name: "Dumbledore", id: "dumbledore" },
-      { name: "Snape", id: "snape" },
-      { name: "Hagrid", id: "hagrid" }
-    ]
-  },
-  {
-    id: "marvel",
-    title: m.theme_marvel,
-    people: [
-      { name: "Tony Stark", id: "tony-stark" },
-      { name: "Black Widow", id: "black-widow" },
-      { name: "Thor", id: "thor" },
-      { name: "Scarlet Witch", id: "scarlet-witch" },
-      { name: "Doctor Strange", id: "doctor-strange" },
-      { name: "Loki", id: "loki" }
-    ]
-  },
-  {
-    id: "adventure",
-    title: m.theme_adventure,
-    people: [{ name: "Jack Sparrow", id: "jack-sparrow" }]
   }
 ]
 

@@ -76,37 +76,6 @@ export const whiteLight = {
   front: () => <TrickProp name="light" shapes={LIGHT} />
 } satisfies Trick
 
-const VANISH_SPARKLES = ["sparkle-1", "sparkle-2", "sparkle-3", "sparkle-4", "sparkle-5"]
-
-/** The ring goes up, and the one who has it is gone for a moment. */
-export const vanish = {
-  duration: 4600,
-  frame: (time, body) => ({
-    armRight: 128 * during(time, 250, 4200, 500),
-    headTurn: 5 * during(time, 500, 1500, 300),
-    fade: 0.92 * during(time, 1500, 3500, 350),
-    props: {
-      ...twinkle(VANISH_SPARKLES, time, 1500, { x: 0, y: body.height * 0.55 }, 120),
-      ...twinkle(
-        VANISH_SPARKLES.map((name) => `${name}-back`),
-        time,
-        3350,
-        { x: 0, y: body.height * 0.55 },
-        120
-      )
-    }
-  }),
-  beats: () => [
-    { at: 0, expression: "curious", look: "aside" },
-    { at: 1300, expression: "surprised" },
-    { at: 3300, expression: "sheepish" },
-    { at: 4000, expression: "happy" }
-  ],
-  front: () => (
-    <TrickSparkles names={[...VANISH_SPARKLES, ...VANISH_SPARKLES.map((name) => `${name}-back`)]} />
-  )
-} satisfies Trick
-
 const SHOTS = [1400, 2250, 3100]
 
 /** Three arrows, one right after the other. */

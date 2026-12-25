@@ -21,7 +21,6 @@ export const AT_REST: Pose = {
   heldRight: 0,
   empty: 0,
   pulled: 0,
-  fade: 0,
   glassesDown: 0,
   headTurn: 0,
   headUp: 0,
@@ -165,10 +164,7 @@ export function poseStyles(pose: Pose, body: TrickBody): Record<string, PartStyl
 
   return {
     "portrait-scene": style(0, 0, 0, pose.zoom, pose.zoom),
-    "portrait-character": {
-      ...style(feet.x, -feet.y, pose.turn, pose.width * wide, pose.stretch),
-      opacity: (1 - pose.fade).toFixed(3)
-    },
+    "portrait-character": style(feet.x, -feet.y, pose.turn, pose.width * wide, pose.stretch),
     "portrait-leg-left": leg("left"),
     "portrait-leg-right": leg("right"),
     "portrait-shoe-left": shoe("left"),

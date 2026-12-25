@@ -119,17 +119,6 @@ export const HELD = {
       }
     ]
   },
-  ring: {
-    tilt: 0,
-    shapes: [
-      { d: "M-2.2 5.6A2.2 2.2 0 1 0 2.2 5.6A2.2 2.2 0 1 0 -2.2 5.6Z", strokeWidth: 3 },
-      {
-        d: "M-2.2 5.6A2.2 2.2 0 1 0 2.2 5.6A2.2 2.2 0 1 0 -2.2 5.6Z",
-        stroke: GOLD,
-        strokeWidth: 1.2
-      }
-    ]
-  },
   starlight: {
     tilt: 0,
     shapes: [{ d: "M0 1Q1 6 6 7Q1 8 0 13Q-1 8 -6 7Q-1 6 0 1Z", fill: "#fdfbf7" }]
@@ -161,7 +150,6 @@ export type Holding = { left?: HeldName; right?: HeldName }
 
 export const HOLDING: Partial<Record<CharacterId, Holding>> = {
   gandalf: { right: "staff" },
-  frodo: { right: "ring" },
   legolas: { left: "bow" },
   aragorn: { right: "sword" },
   gimli: { left: "battleAxe", right: "battleAxe" },

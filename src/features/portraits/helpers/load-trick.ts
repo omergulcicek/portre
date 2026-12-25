@@ -27,7 +27,6 @@ const SIGNATURES: Record<SignatureTrick, () => Promise<Trick>> = {
   radiance: async () => (await rings()).radiance,
   swordplay: async () =>
     (await import("@/features/portraits/constants/trick-swordplay.constants")).swordplay,
-  vanish: async () => (await rings()).vanish,
   whiteLight: async () => (await rings()).whiteLight,
   backfire: async () => (await wands()).backfire,
   cake: async () => (await wands()).cake,

@@ -46,7 +46,6 @@ export const CALM_SIGNATURES: readonly TrickName[] = [
   "goodEvening",
   "longLashes",
   "lensGlow",
-  "vanish",
   "radiance",
   "feather",
   "potion",
