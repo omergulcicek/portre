@@ -4,6 +4,7 @@ import {
   CLOTHES_COLORS,
   clothesPattern,
   DWARVEN,
+  GOWN,
   HEADWEAR_COLORS,
   innerTop,
   RANGER,
@@ -119,6 +120,16 @@ export function BodyArm({ portrait, size, side, held, fill }: BodyArmProps) {
             stroke={STEEL.shade}
             strokeWidth="0.8"
           />
+        )}
+        {clothes === "gown" && (
+          <>
+            <path d={cuff(length * 0.5, wrist)} fill={GOWN.sleeve} />
+            <path
+              d={`M${x + 1} ${y + length * 0.6}V${y + wrist - 2}M${x + 3} ${y + length * 0.68}V${y + wrist - 1.6}`}
+              stroke={GOWN.sleeveFold}
+              strokeWidth="0.7"
+            />
+          </>
         )}
         {clothes === "suit" && <path d={cuff(wrist - 1.4, wrist)} fill={CLOTHES_COLORS.white} />}
         {clothes === "shirt" && <path d={cuff(wrist - 2.8, wrist)} fill={cloth} />}

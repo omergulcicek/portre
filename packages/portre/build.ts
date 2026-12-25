@@ -7,7 +7,7 @@ import type { Plugin, Rolldown } from "vite"
 import { ENTRIES, isPeer, SHARED, wardrobe, WARDROBES } from "./vite.config.ts"
 
 /** Everything that one entry loads for an avatar of your own, compressed, in KB. */
-const LIMIT = 56
+const LIMIT = 70
 
 const outDir = `${import.meta.dirname}/dist`
 

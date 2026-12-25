@@ -43,11 +43,11 @@ export const CALM_TRICKS: readonly TrickName[] = ["royal", "magic"]
 export const CALM_SIGNATURES: readonly TrickName[] = [
   "tongueOut",
   "ringSign",
-  "goodEvening",
-  "longLashes",
   "lensGlow",
   "radiance",
   "feather",
-  "potion",
-  "cake"
+  "roseScent",
+  "painting",
+  "brushwork",
+  "cubism"
 ]

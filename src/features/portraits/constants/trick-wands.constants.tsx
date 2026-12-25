@@ -2,10 +2,7 @@ import { TrickProp } from "@/features/portraits/components/TrickProp"
 import { TrickSparkles } from "@/features/portraits/components/TrickSparkles"
 import {
   burst,
-  CAKE,
-  DROP,
   FEATHER,
-  FLASK,
   SMOKE,
   SNITCH
 } from "@/features/portraits/constants/trick-shapes.constants"
@@ -234,108 +231,4 @@ export const fireworks = {
   ],
   behind: () =>
     BURSTS.map(({ name, color }) => <TrickProp key={name} name={name} shapes={burst(color)} />)
-} satisfies Trick
-
-const DROPS = ["drop-1", "drop-2", "drop-3", "drop-4", "drop-5", "drop-6"]
-
-/** A potion that starts to bubble when the wand stirs. */
-export const potion = {
-  duration: 4600,
-  frame: (time, body) => {
-    const pose = {
-      armLeft: 92 * during(time, 200, 4300, 550),
-      armRight: 70 * during(time, 700, 3700, 450),
-      heldRight: 26 * Math.sin(time / 170) * during(time, 1000, 3300, 300),
-      headTurn: -6 * during(time, 700, 3900, 400)
-    }
-    const hand = handAt(pose, body, "left")
-    const shown = during(time, 250, 4300, 300)
-    return {
-      ...pose,
-      zoom: 1 - 0.14 * during(time, 200, 4300, 500),
-      props: {
-        flask: {
-          x: hand.x - 12,
-          y: hand.y + 44,
-          turn: 5 * Math.sin(time / 200) * during(time, 1200, 3600, 300),
-          width: shown,
-          stretch: shown,
-          opacity: shown
-        },
-        ...Object.fromEntries(
-          DROPS.map((name, index) => {
-            const way = between(time, 1400 + index * 270, 2700 + index * 270)
-            const size = 0.5 + 0.9 * way
-            return [
-              name,
-              {
-                x: hand.x - 12 + (18 + index * 3) * Math.sin(way * 8 + index),
-                y: hand.y + 88 + 190 * way,
-                width: size,
-                stretch: size,
-                opacity: way === 0 ? 0 : 1 - between(way, 0.75, 1)
-              }
-            ]
-          })
-        )
-      }
-    }
-  },
-  beats: () => [
-    { at: 0, expression: "calm" },
-    { at: 700, expression: "thoughtful", look: "aside" },
-    { at: 2600, expression: "curious", look: "aside" },
-    { at: 3700, expression: "wink" }
-  ],
-  front: () => (
-    <>
-      <TrickProp name="flask" shapes={FLASK} />
-      <TrickProp name={DROPS} shapes={DROP} />
-    </>
-  )
-} satisfies Trick
-
-/** A tap with the pink umbrella, and there is a birthday cake. */
-export const cake = {
-  duration: 4600,
-  frame: (time, body) => {
-    const pose = {
-      armLeft: 78 * during(time, 700, 4300, 450),
-      armRight: 66 * during(time, 300, 2300, 400),
-      heldRight: 22 * Math.sin(time / 90) * during(time, 800, 1500, 150)
-    }
-    const hand = handAt(pose, body, "left")
-    const size = valueAt(
-      [
-        [1500, 0],
-        [1720, 1.25],
-        [1880, 0.95],
-        [2000, 1.05],
-        [4100, 1.05],
-        [4400, 0]
-      ],
-      time
-    )
-    const at = { x: hand.x - 18, y: hand.y + 58 }
-    return {
-      ...pose,
-      stretch: 1 + 0.02 * Math.sin(time / 110) * during(time, 2100, 3700, 300),
-      props: {
-        cake: { ...at, width: size, stretch: size, opacity: size > 0.02 ? 1 : 0 },
-        ...twinkle(SPARKLES, time, 1600, at, 92)
-      }
-    }
-  },
-  beats: () => [
-    { at: 0, expression: "thoughtful" },
-    { at: 900, expression: "curious", look: "aside" },
-    { at: 1600, expression: "surprised", look: "aside" },
-    { at: 2300, expression: "happy" }
-  ],
-  front: () => (
-    <>
-      <TrickProp name="cake" shapes={CAKE} />
-      <TrickSparkles names={SPARKLES} />
-    </>
-  )
 } satisfies Trick

@@ -35,3 +35,5 @@ export const BODY_LINE = {
 
 /** The id of the character while it does a trick. Only one on a page does. */
 export const TRICK_CHARACTER = "trick-character"
+/** The shape of the background behind it, as a clip for what has to stay inside. */
+export const TRICK_GROUND = "trick-ground"

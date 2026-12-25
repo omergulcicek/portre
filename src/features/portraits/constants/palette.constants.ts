@@ -71,6 +71,8 @@ const OWN_COLORS: OwnColors = {
     ranger: { clothesColor: "green", bottomsColor: "black" },
     chainmail: { clothesColor: "yellow", bottomsColor: "black" },
     mantle: { clothesColor: "white", bottomsColor: "beige" },
+    kaftan: { clothesColor: "red", bottomsColor: "red" },
+    gown: { clothesColor: "green", bottomsColor: "green" },
     tactical: { clothesColor: "black", bottomsColor: "black" },
     spySuit: { clothesColor: "black", bottomsColor: "black" },
     sorceress: { clothesColor: "red", bottomsColor: "black" },
@@ -190,6 +192,28 @@ export const DWARVEN = {
 
 /** Undyed wool, so a white cloak stands out from it. */
 export const ROBE = { base: "#e4d8c0", shade: "#b9a888", belt: "#8a7a66" }
+
+/** The gown of the Mona Lisa: its cloth, the border of the neckline and the silk of the lower sleeves. */
+export const GOWN = {
+  cloth: "#4f5138",
+  fold: "#383a27",
+  trim: "#b98a3f",
+  sleeve: "#b5803a",
+  sleeveFold: "#8a5c26"
+}
+
+/** The wide collar of a kaftan. */
+export const FUR = { base: "#6b4532", shade: "#452a1e", light: "#96694d" }
+
+/** What a sultan wears under and over his coat. The chosen color goes to the coat itself. */
+export const KAFTAN = {
+  silk: "#b52b3b",
+  robe: "#9c2033",
+  collar: "#7c1a2d",
+  cloak: "#741a2c",
+  gold: "#edb64c",
+  goldShade: "#9c6722"
+}
 
 /** The tunic under a cape: a white one makes a dark cape stand out. */
 export const capeTop = (color: Portrait["clothesColor"]) =>

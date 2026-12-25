@@ -4,7 +4,7 @@ import type { CharacterId } from "@/features/portraits/constants/characters.cons
 export const FULL_NAMES: Record<CharacterId, string> = {
   "baris-manco": "Barış Manço",
   "zeki-muren": "Zeki Müren",
-  "nasreddin-hoca": "Nasreddin Hoca",
+  "fatih-sultan-mehmet": "Fatih Sultan Mehmet",
   "cem-karaca": "Cem Karaca",
   keloglan: "Keloğlan",
   "turkan-soray": "Türkan Şoray",
@@ -29,8 +29,6 @@ export const FULL_NAMES: Record<CharacterId, string> = {
   hermione: "Hermione Granger",
   ron: "Ron Weasley",
   dumbledore: "Albus Dumbledore",
-  snape: "Severus Snape",
-  hagrid: "Rubeus Hagrid",
   thor: "Thor",
   "jack-sparrow": "Jack Sparrow",
   "black-widow": "Black Widow",

@@ -67,6 +67,8 @@ const FALLS: Record<Portrait["clothes"], Falls> = {
   armor: OPEN,
   chainmail: OPEN,
   mantle: OPEN,
+  kaftan: OPEN,
+  gown: OPEN,
   // On the skin, inside the V.
   sleeveless: {
     pearls: { width: 32, top: 298, bottom: 337, pull: 0.1 },

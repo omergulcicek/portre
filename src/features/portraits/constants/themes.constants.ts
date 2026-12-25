@@ -5,21 +5,21 @@ import * as m from "@/paraglide/messages.js"
 export const PEOPLE_ID = "people"
 
 /**
- * Ready-made portraits to start from. A row has six people: of one theme, or of two next to each other,
- * three and three or five and one. Neighbours have different backgrounds.
+ * Ready-made portraits to start from. A row has room for six people: of one theme, or of two next to each
+ * other, three and three or four and one with a gap between. Neighbours have different backgrounds.
  */
 export const THEMES: readonly Theme[] = [
   {
     id: "turkey",
     title: m.theme_turkey,
     home: "tr",
-    // Anatolian rock first, then the stage and the screen, then the tales.
+    // Anatolian rock first, then the sultan, then the stage and the screen, and the tales last.
     people: [
       { name: "Barış Manço", id: "baris-manco" },
       { name: "Cem Karaca", id: "cem-karaca" },
+      { name: m.person_mehmed, id: "fatih-sultan-mehmet" },
       { name: "Zeki Müren", id: "zeki-muren" },
       { name: "Türkan Şoray", id: "turkan-soray" },
-      { name: "Nasreddin Hoca", id: "nasreddin-hoca" },
       { name: "Keloğlan", id: "keloglan" }
     ]
   },
@@ -34,11 +34,6 @@ export const THEMES: readonly Theme[] = [
       { name: "Gimli", id: "gimli" },
       { name: "Galadriel", id: "galadriel" }
     ]
-  },
-  {
-    id: "pirates",
-    title: m.theme_pirates,
-    people: [{ name: "Jack Sparrow", id: "jack-sparrow" }]
   },
   {
     id: "marvel",
@@ -56,15 +51,18 @@ export const THEMES: readonly Theme[] = [
   {
     id: "wizards",
     title: m.theme_wizards,
-    // The three friends, and then the teachers.
+    // The three friends, and then the headmaster.
     people: [
       { name: "Harry Potter", id: "harry-potter" },
       { name: "Ron", id: "ron" },
       { name: "Hermione", id: "hermione" },
-      { name: "Dumbledore", id: "dumbledore" },
-      { name: "Snape", id: "snape" },
-      { name: "Hagrid", id: "hagrid" }
+      { name: "Dumbledore", id: "dumbledore" }
     ]
+  },
+  {
+    id: "pirates",
+    title: m.theme_pirates,
+    people: [{ name: "Jack Sparrow", id: "jack-sparrow" }]
   },
   {
     id: "art",

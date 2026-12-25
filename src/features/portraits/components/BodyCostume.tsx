@@ -1,3 +1,5 @@
+import { GownBody } from "@/features/portraits/components/GownBody"
+import { KaftanBody } from "@/features/portraits/components/KaftanBody"
 import {
   capeTop,
   CLOTHES_COLORS,
@@ -21,6 +23,8 @@ export type BodyCostumeProps = {
   hip: number
   torso: string
   hem: string
+  /** A pattern instead of the color. */
+  fill?: string
 }
 
 /** The clothes that only ready-made portraits wear, on a full body. */
@@ -317,6 +321,23 @@ export function BodyCostume(props: BodyCostumeProps) {
         </>
       )
     }
+    case "gown":
+      return (
+        <GownBody
+          {...{ half, shoulder, hip, torso }}
+          cloth={props.fill ?? cloth}
+          skin={SKIN_TONES[portrait.skin].base}
+          size={portrait}
+        />
+      )
+    case "kaftan":
+      return (
+        <KaftanBody
+          {...{ half, shoulder, hip, torso }}
+          size={portrait}
+          cloth={props.fill ?? cloth}
+        />
+      )
     case "armor":
       return (
         <>

@@ -8,6 +8,8 @@ type PortraitBeardProps = {
   color: Portrait["hairColor"]
   face: Portrait["face"]
   expression: Expression
+  /** The outline of a mustache that only one person has. */
+  ownMustache?: string
   /** A hood or a headscarf covers the chest, and a long beard ends under it. */
   tucked: boolean
   /** Stubble is on the skin itself. The mouth sits over the beard and under the mustache. */
@@ -295,6 +297,7 @@ export function PortraitBeard({
   color,
   face,
   expression,
+  ownMustache,
   tucked,
   layer
 }: PortraitBeardProps) {
@@ -320,7 +323,7 @@ export function PortraitBeard({
 
   const isLight = ["circle", "balbo", "braided", "thin"].includes(beard)
   const isBushy = ["mustache", "full", "long"].includes(beard)
-  const mustache = beard === "crescent" ? crescentMustache(face) : MUSTACHES[beard]
+  const mustache = ownMustache ?? (beard === "crescent" ? crescentMustache(face) : MUSTACHES[beard])
   const shape = layer === "mustache" ? mustache : beardShape({ beard, face, expression, tucked })
   if (!shape) return null
   const outline = layer === "beard" ? puff(shape, airIn(face, expression.cheeks)) : shape
@@ -347,7 +350,7 @@ export function PortraitBeard({
         fill={HAIR_COLORS[color]}
         fillRule="evenodd"
         stroke={INK}
-        strokeWidth={isBushy ? 6 : isLight ? 4 : 5}
+        strokeWidth={ownMustache && layer === "mustache" ? 4 : isBushy ? 6 : isLight ? 4 : 5}
         strokeLinejoin="round"
       />
       {(beard === "full" || beard === "long") && layer === "beard" && (

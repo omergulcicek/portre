@@ -26,7 +26,7 @@ const option = (group: string, name: string) =>
   within(screen.getByRole("group", { name: group })).getByRole("radio", { name })
 
 it.each(THEMES)("has different people in $id, as many as fit in a row", ({ people }) => {
-  expect([1, 3, 5, 6]).toContain(new Set(people.map(({ id }) => id)).size)
+  expect([1, 3, 4, 5, 6]).toContain(new Set(people.map(({ id }) => id)).size)
 })
 
 it("leads from the portrait to the ready-made ones", async () => {

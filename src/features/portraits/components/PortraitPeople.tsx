@@ -11,8 +11,16 @@ import { useWardrobe } from "@/features/portraits/hooks/use-wardrobe"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** Of the six columns, one for each person, so the faces are as large everywhere. */
-const SPANS: Record<number, string> = { 1: "col-span-1", 3: "col-span-3", 5: "col-span-5" }
+/**
+ * Of the six columns, one for each person, so the faces are as large everywhere. Somebody alone stands
+ * at the end of the row, away from the theme before.
+ */
+const SPANS: Record<number, string> = {
+  1: "col-span-1 col-start-6",
+  3: "col-span-3",
+  4: "col-span-4",
+  5: "col-span-5"
+}
 
 type PortraitPeopleProps = {
   code: string | undefined

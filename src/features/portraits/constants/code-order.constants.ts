@@ -62,7 +62,9 @@ const LISTS = {
     "chainmail",
     "mantle",
     "spySuit",
-    "sorceress"
+    "sorceress",
+    "kaftan",
+    "gown"
   ],
   clothesColor: ["white", "yellow", "pink", "turquoise", "red", "green", "navy", "black"],
   background: ["cream", "yellow", "pink", "lilac", "green", "turquoise", "blue", "coral", "sky"],

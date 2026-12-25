@@ -171,7 +171,7 @@ it("plays the trick of its own from the button, and goes back to the bust", asyn
 
 it.each([
   ["thor", "Play the animation", "Show off"],
-  ["picasso", "Show off", "Play the animation"],
+  ["leonardo-da-vinci", "Show off", "Play the animation"],
   [portraitId(DEFAULT_PORTRAIT), "Show off", "Play the animation"]
 ])("has one button for the tricks of %s", async (code, shown, missing) => {
   await open(decodePortrait(code) ?? DEFAULT_PORTRAIT)
@@ -180,7 +180,7 @@ it.each([
 })
 
 it("has no power for anybody else", async () => {
-  renderWithProviders(<PortraitStudio code="picasso" onCodeChange={() => {}} />)
+  renderWithProviders(<PortraitStudio code="leonardo-da-vinci" onCodeChange={() => {}} />)
   await hold()
   await pass(100)
   expect(stage().querySelector("[data-prop]")).not.toBeInTheDocument()

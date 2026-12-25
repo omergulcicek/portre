@@ -129,10 +129,13 @@ function around(at: Point, turn: number, width: number, height: number, x = 0, y
   return style(at.x - moved.x + x, at.y - moved.y + y, turn, width, height)
 }
 
-/** An arm on its way up comes in front of the hair at once. Half there, it would shine through itself. */
+/**
+ * An arm on its way up comes in front of the hair at once. Half there, it would shine through itself.
+ * One that turns a little inwards stays behind the body, and one that reaches across is in front of it.
+ */
 const raised = (angle: number): PartStyle => ({
   ...style(0, 0, 0),
-  opacity: Math.abs(angle) > 4 ? "1" : "0"
+  opacity: angle > 4 || angle < -20 ? "1" : "0"
 })
 
 /** The styles of every part by its class name. All of them are at rest in `AT_REST`. */

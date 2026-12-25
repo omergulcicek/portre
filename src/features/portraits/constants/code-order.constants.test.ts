@@ -20,7 +20,7 @@ const SHARED: Order = Object.fromEntries(
     beard: "none stubble mustache crescent goatee circle thin short full balbo braided long",
     glasses: "none round square tinted sun aviator",
     clothes:
-      "sleeveless tee shirt overalls sweater turtleneck varsity jacket striped suit cape tactical armor ranger chainmail mantle spySuit sorceress",
+      "sleeveless tee shirt overalls sweater turtleneck varsity jacket striped suit cape tactical armor ranger chainmail mantle spySuit sorceress kaftan gown",
     clothesColor: "white yellow pink turquoise red green navy black",
     background: "cream yellow pink lilac green turquoise blue coral sky",
     headwearColor: "white cream pink lilac turquoise red navy black yellow",

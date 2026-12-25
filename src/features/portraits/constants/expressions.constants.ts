@@ -13,14 +13,16 @@ export type Expression = {
   rightBrowMiddle: number
   rightBrowOuter: number
   eyeCorner: number
+  /** How much lower the corners next to the nose are than the outer ones. */
+  eyeSlant: number
   eyeUpper: number
   eyeLower: number
   eyeSize: number
   /** 1 closes the right eye on its own. */
   wink: number
-  /** Both eyes move up, to look over something. */
-  eyesUp: number
   irisX: number
+  /** A smaller iris leaves more white around it, which makes a gaze sharper. */
+  irisSize: number
   irisY: number
   /** Moves both pupils towards the nose. */
   irisCross: number
@@ -113,12 +115,13 @@ export const CALM: Expression = {
   rightBrowMiddle: 154,
   rightBrowOuter: 164,
   eyeCorner: 0,
+  eyeSlant: 0,
   eyeUpper: -27,
   eyeLower: 27,
   eyeSize: 1,
   wink: 0,
-  eyesUp: 0,
   irisX: 0,
+  irisSize: 1,
   irisY: 0,
   irisCross: 0,
   gaze: 1,
@@ -318,66 +321,6 @@ export const EXPRESSIONS: Record<ExpressionName, Expression> = {
     mouthUpper: 238,
     mouthLower: 272,
     teeth: 0.3
-  },
-  // The eyes stay above the lowered frame, and the mouth fits between the lenses.
-  overGlasses: {
-    ...SMILE,
-    leftBrowOuter: 149,
-    leftBrowMiddle: 135,
-    leftBrowInner: 146,
-    rightBrowInner: 146,
-    rightBrowMiddle: 135,
-    rightBrowOuter: 149,
-    eyeCorner: -3,
-    eyeUpper: -27,
-    eyeLower: 8,
-    eyesUp: 11,
-    irisY: -8,
-    gaze: 0,
-    mouthWidth: 15,
-    mouthLeft: 256,
-    mouthRight: 254,
-    mouthUpper: 267,
-    mouthLower: 267,
-    tongue: 0
-  },
-  overGlassesWink: {
-    ...SMILE,
-    leftBrowOuter: 149,
-    leftBrowMiddle: 135,
-    leftBrowInner: 146,
-    rightBrowInner: 152,
-    rightBrowMiddle: 146,
-    rightBrowOuter: 154,
-    eyeCorner: -3,
-    eyeUpper: -27,
-    eyeLower: 8,
-    eyesUp: 11,
-    irisY: -8,
-    gaze: 0,
-    wink: 1,
-    mouthWidth: 15,
-    mouthLeft: 256,
-    mouthRight: 254,
-    mouthUpper: 267,
-    mouthLower: 267,
-    tongue: 0
-  },
-  // Heavy lids, and closed ones: they glide into each other for a slow blink.
-  languid: {
-    ...CALM,
-    leftBrowOuter: 163,
-    leftBrowMiddle: 150,
-    leftBrowInner: 157,
-    rightBrowInner: 157,
-    rightBrowMiddle: 150,
-    rightBrowOuter: 163,
-    eyeUpper: -10,
-    eyeLower: 25,
-    gaze: 0,
-    mouthWidth: 18,
-    mouthLeft: 247,
-    mouthRight: 246
   },
   languidClosed: {
     ...CALM,

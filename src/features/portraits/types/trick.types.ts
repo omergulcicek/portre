@@ -12,8 +12,6 @@ export type SignatureTrick =
   | "encore"
   | "smoothLean"
   | "ringSign"
-  | "goodEvening"
-  | "longLashes"
   | "whiteLight"
   | "archery"
   | "swordplay"
@@ -23,8 +21,6 @@ export type SignatureTrick =
   | "feather"
   | "backfire"
   | "fireworks"
-  | "potion"
-  | "cake"
   | "thunder"
   | "swagger"
   | "crossfire"
@@ -32,6 +28,10 @@ export type SignatureTrick =
   | "flight"
   | "mandalas"
   | "illusion"
+  | "roseScent"
+  | "painting"
+  | "brushwork"
+  | "cubism"
 
 export type TrickName = CommonTrick | SignatureTrick
 

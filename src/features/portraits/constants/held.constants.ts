@@ -81,14 +81,6 @@ export const HELD = {
     tilt: -20,
     shapes: [{ d: "M-1 -4.4H1L0.5 13H-0.5Z", fill: WOOD }]
   },
-  umbrella: {
-    tilt: -10,
-    shapes: [
-      { d: "M0 -3V-5.4Q3.6 -8 3.6 -4", strokeWidth: 1.6 },
-      { d: "M-1 2.6H1L3 6Q2.2 13 0 19Q-2.2 13 -3 6Z", fill: "#f29ab2" },
-      { d: "M0 5.4V15" }
-    ]
-  },
   bow: {
     tilt: 0,
     front: true,
@@ -158,8 +150,6 @@ export const HOLDING: Partial<Record<CharacterId, Holding>> = {
   hermione: { right: "wand" },
   ron: { right: "wand" },
   dumbledore: { right: "wand" },
-  snape: { right: "wand" },
-  hagrid: { right: "umbrella" },
   thor: { right: "hammer" },
   "jack-sparrow": { right: "cutlass" },
   "black-widow": { left: "pistol", right: "pistol" },

@@ -18,21 +18,23 @@ const SIGNATURES: Record<SignatureTrick, () => Promise<Trick>> = {
     (await import("@/features/portraits/constants/trick-voltage.constants")).highVoltage,
   ringSign: async () =>
     (await import("@/features/portraits/constants/trick-ring-sign.constants")).ringSign,
-  goodEvening: async () =>
-    (await import("@/features/portraits/constants/trick-good-evening.constants")).goodEvening,
-  longLashes: async () =>
-    (await import("@/features/portraits/constants/trick-lashes.constants")).longLashes,
   archery: async () => (await rings()).archery,
   warCry: async () => (await rings()).warCry,
   radiance: async () => (await rings()).radiance,
+  cubism: async () =>
+    (await import("@/features/portraits/constants/trick-cubism.constants")).cubism,
+  brushwork: async () =>
+    (await import("@/features/portraits/constants/trick-brushwork.constants")).brushwork,
+  painting: async () =>
+    (await import("@/features/portraits/constants/trick-painting.constants")).painting,
+  roseScent: async () =>
+    (await import("@/features/portraits/constants/trick-rose.constants")).roseScent,
   swordplay: async () =>
     (await import("@/features/portraits/constants/trick-swordplay.constants")).swordplay,
   whiteLight: async () => (await rings()).whiteLight,
   backfire: async () => (await wands()).backfire,
-  cake: async () => (await wands()).cake,
   feather: async () => (await wands()).feather,
   fireworks: async () => (await wands()).fireworks,
-  potion: async () => (await wands()).potion,
   snitch: async () => (await wands()).snitch,
   crossfire: async () => (await heroes()).crossfire,
   chaosMagic: async () => (await heroes()).chaosMagic,

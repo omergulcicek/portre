@@ -6,11 +6,13 @@ export const SIGNATURE_TRICKS: Partial<Record<CharacterId, SignatureTrick>> = {
   einstein: "tongueOut",
   "freddie-mercury": "encore",
   "steve-jobs": "lensGlow",
+  "fatih-sultan-mehmet": "roseScent",
+  "mona-lisa": "painting",
+  "van-gogh": "brushwork",
+  picasso: "cubism",
   "michael-jackson": "smoothLean",
   tesla: "highVoltage",
   "baris-manco": "ringSign",
-  "zeki-muren": "goodEvening",
-  "turkan-soray": "longLashes",
   gandalf: "whiteLight",
   legolas: "archery",
   aragorn: "swordplay",
@@ -20,8 +22,6 @@ export const SIGNATURE_TRICKS: Partial<Record<CharacterId, SignatureTrick>> = {
   hermione: "feather",
   ron: "backfire",
   dumbledore: "fireworks",
-  snape: "potion",
-  hagrid: "cake",
   thor: "thunder",
   "jack-sparrow": "swagger",
   "black-widow": "crossfire",
@@ -35,10 +35,10 @@ export const SIGNATURE_TRICKS: Partial<Record<CharacterId, SignatureTrick>> = {
 export const CLOSE_UPS: readonly SignatureTrick[] = [
   "tongueOut",
   "ringSign",
-  "goodEvening",
-  "longLashes",
-  "lensGlow"
+  "lensGlow",
+  "brushwork",
+  "cubism"
 ]
 
 /** The camera only goes back to the hem of the clothes. */
-export const HALF_BODIES: readonly SignatureTrick[] = ["swordplay"]
+export const HALF_BODIES: readonly SignatureTrick[] = ["swordplay", "painting"]

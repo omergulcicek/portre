@@ -1,12 +1,19 @@
 import { BodyCostume } from "@/features/portraits/components/BodyCostume"
+import { GownChest } from "@/features/portraits/components/GownChest"
 import { HeldInFront } from "@/features/portraits/components/HeldInFront"
 import { HeldItem } from "@/features/portraits/components/HeldItem"
+import { KaftanChest } from "@/features/portraits/components/KaftanChest"
+import { KaftanCloak } from "@/features/portraits/components/KaftanCloak"
+import { PortraitBrocade } from "@/features/portraits/components/PortraitBrocade"
 import { PortraitCostume } from "@/features/portraits/components/PortraitCostume"
 import { PortraitCostumeHat } from "@/features/portraits/components/PortraitCostumeHat"
 import { PortraitElfEars } from "@/features/portraits/components/PortraitElfEars"
 import { PortraitGrayTemples } from "@/features/portraits/components/PortraitGrayTemples"
+import { PortraitLeaningCap } from "@/features/portraits/components/PortraitLeaningCap"
+import { PortraitPleats } from "@/features/portraits/components/PortraitPleats"
 import { PortraitScar } from "@/features/portraits/components/PortraitScar"
 import { PortraitSequins } from "@/features/portraits/components/PortraitSequins"
+import { PortraitSultanTurban } from "@/features/portraits/components/PortraitSultanTurban"
 import { PortraitTiara } from "@/features/portraits/components/PortraitTiara"
 import { CHARACTERS } from "@/features/portraits/constants/characters.constants"
 import { FULL_NAMES } from "@/features/portraits/constants/full-names.constants"
@@ -16,6 +23,8 @@ import {
   HALF_BODIES,
   SIGNATURE_TRICKS
 } from "@/features/portraits/constants/signature-tricks.constants"
+import { halfSmile } from "@/features/portraits/helpers/half-smile"
+import { stern } from "@/features/portraits/helpers/stern"
 import type { Trait, Wardrobe } from "@/features/portraits/types/wardrobe.types"
 
 const ELF: Trait = { ears: (tone) => <PortraitElfEars {...tone} /> }
@@ -30,8 +39,28 @@ export const WARDROBE: Wardrobe = {
   halfBodies: HALF_BODIES,
   clothes: (props) => <PortraitCostume {...props} />,
   top: (props) => <BodyCostume {...props} />,
+  chest: ({ clothes, skin, ...props }) =>
+    clothes === "kaftan" ? (
+      <KaftanChest {...props} />
+    ) : (
+      clothes === "gown" && <GownChest {...props} skin={skin} />
+    ),
+  cloak: ({ clothes, ...props }) => clothes === "kaftan" && <KaftanCloak {...props} />,
   headwear: (props) => <PortraitCostumeHat {...props} />,
   traits: {
+    "fatih-sultan-mehmet": {
+      hat: <PortraitSultanTurban />,
+      cloth: (props) => <PortraitBrocade {...props} />,
+      mimic: stern,
+      // Thin, and its ends hang down like a crescent.
+      mustache:
+        "M200 231C184 227 161 233 155 269C167 249 184 241 200 242C216 241 233 249 245 269C239 233 216 227 200 231Z"
+    },
+    "mona-lisa": {
+      cloth: (props) => <PortraitPleats {...props} />,
+      mimic: halfSmile
+    },
+    picasso: { hat: <PortraitLeaningCap /> },
     legolas: ELF,
     galadriel: ELF,
     "harry-potter": { forehead: <PortraitScar /> },

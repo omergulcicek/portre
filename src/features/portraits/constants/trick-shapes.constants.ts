@@ -2,7 +2,6 @@ import { INK } from "@/features/portraits/constants/palette.constants"
 import type { Shape } from "@/features/portraits/types/shape.types"
 
 const GOLD = "#f6bf45"
-const ICE = "#eaf6ff"
 const MAGIC = "#f58a2e"
 
 const circle = (radius: number) =>
@@ -69,32 +68,6 @@ export const SMOKE: readonly Shape[] = [
 export const burst = (color: string): readonly Shape[] => [
   { d: rays(10, 92), fill: color, stroke: "none" },
   { d: circle(26), fill: "#ffffff", stroke: "none" }
-]
-
-export const FLASK: readonly Shape[] = [
-  { d: "M-10 -44V-18Q-34 -8 -34 16Q-34 38 0 38Q34 38 34 16Q34 -8 10 -18V-44Z", fill: ICE },
-  {
-    d: "M-31 10Q-14 2 0 10Q16 18 31 10Q34 34 0 34Q-34 34 -31 10Z",
-    fill: "#9b59d0",
-    stroke: "none"
-  },
-  { d: "M-15 -46H15", strokeWidth: 9 }
-]
-
-export const DROP: readonly Shape[] = [{ d: circle(11), fill: "#c79be8", strokeWidth: 5 }]
-
-export const CAKE: readonly Shape[] = [
-  { d: "M-56 6V44Q0 60 56 44V6Z", fill: "#fbdce3" },
-  {
-    d: "M-56 6Q0 -12 56 6Q58 20 44 24Q34 30 26 22Q14 34 2 24Q-12 36 -22 24Q-36 32 -44 24Q-58 20 -56 6Z",
-    fill: "#f29ab2"
-  },
-  { d: "M-24 2V-26M0 0V-30M24 2V-26", stroke: "#2fb5b0", strokeWidth: 8 },
-  {
-    d: "M-24 -46Q-14 -34 -24 -28Q-34 -34 -24 -46ZM0 -50Q10 -38 0 -32Q-10 -38 0 -50ZM24 -46Q34 -34 24 -28Q14 -34 24 -46Z",
-    fill: GOLD,
-    strokeWidth: 4
-  }
 ]
 
 export const CLOUD: readonly Shape[] = [

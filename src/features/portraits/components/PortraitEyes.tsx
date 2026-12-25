@@ -49,12 +49,16 @@ export function PortraitEyes({
         // A dot grows wider as it closes, so a smiling dot is a visible curve and not a speck.
         const width = isDot ? 15 - 8 * openness : 17
         const height = isDot ? 0.5 + 0.5 * (1 - openness) : 1
-        const shape = `M${-width} ${corner}C${-width} ${upper * height} ${width} ${upper * height} ${width} ${corner}C${width} ${lower * height} ${-width} ${lower * height} ${-width} ${corner}Z`
+        // It goes away as the eye closes, or a closed one would be a crooked line.
+        const slant = e.eyeSlant * Math.max(0, openness) * (x < 200 ? 1 : -1)
+        const left = corner - slant
+        const right = corner + slant
+        const shape = `M${-width} ${left}C${-width} ${upper * height - slant} ${width} ${upper * height + slant} ${width} ${right}C${width} ${lower * height} ${-width} ${lower * height} ${-width} ${left}Z`
 
         return (
           <g
             key={x}
-            transform={`translate(${x + irisX * look} ${197 - e.eyesUp + e.irisY * look}) scale(${e.eyeSize})`}
+            transform={`translate(${x + irisX * look} ${197 + e.irisY * look}) scale(${e.eyeSize})`}
           >
             {clipped && (
               <clipPath id={`${clipId}-${x}`}>
@@ -69,7 +73,7 @@ export function PortraitEyes({
                 opacity={1 - e.dizzy}
               >
                 <g
-                  transform={`translate(${isDot ? e.irisX * e.gaze : irisX} ${isDot ? e.irisY * e.gaze : e.irisY})`}
+                  transform={`translate(${isDot ? e.irisX * e.gaze : irisX} ${isDot ? e.irisY * e.gaze : e.irisY})${e.irisSize === 1 ? "" : ` scale(${e.irisSize})`}`}
                 >
                   {!isDot && (
                     <>

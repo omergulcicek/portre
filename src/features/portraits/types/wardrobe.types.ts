@@ -2,11 +2,15 @@ import type { ReactNode } from "react"
 
 import type { BodyCostumeProps } from "@/features/portraits/components/BodyCostume"
 import type { HeldInFrontProps } from "@/features/portraits/components/HeldInFront"
+import type { KaftanChestProps } from "@/features/portraits/components/KaftanChest"
+import type { KaftanCloakProps } from "@/features/portraits/components/KaftanCloak"
 import type { PortraitCostumeProps } from "@/features/portraits/components/PortraitCostume"
 import type { PortraitCostumeHatProps } from "@/features/portraits/components/PortraitCostumeHat"
 import type { CharacterId } from "@/features/portraits/constants/characters.constants"
+import type { Expression } from "@/features/portraits/constants/expressions.constants"
 import type { HeldName, Holding } from "@/features/portraits/constants/held.constants"
 import type { Tone } from "@/features/portraits/constants/palette.constants"
+import type { Portrait } from "@/features/portraits/types/portrait.types"
 import type { SignatureTrick } from "@/features/portraits/types/trick.types"
 
 /** What makes one face unmistakable. It belongs to the name: with a change it is somebody else. */
@@ -21,6 +25,12 @@ export type Trait = {
   joinedBrows?: boolean
   /** Thick brows and pale cheeks. */
   strongBrows?: boolean
+  /** The outline of the mustache, instead of the one of the beard. */
+  mustache?: string
+  /** Changes every expression. */
+  mimic?: (expression: Expression) => Expression
+  /** Instead of the hat of the portrait. */
+  hat?: ReactNode
   /** How far the hat is turned, in degrees. */
   hatTilt?: number
   /** The pattern of the clothes, instead of their color. */
@@ -40,6 +50,10 @@ export type Wardrobe = {
   halfBodies: readonly SignatureTrick[]
   clothes: (props: PortraitCostumeProps) => ReactNode
   top: (props: BodyCostumeProps) => ReactNode
+  /** For clothes that turn into the ones of a body, see KaftanChest.tsx. */
+  chest: (props: KaftanChestProps & Pick<Portrait, "clothes"> & { skin: string }) => ReactNode
+  /** Behind the body. */
+  cloak: (props: KaftanCloakProps & Pick<Portrait, "clothes">) => ReactNode
   headwear: (props: PortraitCostumeHatProps) => ReactNode
   traits: Partial<Record<CharacterId, Trait>>
   item: (name: HeldName) => ReactNode
