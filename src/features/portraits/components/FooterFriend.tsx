@@ -12,17 +12,13 @@ import {
   PopoverDescription,
   PopoverTrigger
 } from "@/components/ui/popover"
-import { Portrait } from "@/features/portraits/components/Portrait"
-import { LOGO_FACE } from "@/features/portraits/constants/logo-face.constants"
+import { PortraitGhost } from "@/features/portraits/components/PortraitGhost"
 import { playHop } from "@/features/portraits/helpers/play-hop"
-import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
 import { chooseFace } from "@/features/portraits/helpers/reactions"
 import type { Face } from "@/features/portraits/helpers/reactions"
 import { readingTime } from "@/features/portraits/helpers/reading-time"
 import { useMomentsAlone } from "@/features/portraits/hooks/use-moments-alone"
 import * as m from "@/paraglide/messages.js"
-
-const FRIEND = decodePortrait(LOGO_FACE) ?? DEFAULT_PORTRAIT
 
 type Line = {
   id: "grumble" | "star"
@@ -36,8 +32,8 @@ type Line = {
 const HOP_GAP = 250
 
 /**
- * It sulks with a crooked mouth and looks away, then looks up to where it would like to live. The
- * invitation stays long enough to reach its link.
+ * It sulks with a crooked mouth and looks away, then smiles at the visitor. The invitation stays long
+ * enough to reach its link.
  */
 const GRUMBLE: Line = {
   id: "grumble",
@@ -47,14 +43,14 @@ const GRUMBLE: Line = {
 }
 const STAR: Line = {
   id: "star",
-  text: () => `${m.friend_star_link()} ${m.friend_star_rest()}`,
+  text: () => `${m.friend_star()} ${m.friend_star_link()}.`,
   linger: 2500,
-  face: { expression: "smile", look: "up" }
+  face: { expression: "smile" }
 }
 const LINES = [GRUMBLE, STAR]
 
 /**
- * Looks over the top edge of the footer. A click makes it hop and say a line; the next one comes by
+ * The ghost of the logo looks over the top edge of the footer. A click makes it hop and say a line; the next one comes by
  * itself or with another click. Clicks on a line that nobody can have read yet only make it hop.
  */
 export function FooterFriend() {
@@ -102,7 +98,10 @@ export function FooterFriend() {
 
   return (
     // The stage stays in place while the friend moves in it, so it can tell when it is on the screen.
-    <div ref={stage} className="mx-auto flex h-22 w-full max-w-5xl overflow-hidden px-4 sm:px-6">
+    <div
+      ref={stage}
+      className="mx-auto flex h-22 w-full max-w-5xl justify-end overflow-hidden px-4 sm:px-6"
+    >
       <Popover
         open={open}
         onOpenChange={(next, { reason }) => {
@@ -131,8 +130,8 @@ export function FooterFriend() {
           className="size-22 cursor-pointer touch-manipulation rounded-t-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
         >
           {/* Only the drawing rises: the bubble hangs on the button and does not follow a transform. */}
-          <Portrait
-            portrait={FRIEND}
+          <PortraitGhost
+            brand
             mood={expression}
             look={look}
             animated={onScreen}
@@ -145,8 +144,8 @@ export function FooterFriend() {
         </PopoverTrigger>
         <PopoverContent
           // Always beside the friend, in the strip above the footer: over its head it would cover the
-          // switches of the React section, and there is no room for a flip.
-          side="right"
+          // switches of the code section, and there is no room above it.
+          side="left"
           collisionAvoidance={{ side: "none", align: "none", fallbackAxisSide: "none" }}
           // A mouse click would otherwise focus the link and keep the bubble open for good.
           initialFocus={(type) => type !== "mouse" && type !== "touch"}
@@ -155,13 +154,20 @@ export function FooterFriend() {
           onPointerLeave={() => setReading(false)}
           onFocus={() => setReading(true)}
           onBlur={() => setReading(false)}
-          className="max-w-[min(26rem,var(--available-width))] text-pretty"
+          className="max-w-[min(32rem,var(--available-width))] text-pretty"
         >
           <PopoverDescription aria-live="polite" aria-atomic>
             {id === "grumble" ? (
-              m.friend_grumble()
+              <>
+                {/* The sad face stays on the line of the last word, and is not read out as signs. */}
+                {m.friend_grumble()}
+                <span aria-hidden className="whitespace-nowrap">
+                  {"\u00a0:("}
+                </span>
+              </>
             ) : (
               <>
+                {m.friend_star()}{" "}
                 <a
                   href={siteConfig.links.github}
                   target="_blank"
@@ -170,8 +176,8 @@ export function FooterFriend() {
                 >
                   {m.friend_star_link()}
                   <span className="sr-only"> {m.new_tab()}</span>
-                </a>{" "}
-                {m.friend_star_rest()}
+                </a>
+                .
               </>
             )}
           </PopoverDescription>

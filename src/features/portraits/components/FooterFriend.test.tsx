@@ -23,7 +23,7 @@ afterEach(() => {
 
 const wait = (time: number) => act(() => vi.advanceTimersByTime(time))
 const said = () => screen.getByRole("dialog").textContent
-const starLine = () => `${m.friend_star_link()} ${m.friend_star_rest()}`
+const starLine = () => `${m.friend_star()} ${m.friend_star_link()}.`
 
 it("grumbles first, then invites to star, then says goodbye", () => {
   vi.useFakeTimers()
@@ -36,6 +36,7 @@ it("grumbles first, then invites to star, then says goodbye", () => {
   wait(readingTime(m.friend_grumble()))
   fireEvent.click(friend())
   expect(screen.getByRole("link")).toHaveAttribute("href", siteConfig.links.github)
+  expect(said()).toBe(`${m.friend_star()} ${m.friend_star_link()} ${m.new_tab()}.`)
 
   wait(readingTime(starLine()))
   fireEvent.click(friend())
@@ -61,13 +62,13 @@ it("keeps a line until it can be read, and only hops for the clicks before that"
   expect(said()).toContain(m.friend_grumble())
 
   fireEvent.click(friend())
-  expect(said()).toContain(m.friend_star_rest())
+  expect(said()).toContain(m.friend_star())
 
   // The new line has its own time.
   wait(readingTime(starLine()) - 1)
   fireEvent.click(friend())
   expect(friend()).toHaveAttribute("aria-expanded", "true")
-  expect(said()).toContain(m.friend_star_rest())
+  expect(said()).toContain(m.friend_star())
 })
 
 it("moves on to the invitation and closes by itself, never before a line can be read", () => {
@@ -81,7 +82,7 @@ it("moves on to the invitation and closes by itself, never before a line can be 
   wait(readingTime(m.friend_grumble()) - 1000)
   expect(said()).toContain(m.friend_grumble())
   wait(1500)
-  expect(said()).toContain(m.friend_star_rest())
+  expect(said()).toContain(m.friend_star())
 
   wait(readingTime(starLine()))
   expect(friend()).toHaveAttribute("aria-expanded", "true")
@@ -101,7 +102,7 @@ it("treats a repeated key press like a click", () => {
   expect(said()).toContain(m.friend_grumble())
   wait(readingTime(m.friend_grumble()) - 500)
   press()
-  expect(said()).toContain(m.friend_star_rest())
+  expect(said()).toContain(m.friend_star())
 })
 
 it("talks to the keyboard too, and Escape ends it", async () => {
@@ -134,4 +135,12 @@ it.each([
   } finally {
     matchMedia.mockRestore()
   }
+})
+
+it("shows a sad face that a screen reader does not spell out", () => {
+  renderWithProviders(<FooterFriend />)
+  fireEvent.click(friend())
+
+  expect(said()).toBe(`${m.friend_grumble()}\u00a0:(`)
+  expect(screen.getByText(":(")).toHaveAttribute("aria-hidden", "true")
 })

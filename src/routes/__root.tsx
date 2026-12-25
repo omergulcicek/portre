@@ -34,10 +34,10 @@ export const Route = createRootRoute({
       },
       { rel: "stylesheet", href: interCss },
       // Browsers cache icons for a long time: raise `v` here and in the manifest when the drawing changes.
-      { rel: "icon", href: "/favicon.ico?v=9", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
-      { rel: "icon", href: "/logo.webp?v=9", type: "image/webp", sizes: "96x96" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=9", sizes: "180x180" },
-      { rel: "manifest", href: "/site.webmanifest?v=9" }
+      { rel: "icon", href: "/favicon.ico?v=10", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { rel: "icon", href: "/logo.webp?v=10", type: "image/webp", sizes: "96x96" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=10", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest?v=10" }
     ]
   }),
   errorComponent: DefaultCatchBoundary,
