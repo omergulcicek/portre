@@ -46,9 +46,10 @@ export function PortraitSnippet({ code, copies = 0, onCopy }: PortraitSnippetPro
   return (
     <section aria-labelledby={titleId} className="mx-auto w-full max-w-5xl px-4 sm:px-6">
       {/* The columns of the studio above, so the code lines up with its tabs. The code is as tall as it
-          is long, and next to the options it always stays shorter than they are. */}
+          is long. It starts next to the title, so with every option on it is still shorter than what is
+          beside it, and the page below never moves. */}
       <div className="grid items-start gap-x-6 gap-y-4 border-t pt-8 pb-12 md:portrait-columns">
-        <div className="flex flex-col gap-1 md:col-span-2">
+        <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 id={titleId} tabIndex={-1} className="font-semibold tracking-tight outline-none">
               {m.snippet_title()}
@@ -73,11 +74,10 @@ export function PortraitSnippet({ code, copies = 0, onCopy }: PortraitSnippetPro
             onStrangerChange={setStranger}
           />
         </div>
-        {/* Level with an example of the usual size, which is in the middle of its stage. */}
         <div
           id={SNIPPET_ID}
-          // Next to the example the title fits above it. On a phone the options would push the code out of the window.
-          className="flex min-w-0 scroll-mt-4 flex-col gap-6 self-stretch max-md:mt-2 md:mt-10 md:scroll-mt-40"
+          // On a phone the options would push the code out of the window.
+          className="flex min-w-0 scroll-mt-4 flex-col gap-6 self-stretch max-md:mt-2 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:scroll-mt-10"
         >
           <Tabs
             className="min-w-0"
