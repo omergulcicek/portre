@@ -4,8 +4,6 @@ import type { Portrait } from "@/features/portraits/types/portrait.types"
 
 type PortraitGlassesProps = {
   glasses: Portrait["glasses"]
-  /** Dark ones, instead of the color of the style. */
-  lenses?: string
   /** Headwear that covers the ears also covers the arms. */
   arms: boolean
   /** The glow colors the skin behind the eyes, so the eyes themselves stay clear. */
@@ -65,7 +63,7 @@ const STYLES: Record<Exclude<Portrait["glasses"], "none">, Style> = {
   }
 }
 
-export function PortraitGlasses({ glasses, lenses, arms, layer }: PortraitGlassesProps) {
+export function PortraitGlasses({ glasses, arms, layer }: PortraitGlassesProps) {
   if (glasses === "none") return null
 
   const { lens, bridge, frame, width, tint, opacity, glow } = STYLES[glasses]
@@ -82,14 +80,7 @@ export function PortraitGlasses({ glasses, lenses, arms, layer }: PortraitGlasse
     <g fill="none" stroke={frame} strokeLinecap="round" strokeLinejoin="round" strokeWidth="6">
       {SIDES.map((side) => (
         <g key={side} transform={side}>
-          {tint && (
-            <path
-              d={lens}
-              fill={lenses ?? tint}
-              fillOpacity={lenses ? 0.9 : opacity}
-              stroke="none"
-            />
-          )}
+          {tint && <path d={lens} fill={tint} fillOpacity={opacity} stroke="none" />}
           <path d={lens} strokeWidth={width} />
           {arms && <path d={tint ? "M132 192L124 190" : "M137 194L124 190"} />}
         </g>

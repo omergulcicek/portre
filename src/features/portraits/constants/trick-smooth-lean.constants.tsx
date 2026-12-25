@@ -1,6 +1,7 @@
+import { PortraitSequins } from "@/features/portraits/components/PortraitSequins"
 import { TrickProp } from "@/features/portraits/components/TrickProp"
 import { TrickSparkles } from "@/features/portraits/components/TrickSparkles"
-import { CLOTHES_COLORS, SKIN_TONES } from "@/features/portraits/constants/palette.constants"
+import { SKIN_TONES } from "@/features/portraits/constants/palette.constants"
 import { feetLine } from "@/features/portraits/helpers/body-size"
 import { handAt } from "@/features/portraits/helpers/pose"
 import { twinkle } from "@/features/portraits/helpers/props"
@@ -10,6 +11,7 @@ import type { Shape } from "@/features/portraits/types/shape.types"
 import type { PropPose, Trick } from "@/features/portraits/types/trick.types"
 
 const LEAN = 40
+const SEQUINS = "lean-sequins"
 
 const SPOTLIGHT: readonly Shape[] = [
   { d: "M-175 0A175 24 0 1 0 175 0A175 24 0 1 0 -175 0Z", fill: "#ffffff66", stroke: "none" },
@@ -44,9 +46,10 @@ const hand = (skin: string): readonly Shape[] => [
   { d: "M1 -53L-1 -34M16 -52L9 -32", strokeWidth: 4.5 }
 ]
 
-const pose = ({ skin, clothesColor }: Portrait) => (
+const pose = ({ skin }: Portrait) => (
   <>
-    <TrickProp name="spare-arm" shapes={forearm(CLOTHES_COLORS[clothesColor])} />
+    <PortraitSequins id={SEQUINS} scale={1} />
+    <TrickProp name="spare-arm" shapes={forearm(`url(#${SEQUINS})`)} />
     <TrickProp name="hat-hand" shapes={hand(SKIN_TONES[skin].base)} />
     <TrickProp name="glove" shapes={GLOVE} />
     <TrickSparkles names={[...SPARKLES, ...GLITTER]} />
@@ -112,8 +115,8 @@ export const smoothLean = {
       ...stance,
       headTurn: 6 * tip - 6 * leaning + 9 * posing,
       headUp: -5 * tip - (14 + 3 * beat) * posing,
-      hatTurn: 9 * tip + 5 * leaning + 5 * posing,
-      hatUp: -4 * tip + 5 * bump(time, 2500, 120, 260) - 43 * posing,
+      hatTurn: 9 * tip + 5 * leaning + 9 * posing,
+      hatUp: -4 * tip + 5 * bump(time, 2500, 120, 260) - 25 * posing,
       zoom: 1 - 0.24 * away,
       props: {
         spotlight: { x: 0, y: 0, width: 0.6 + 0.4 * away, opacity: away },

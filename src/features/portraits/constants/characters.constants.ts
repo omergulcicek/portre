@@ -11,7 +11,7 @@ export const CHARACTERS = {
   keloglan: "a01011100034460002003",
   "turkan-soray": "a11c0210000426200200",
   "bob-marley": "a13a01125085150002103",
-  "michael-jackson": "a10901100474370002b02",
+  "michael-jackson": "a30901100077370002b02000727",
   "freddie-mercury": "a222011120005600020030001",
   einstein: "a0135112204606000200",
   tesla: "a10201412097160002001",

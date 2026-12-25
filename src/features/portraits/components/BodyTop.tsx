@@ -18,12 +18,14 @@ type BodyTopProps = {
   portrait: Portrait
   size: BodySize
   clipId: string
+  /** A pattern instead of the color. */
+  fill?: string
 }
 
 /** The clothes from the shoulders to the hip, with what makes each of them easy to tell apart. */
-export function BodyTop({ portrait, size: { half, shoulder, hip }, clipId }: BodyTopProps) {
+export function BodyTop({ portrait, size: { half, shoulder, hip }, clipId, fill }: BodyTopProps) {
   const { clothes, clothesColor: color } = portrait
-  const cloth = CLOTHES_COLORS[color]
+  const cloth = fill ?? CLOTHES_COLORS[color]
   const detail = clothesDetail(color)
   const skin = SKIN_TONES[portrait.skin].base
   const bend = Math.min(7, half - 1)

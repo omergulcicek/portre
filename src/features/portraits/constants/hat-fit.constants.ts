@@ -13,7 +13,7 @@ export const HAT_FITS: Record<Portrait["hair"], HatFit> = {
   afro: "full",
   ponytail: "regular",
   wavy: "full",
-  lowPonytail: "regular",
+  curly: "regular",
   extraLong: "regular",
   sideSwept: "full",
   sideBraid: "full"

@@ -6,11 +6,11 @@ import { PortraitCostumeHat } from "@/features/portraits/components/PortraitCost
 import { PortraitElfEars } from "@/features/portraits/components/PortraitElfEars"
 import { PortraitGrayTemples } from "@/features/portraits/components/PortraitGrayTemples"
 import { PortraitScar } from "@/features/portraits/components/PortraitScar"
+import { PortraitSequins } from "@/features/portraits/components/PortraitSequins"
 import { PortraitTiara } from "@/features/portraits/components/PortraitTiara"
 import { CHARACTERS } from "@/features/portraits/constants/characters.constants"
 import { FULL_NAMES } from "@/features/portraits/constants/full-names.constants"
 import { HELD, HOLDING } from "@/features/portraits/constants/held.constants"
-import { INK } from "@/features/portraits/constants/palette.constants"
 import {
   CLOSE_UPS,
   HALF_BODIES,
@@ -38,7 +38,11 @@ export const WARDROBE: Wardrobe = {
     "frida-kahlo": { joinedBrows: true },
     "scarlet-witch": { hair: <PortraitTiara /> },
     "doctor-strange": { hair: <PortraitGrayTemples /> },
-    "michael-jackson": { lenses: INK }
+    "michael-jackson": {
+      strongBrows: true,
+      hatTilt: -9,
+      cloth: (props) => <PortraitSequins {...props} />
+    }
   },
   item: (name) => <HeldItem name={name} />,
   isOver: (name) => "over" in HELD[name],

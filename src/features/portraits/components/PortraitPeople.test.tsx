@@ -57,13 +57,13 @@ it("opens the picked portrait in the studio, with its options selected in the ta
 
   await user.click(screen.getByRole("radio", { name: "Michael Jackson" }))
 
-  expect(option("Face", "Oval")).toBeChecked()
+  expect(option("Face", "Heart")).toBeChecked()
   expect(screen.getByRole("radio", { name: "Michael Jackson" })).toBeChecked()
   expect(screen.getByRole("radio", { name: "Einstein" })).not.toBeChecked()
 
   await user.click(screen.getByRole("tab", { name: "Hair" }))
   await screen.findByRole("group", { name: "Hair" })
-  expect(option("Hair", "Low ponytail")).toBeChecked()
+  expect(option("Hair", "Curly")).toBeChecked()
 })
 
 it("goes to the next and the previous person with the arrow keys", async () => {
@@ -119,7 +119,7 @@ it("shows the ID from the first choice on, and says when it is a ready-made one"
   renderWithProviders(<Page />)
   expect(screen.queryByRole("button", { name: "Copy your ID" })).not.toBeInTheDocument()
 
-  await user.click(option("Face", "Oval"))
+  await user.click(option("Face", "Heart"))
   expect(screen.getByRole("button", { name: "Copy your ID" })).toBeEnabled()
   expect(screen.getByText("The portrait ID you can use")).toBeInTheDocument()
 

@@ -19,7 +19,7 @@ import { PortraitHem } from "@/features/portraits/components/PortraitHem"
 import { PortraitHood } from "@/features/portraits/components/PortraitHood"
 import { PortraitMouth } from "@/features/portraits/components/PortraitMouth"
 import { PortraitNecklace } from "@/features/portraits/components/PortraitNecklace"
-import { TRICK_CHARACTER } from "@/features/portraits/constants/body.constants"
+import { BODY_SCALE, TRICK_CHARACTER } from "@/features/portraits/constants/body.constants"
 import type { FRAMES } from "@/features/portraits/constants/frames.constants"
 import {
   HAIR_CUT,
@@ -152,6 +152,7 @@ const BROW_ROOM: Partial<Record<PortraitData["hair"] | PortraitData["headwear"],
 
 /** Falls in front of the shoulders, where headphones around the neck lie on top of it. */
 const HAIR_IN_FRONT: readonly PortraitData["hair"][] = [
+  "curly",
   "braids",
   "wavy",
   "extraLong",
@@ -203,6 +204,9 @@ export function Portrait({
   const wardrobe = getWardrobe()
   const hands = holding ?? (character && wardrobe?.holding[character])
   const trait = character && wardrobe?.traits[character]
+  const hatTilt = trait?.hatTilt
+    ? `rotate(${trait.hatTilt} 200 ${HAT_LINE}) translate(0 10)`
+    : undefined
   const skin = SKIN_TONES[portrait.skin]
   // The headscarf covers the ears and the neck, and the arms of the glasses go under it.
   const covered = portrait.headwear === "headscarf"
@@ -227,6 +231,7 @@ export function Portrait({
     clothes: covered && portrait.clothes === "sleeveless" ? ("tee" as const) : portrait.clothes,
     color: portrait.clothesColor,
     skin: portrait.skin,
+    cloth: trait?.cloth && `url(#${id}-cloth)`,
     beard: portrait.beard,
     clipId: `${id}-body`
   }
@@ -305,6 +310,8 @@ export function Portrait({
           <path className="portrait-edge" d={openEdge(ground)} />
         </clipPath>
       )}
+      {trait?.cloth?.({ id: `${id}-cloth`, scale: 1 })}
+      {trait?.cloth?.({ id: `${id}-body-cloth`, scale: 1 / BODY_SCALE })}
       {hooded && (
         <clipPath id={`${id}-hat`}>
           <path d={puff(HOOD_OPENING, expression.cheeks * HOOD_GIVE)} />
@@ -397,6 +404,7 @@ export function Portrait({
                         portrait={{ ...portrait, clothes: clothes.clothes }}
                         clipId={`${id}-suit`}
                         holding={hands}
+                        cloth={trait?.cloth && `url(#${id}-body-cloth)`}
                       />
                       {!isHidden("necklace", portrait) && (
                         // The shoulders are higher than the ones of the bust.
@@ -457,13 +465,13 @@ export function Portrait({
                       cx={150 - (covered ? 2 : 6) * cheeks}
                       {...blush}
                       fill={skin.shade}
-                      opacity="0.55"
+                      opacity={trait?.strongBrows ? 0.2 : 0.55}
                     />
                     <ellipse
                       cx={250 + (covered ? 2 : 6) * cheeks}
                       {...blush}
                       fill={skin.shade}
-                      opacity="0.55"
+                      opacity={trait?.strongBrows ? 0.2 : 0.55}
                     />
                     <PortraitBeard {...beard} layer="stubble" />
                   </g>
@@ -488,7 +496,6 @@ export function Portrait({
                   <g className="portrait-glasses">
                     <PortraitGlasses
                       glasses={portrait.glasses}
-                      lenses={trait?.lenses}
                       arms={!covered && !hooded}
                       layer="glow"
                     />
@@ -504,6 +511,7 @@ export function Portrait({
                   <PortraitBrows
                     expression={expression}
                     joined={trait?.joinedBrows}
+                    strong={trait?.strongBrows}
                     room={Math.min(
                       hairShown ? (BROW_ROOM[portrait.hair] ?? 1) : 1,
                       BROW_ROOM[portrait.headwear] ?? 1
@@ -530,7 +538,6 @@ export function Portrait({
                   <g className="portrait-glasses">
                     <PortraitGlasses
                       glasses={portrait.glasses}
-                      lenses={trait?.lenses}
                       arms={!covered && !hooded}
                       layer="frame"
                     />
@@ -547,12 +554,14 @@ export function Portrait({
                     {hooded && <PortraitHood {...hood} layer="hood" />}
                     {props?.onHead && <g transform="translate(200 100)">{props.onHead}</g>}
                     <g className="portrait-hat">
-                      <PortraitHeadwear
-                        headwear={portrait.headwear}
-                        color={portrait.headwearColor}
-                        fit={hatFit}
-                        cheeks={cheeks}
-                      />
+                      <g transform={hatTilt}>
+                        <PortraitHeadwear
+                          headwear={portrait.headwear}
+                          color={portrait.headwearColor}
+                          fit={hatFit}
+                          cheeks={cheeks}
+                        />
+                      </g>
                     </g>
                     {!isHidden("hairpin", portrait) && <PortraitHairpin portrait={portrait} />}
                   </g>

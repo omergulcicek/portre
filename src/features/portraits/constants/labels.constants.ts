@@ -59,7 +59,7 @@ export const OPTION_LABELS: { [Part in PartName]: Record<Portrait[Part], Label> 
     afro: m.hair_afro,
     ponytail: m.hair_ponytail,
     wavy: m.hair_wavy,
-    lowPonytail: m.hair_low_ponytail,
+    curly: m.hair_curly,
     extraLong: m.hair_extra_long,
     sideSwept: m.hair_side_swept,
     sideBraid: m.hair_side_braid

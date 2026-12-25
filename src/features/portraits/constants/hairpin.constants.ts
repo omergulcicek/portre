@@ -13,7 +13,7 @@ export const HAIRPIN_SPOTS: Record<Portrait["hair"], HairpinSpot | null> = {
   bob: [254, 114, 36],
   bun: [250, 104, 40],
   ponytail: [250, 102, 40],
-  lowPonytail: [257, 113, 48],
+  curly: [257, 113, 48],
   braids: [256, 104, 42],
   long: [252, 107, 42],
   wavy: [254, 106, 36],
@@ -33,7 +33,7 @@ export const CROWN_SPOTS: Record<Portrait["hair"], HairpinSpot> = {
   bun: [200, 88, 0],
   // Moves away from the hair tie.
   ponytail: [212, 82, 5],
-  lowPonytail: [200, 92, 0],
+  curly: [200, 92, 0],
   braids: [200, 86, 0],
   long: [200, 77, 0],
   wavy: [200, 76, 0],

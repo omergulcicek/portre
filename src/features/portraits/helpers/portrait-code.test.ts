@@ -106,7 +106,7 @@ describe("portrait code", () => {
     expect(decodePortrait("a01c1110004056000200")).toEqual({ ...DEFAULT_PORTRAIT, hair: "wavy" })
     expect(decodePortrait("a0191110004056000200")).toEqual({
       ...DEFAULT_PORTRAIT,
-      hair: "lowPonytail"
+      hair: "curly"
     })
     expect(decodePortrait("a01d1110004056000200")).toEqual({
       ...DEFAULT_PORTRAIT,

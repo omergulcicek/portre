@@ -37,6 +37,8 @@ const OVER_A_TOP: readonly Portrait["clothes"][] = ["overalls", "varsity", "jack
 type PortraitClothesProps = {
   clothes: Portrait["clothes"]
   color: Portrait["clothesColor"]
+  /** A pattern instead of the color. */
+  cloth?: string
   skin: Portrait["skin"]
   beard: Portrait["beard"]
   clipId: string
@@ -52,12 +54,13 @@ const JACKET_SIDES = [
 export function PortraitClothes({
   clothes,
   color,
+  cloth,
   skin,
   beard,
   clipId,
   layer
 }: PortraitClothesProps) {
-  const fill = CLOTHES_COLORS[color]
+  const fill = cloth ?? CLOTHES_COLORS[color]
   const detail = clothesDetail(color)
   const line = {
     stroke: INK,

@@ -12,7 +12,7 @@ const SHARED: Order = Object.fromEntries(
   Object.entries({
     face: "round oval square heart",
     skin: "porcelain peach honey caramel cocoa espresso",
-    hair: "bald buzz short spiky sideBraid afro bob bun ponytail lowPonytail braids long wavy extraLong sideSwept",
+    hair: "bald buzz short spiky sideBraid afro bob bun ponytail curly braids long wavy extraLong sideSwept",
     hairColor: "black brown copper lightBrown blonde silver turquoise pink",
     eyes: "dot round lashes",
     eyeColor: "black brown hazel green blue gray",

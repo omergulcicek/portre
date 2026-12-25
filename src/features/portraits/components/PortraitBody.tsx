@@ -11,13 +11,15 @@ type PortraitBodyProps = {
   portrait: Portrait
   clipId: string
   holding?: Holding
+  /** A pattern for the clothes, instead of their color. */
+  cloth?: string
 }
 
 /** Has a cloak that hangs down behind the legs. */
 const CLOAKED: readonly Portrait["clothes"][] = ["cape", "armor", "ranger", "mantle"]
 
 /** Everything below the chin, from the proportions of Arasta: it stands and faces the visitor. */
-export function PortraitBody({ portrait, clipId, holding }: PortraitBodyProps) {
+export function PortraitBody({ portrait, clipId, holding, cloth }: PortraitBodyProps) {
   const size = bodySize(portrait)
   const { half, shoulder } = size
 
@@ -33,9 +35,9 @@ export function PortraitBody({ portrait, clipId, holding }: PortraitBodyProps) {
         />
       )}
       <BodyLegs portrait={portrait} size={size} />
-      <BodyArm portrait={portrait} size={size} side="left" held={holding?.left} />
-      <BodyArm portrait={portrait} size={size} side="right" held={holding?.right} />
-      <BodyTop portrait={portrait} size={size} clipId={clipId} />
+      <BodyArm portrait={portrait} size={size} side="left" held={holding?.left} fill={cloth} />
+      <BodyArm portrait={portrait} size={size} side="right" held={holding?.right} fill={cloth} />
+      <BodyTop portrait={portrait} size={size} clipId={clipId} fill={cloth} />
     </g>
   )
 }

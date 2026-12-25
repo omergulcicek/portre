@@ -18,7 +18,7 @@ const LISTS = {
     "bob",
     "bun",
     "ponytail",
-    "lowPonytail",
+    "curly",
     "braids",
     "long",
     "wavy",

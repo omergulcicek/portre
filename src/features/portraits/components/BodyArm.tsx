@@ -22,6 +22,8 @@ type BodyArmProps = {
   size: BodySize
   side: "left" | "right"
   held?: HeldName
+  /** A pattern instead of the color. */
+  fill?: string
 }
 
 const SHORT_SLEEVES: readonly Portrait["clothes"][] = ["tee", "striped", "overalls"]
@@ -29,7 +31,7 @@ const SHORT_SLEEVES: readonly Portrait["clothes"][] = ["tee", "striped", "overal
 const BARE: readonly Portrait["clothes"][] = ["sleeveless", "sorceress"]
 
 /** Hangs down. The class and the origin let CSS turn it around the shoulder. */
-export function BodyArm({ portrait, size, side, held }: BodyArmProps) {
+export function BodyArm({ portrait, size, side, held, fill }: BodyArmProps) {
   const { clothesColor } = portrait
   const { x, y, length } = size.arm
   const hooded = portrait.headwear === "hood"
@@ -52,7 +54,7 @@ export function BodyArm({ portrait, size, side, held }: BodyArmProps) {
                 ? DWARVEN.mail
                 : clothes === "mantle"
                   ? ROBE.base
-                  : CLOTHES_COLORS[clothesColor]
+                  : (fill ?? CLOTHES_COLORS[clothesColor])
   const sleeve = (end: number) =>
     `M${x - 2} ${y - 2}Q${x + 3} ${y - 3} ${x + 4.5} ${y + 3}L${x + 5} ${y + end}H${x - 1}Z`
   const cuff = (from: number, to: number) => `M${x - 1} ${y + from}H${x + 5}V${y + to}H${x - 1}Z`

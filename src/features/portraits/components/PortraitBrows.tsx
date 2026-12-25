@@ -8,9 +8,15 @@ type PortraitBrowsProps = {
   room: number
   /** One line instead of two. */
   joined?: boolean
+  strong?: boolean
 }
 
-export function PortraitBrows({ expression, room, joined = false }: PortraitBrowsProps) {
+export function PortraitBrows({
+  expression,
+  room,
+  joined = false,
+  strong = false
+}: PortraitBrowsProps) {
   const [a, b, c, d, e, f] = (
     [
       "leftBrowOuter",
@@ -32,7 +38,7 @@ export function PortraitBrows({ expression, room, joined = false }: PortraitBrow
       d={`M148 ${a}Q165 ${b} 182 ${c}${between}Q235 ${e} 252 ${f}`}
       fill="none"
       stroke={INK}
-      strokeWidth="7"
+      strokeWidth={strong ? 10 : 7}
       strokeLinecap="round"
     />
   )

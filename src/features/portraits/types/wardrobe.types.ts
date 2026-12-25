@@ -19,8 +19,12 @@ export type Trait = {
   hair?: ReactNode
   /** The two brows are one line. */
   joinedBrows?: boolean
-  /** Of the sunglasses. */
-  lenses?: string
+  /** Thick brows and pale cheeks. */
+  strongBrows?: boolean
+  /** How far the hat is turned, in degrees. */
+  hatTilt?: number
+  /** The pattern of the clothes, instead of their color. */
+  cloth?: (props: { id: string; scale: number }) => ReactNode
 }
 
 /** Everything that only the ready-made portraits need. It is a file of its own, see wardrobe.ts. */
