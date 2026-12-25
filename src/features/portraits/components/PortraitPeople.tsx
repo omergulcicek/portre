@@ -13,13 +13,12 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 /**
  * Of the six columns, one for each person, so the faces are as large everywhere. Somebody alone stands
- * at the end of the row, away from the theme before. On a phone and a tablet the names of four need the room of that
- * gap, so all five of the row stand equally far apart.
+ * at the end of the row, away from the theme before.
  */
 const SPANS: Record<number, string> = {
   1: "col-span-1 col-start-6",
   3: "col-span-3",
-  4: "col-span-5 max-lg:pr-[5%] lg:col-span-4",
+  4: "col-span-4",
   5: "col-span-5"
 }
 
@@ -74,10 +73,7 @@ export function PortraitPeople({ code, onPick }: PortraitPeopleProps) {
             <div
               role="radiogroup"
               aria-labelledby={`${titleId}-${id}`}
-              className={cn(
-                "flex w-full max-md:justify-center",
-                people.length === 4 && "max-lg:gap-[5.26%]"
-              )}
+              className="flex w-full max-md:justify-center"
             >
               {people.map((person) => (
                 <div key={person.id} className="min-w-0 flex-1 max-md:px-0.5">

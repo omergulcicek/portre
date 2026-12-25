@@ -51,11 +51,11 @@ export const THEMES: readonly Theme[] = [
   {
     id: "wizards",
     title: m.theme_wizards,
-    // The three friends, and then the headmaster.
+    // The three friends, and then the headmaster. The shortest name keeps the two longest ones apart.
     people: [
       { name: "Harry Potter", id: "harry-potter" },
-      { name: "Ron", id: "ron" },
       { name: "Hermione", id: "hermione" },
+      { name: "Ron", id: "ron" },
       { name: "Dumbledore", id: "dumbledore" }
     ]
   },
