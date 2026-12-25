@@ -15,7 +15,7 @@ type Points = {
   neck: readonly [x: number, y: number]
   /** The handles of the neckline. */
   dip: readonly [x: number, y: number]
-  /** How far a skirt or a hand stands out below the hip. */
+  /** How much room there is below the hip, for a skirt and for what the hands hold. */
   flare: number
 }
 
@@ -59,6 +59,6 @@ export function bodyOutline({ height, build }: Pick<Portrait, "height" | "build"
     handles: [x(half + 2), y(shoulder + 1.5), x(half - 3), y(shoulder)],
     neck: [x(5.5), y(shoulder)],
     dip: [x(3.7), y(shoulder + 4.7)],
-    flare: 20
+    flare: 150
   })
 }

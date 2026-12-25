@@ -5,6 +5,7 @@ import { Morph } from "@/features/portraits/components/Morph"
 import { PortraitBeard } from "@/features/portraits/components/PortraitBeard"
 import { PortraitBody } from "@/features/portraits/components/PortraitBody"
 import { PortraitBrows } from "@/features/portraits/components/PortraitBrows"
+import { PortraitCloak } from "@/features/portraits/components/PortraitCloak"
 import { PortraitClothes } from "@/features/portraits/components/PortraitClothes"
 import { PortraitEarbuds } from "@/features/portraits/components/PortraitEarbuds"
 import { PortraitEarrings } from "@/features/portraits/components/PortraitEarrings"
@@ -19,7 +20,12 @@ import { PortraitHem } from "@/features/portraits/components/PortraitHem"
 import { PortraitHood } from "@/features/portraits/components/PortraitHood"
 import { PortraitMouth } from "@/features/portraits/components/PortraitMouth"
 import { PortraitNecklace } from "@/features/portraits/components/PortraitNecklace"
-import { BODY_SCALE, TRICK_CHARACTER } from "@/features/portraits/constants/body.constants"
+import {
+  BODY_LINE,
+  BODY_SCALE,
+  TRICK_CHARACTER,
+  TRICK_GROUND
+} from "@/features/portraits/constants/body.constants"
 import type { FRAMES } from "@/features/portraits/constants/frames.constants"
 import {
   HAIR_CUT,
@@ -196,14 +202,16 @@ export function Portrait({
   )
   const open = ground.open > 0
   const ref = useGaze(animated && followPointer)
-  const moving = useFrame(ref, ground, bodyFit(portrait), animated)
-  const expression = useExpression(mood, look, animated, portrait.mouth)
+  const move = useFrame(ref, ground, bodyFit(portrait), animated)
+  const mimic = useExpression(mood, look, animated, portrait.mouth)
+  const moving = move === "body"
   // A trick may go a little over the lower edge of the stage.
-  const loose = fullBody && (frame === "open" || (square && open)) && !moving
+  const loose = fullBody && (frame === "open" || (square && open)) && !move
   const { character } = portrait
   const wardrobe = getWardrobe()
   const hands = holding ?? (character && wardrobe?.holding[character])
   const trait = character && wardrobe?.traits[character]
+  const expression = trait?.mimic?.(mimic) ?? mimic
   const hatTilt = trait?.hatTilt
     ? `rotate(${trait.hatTilt} 200 ${HAT_LINE}) translate(0 10)`
     : undefined
@@ -252,6 +260,7 @@ export function Portrait({
     color: portrait.hairColor,
     face: portrait.face,
     expression,
+    ownMustache: trait?.mustache,
     tucked: covered || hooded
   }
   const headphones = {
@@ -260,6 +269,11 @@ export function Portrait({
     fullBody,
     clipId: `${id}-band`
   }
+  // It turns from the one of a bust into the one of a body, so nothing has to be swapped halfway.
+  const chest =
+    moving &&
+    !hooded &&
+    wardrobe?.chest({ clothes: clothes.clothes, size: portrait, fullBody, moving, skin: skin.base })
   const bushy = BUSHY.includes(portrait.beard)
   const wideOver = bushy && portrait.nose === "wide"
   const noseMove = wideOver
@@ -287,7 +301,9 @@ export function Portrait({
   const line = { stroke: INK, strokeWidth: 7, strokeLinejoin: "round" as const }
   const cloth = hooded
     ? HEADWEAR_COLORS[portrait.headwearColor].base
-    : CLOTHES_COLORS[portrait.clothesColor]
+    : trait?.cloth
+      ? `url(#${id}-cloth)`
+      : CLOTHES_COLORS[portrait.clothesColor]
   const bodyLines = bodyOutline(portrait)
   const outline = (name: keyof typeof BUST_OUTLINE) => ({
     bust: BUST_OUTLINE[name],
@@ -349,7 +365,16 @@ export function Portrait({
               }
             >
               {props?.behind && (
-                <g transform={`translate(200 ${feetLine(portrait.height)})`}>{props.behind}</g>
+                <>
+                  <clipPath id={TRICK_GROUND}>
+                    {/* The character moves down to the ground, and the background does not. */}
+                    <rect
+                      {...groundOf(ground)}
+                      transform={`translate(-200 ${-ground.drop - feetLine(portrait.height)})`}
+                    />
+                  </clipPath>
+                  <g transform={`translate(200 ${feetLine(portrait.height)})`}>{props.behind}</g>
+                </>
               )}
               <g
                 className="portrait-character"
@@ -375,6 +400,19 @@ export function Portrait({
                     </g>
                   </g>
                 )}
+                {/* Wider than the outline of the clothes, which cuts the rest of the body on the way. */}
+                {moving && (
+                  <g className="portrait-behind">
+                    <g
+                      {...BODY_LINE}
+                      transform={`translate(200 ${feetLine(portrait.height)}) scale(${BODY_SCALE})`}
+                    >
+                      <g className="portrait-cloak">
+                        <PortraitCloak portrait={portrait} />
+                      </g>
+                    </g>
+                  </g>
+                )}
                 {(!fullBody || moving) && (
                   <>
                     <path
@@ -393,18 +431,20 @@ export function Portrait({
                   <>
                     <clipPath id={`${id}-outline`}>
                       <Morph {...outline("legs")} />
+                      <rect className="portrait-uncut" x="-600" y="-600" width="0" height="1600" />
                     </clipPath>
                     <Morph {...outline("shape")} fill={cloth} {...line} />
                   </>
                 )}
                 {(fullBody || moving) && (
                   <g clipPath={moving ? `url(#${id}-outline)` : undefined}>
-                    <g className="portrait-whole">
+                    <g className={chest ? "portrait-whole portrait-dressed" : "portrait-whole"}>
                       <PortraitBody
                         portrait={{ ...portrait, clothes: clothes.clothes }}
                         clipId={`${id}-suit`}
                         holding={hands}
                         cloth={trait?.cloth && `url(#${id}-body-cloth)`}
+                        cloakless={moving}
                       />
                       {!isHidden("necklace", portrait) && (
                         // The shoulders are higher than the ones of the bust.
@@ -416,12 +456,13 @@ export function Portrait({
                     </g>
                   </g>
                 )}
+                {chest}
                 {/* On top of the body, and turns into it on the way, see draw-frame.ts. */}
                 {(!fullBody || moving) && (
                   <g className="portrait-bust">
                     {hooded ? (
                       <PortraitHood {...hood} layer="body" />
-                    ) : (
+                    ) : chest ? null : (
                       <PortraitClothes {...clothes} layer="body" />
                     )}
                     {!isHidden("necklace", portrait) && (
@@ -430,7 +471,7 @@ export function Portrait({
                     {!hooded && <PortraitClothes {...clothes} layer="collar" />}
                   </g>
                 )}
-                {moving && (
+                {moving && !chest && (
                   <g className="portrait-outline">
                     <Morph {...outline("sides")} fill="none" {...line} />
                   </g>
@@ -555,12 +596,14 @@ export function Portrait({
                     {props?.onHead && <g transform="translate(200 100)">{props.onHead}</g>}
                     <g className="portrait-hat">
                       <g transform={hatTilt}>
-                        <PortraitHeadwear
-                          headwear={portrait.headwear}
-                          color={portrait.headwearColor}
-                          fit={hatFit}
-                          cheeks={cheeks}
-                        />
+                        {trait?.hat ?? (
+                          <PortraitHeadwear
+                            headwear={portrait.headwear}
+                            color={portrait.headwearColor}
+                            fit={hatFit}
+                            cheeks={cheeks}
+                          />
+                        )}
                       </g>
                     </g>
                     {!isHidden("hairpin", portrait) && <PortraitHairpin portrait={portrait} />}
@@ -582,7 +625,11 @@ export function Portrait({
                     </g>
                   </g>
                 )}
-                {fullBody && !moving && hands && wardrobe?.inFront({ portrait, holding: hands })}
+                {(fullBody || moving) && hands && (
+                  <g className="portrait-in-front">
+                    {wardrobe?.inFront({ portrait, holding: hands })}
+                  </g>
+                )}
                 {props?.overHair}
               </g>
               {props?.front && (
@@ -591,7 +638,7 @@ export function Portrait({
             </g>
             <PortraitEffect effect={effect} />
           </g>
-          {hem && !bare && !fullBody && !moving && hasWhiteHem(portrait) && (
+          {hem && !bare && !fullBody && !move && hasWhiteHem(portrait) && (
             <PortraitHem frame={ground} gradientId={`${id}-hem`} />
           )}
         </g>

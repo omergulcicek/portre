@@ -68,7 +68,7 @@ export function PortraitGhost({
   const ground = pickFrame(frame, fullBody, "medium")
   const open = ground.open > 0
   const ref = useGaze(animated && followPointer)
-  const moving = useFrame(ref, ground, SAME, animated)
+  const move = useFrame(ref, ground, SAME, animated)
   const expression = useExpression(mood === "calm" && !brand ? "sheepish" : mood, look, animated)
 
   return (
@@ -100,7 +100,7 @@ export function PortraitGhost({
             className="portrait-drop"
             transform={ground.drop ? `translate(0 ${ground.drop})` : undefined}
           >
-            {(fullBody || moving) && (
+            {(fullBody || move === "body") && (
               <ellipse cx="200" cy="535" rx="78" ry="10" fill={INK} opacity="0.14" />
             )}
             {/* Around the character, because a jump moves that one. */}
@@ -134,7 +134,7 @@ export function PortraitGhost({
               </g>
             </g>
           </g>
-          {hem && !bare && !fullBody && !moving && (
+          {hem && !bare && !fullBody && !move && (
             <PortraitHem frame={ground} gradientId={`${id}-hem`} />
           )}
           {/* Holding the ghost blows no bubble, so these are all of its effects. */}

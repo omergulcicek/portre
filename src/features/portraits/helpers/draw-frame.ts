@@ -12,6 +12,11 @@ const CUT = 0.5
 /** The line around both. At the ends the drawings have their own, with a collar over it. */
 const LINE = { from: 0, to: 0.15 }
 
+/** What is long comes in front of the hair and the sleeves once the clothes of the bust are gone. */
+const IN_FRONT = { from: CUT, to: 0.75 }
+
+const DRESSED = { from: 0.1, to: 0.4 }
+
 const passed = (body: number, { from, to }: typeof LINE) =>
   Math.min(1, Math.max(0, (body - from) / (to - from)))
 
@@ -54,9 +59,21 @@ export function drawFrame(svg: SVGSVGElement, frame: Frame, fit: BodyFit) {
     const { bust = "", body = "" } = path.dataset
     path.setAttribute("d", mixPaths(bust, body, frame.body))
   }
+  // From then on the body has its own edges, and what it holds stands out of the outline.
+  write(".portrait-uncut", { width: frame.body < CUT ? 0 : 1600 })
   write(".portrait-outline", {
     opacity: Math.min(passed(frame.body, LINE), passed(1 - frame.body, LINE))
   })
+  // It opens on the way, or it would be there all at once at the end.
+  write(".portrait-cloak", { transform: `scale(${0.7 + 0.3 * frame.body} 1)` })
+  write(".portrait-behind", { transform: clothes.whole, opacity: frame.body > 0 ? 1 : 0 })
+  write(".portrait-chest", { opacity: frame.body === 1 ? 1 : 0 })
   write(".portrait-bust", { transform: clothes.bust, opacity: frame.body < CUT ? 1 : 0 })
   write(".portrait-whole", { transform: clothes.whole, opacity: frame.body > 0 ? 1 : 0 })
+  write(".portrait-in-front", {
+    transform: clothes.whole,
+    opacity: passed(frame.body, IN_FRONT)
+  })
+  // Under a chest that turns into the one of the body, the arms and the skirt can come slowly.
+  write(".portrait-dressed", { opacity: passed(frame.body, DRESSED) })
 }

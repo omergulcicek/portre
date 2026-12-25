@@ -10,24 +10,36 @@ import { prefersStill } from "@/features/portraits/helpers/prefers-still"
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2)
 
+/** What changes on the way: only the background around the character, or a bust into a full body. */
+type Move = "frame" | "body"
+
+/** Another height is another body in the same place, and that one stands on the ground from the start. */
+const isSameView = (from: Frame, to: Frame) =>
+  from.body === 1 && to.body === 1 && from.viewWidth === to.viewWidth
+
+const moveBetween = (from: Frame, to: Frame): Move | undefined =>
+  from.body !== to.body ? "body" : isSameView(from, to) ? undefined : "frame"
+
 /**
  * Glides from one frame to another: the background changes its shape, and from a bust to a full body
- * the drawing zooms out around the head. True on the way, when the bust and the body are both needed.
+ * the drawing zooms out around the head. On the way there, the bust and the body are both needed.
  */
 export function useFrame(
   svg: RefObject<SVGSVGElement | null>,
   target: Frame,
   fit: BodyFit,
   animated: boolean
-): boolean {
+): Move | undefined {
   const current = useRef(target)
   const latestFit = useRef(fit)
   const [last, setLast] = useState(target)
-  const [moving, setMoving] = useState(false)
+  const [moving, setMoving] = useState<Move>()
 
   if (last !== target) {
     setLast(target)
-    setMoving(animated)
+    // Who changes their mind halfway is still on the way from the first frame.
+    const next = moveBetween(last, target)
+    setMoving(animated ? (moving === "body" ? moving : (next ?? moving)) : undefined)
   }
 
   useLayoutEffect(() => {
@@ -38,10 +50,9 @@ export function useFrame(
   useLayoutEffect(() => {
     const drawing = svg.current
     if (!drawing || current.current === target) return
-    const { body, viewWidth } = current.current
-    const sameView = body === 1 && target.body === 1 && viewWidth === target.viewWidth
-    // Another height is another body, and that one stands on the ground from the start.
-    const from = sameView ? { ...current.current, drop: target.drop } : current.current
+    const from = isSameView(current.current, target)
+      ? { ...current.current, drop: target.drop }
+      : current.current
     const still = !animated || prefersStill()
     const show = (frame: Frame) => {
       current.current = frame
@@ -54,7 +65,7 @@ export function useFrame(
       const progress = still ? 1 : Math.min(1, Math.max(0, (now - startedAt) / FRAME_TIME))
       show(progress === 1 ? target : mixFrames(from, target, easeInOut(progress)))
       if (progress < 1) request = requestAnimationFrame(step)
-      else setMoving(false)
+      else setMoving(undefined)
     })
     return () => cancelAnimationFrame(request)
   }, [svg, target, animated])
