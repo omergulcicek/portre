@@ -6,7 +6,7 @@
   <img src=".github/assets/portre-hero.webp" alt="A wall of illustrated portraits. The one in the middle winks and laughs, and the others turn their eyes to it and smile" width="840" />
 </p>
 
-<p align="center">Change the face, hair, clothes and more to make your own portrait. It blinks, follows your pointer and reacts to you.<br />Free, no account needed.</p>
+<p align="center">Change the face, hair and clothes to make your own portrait. It blinks, follows your pointer and reacts to you.<br />Free, no account needed.</p>
 
 ## Try it
 
@@ -19,7 +19,28 @@
 
 The whole portrait fits in a short code in the page address. Anyone who opens the link sees the same face, and nothing is stored.
 
-An npm package for HTML, React and Vue is coming soon, so the same portrait can live on your own site.
+## Use it on your site
+
+The code of your portrait is in the page address, after `p=`.
+
+```bash
+npm install portre
+```
+
+<!-- prettier-ignore -->
+```jsx
+import { Portre } from "portre/react"
+
+<Portre id="a0121142707755000230" />
+```
+
+In Vue, use `portre/vue`. Plain HTML needs no install:
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/portre@1"></script>
+
+<portre-avatar code="a0121142707755000230"></portre-avatar>
+```
 
 ---
 

@@ -6,7 +6,7 @@
   <img src=".github/assets/portre-hero.webp" alt="Çizim portrelerden oluşan bir duvar. Ortadaki göz kırpıp gülüyor, diğerleri ona bakıp gülümsüyor" width="840" />
 </p>
 
-<p align="center">Yüzünü, saçını, kıyafetini, her şeyini değiştirerek kendi portreni oluştur. Göz kırpar, imlecini izler, sana tepki verir.<br />Ücretsiz, üyelik gerekmiyor.</p>
+<p align="center">Yüzünü, saçını, kıyafetini değiştirerek kendi portreni oluştur. Göz kırpar, imlecini izler, sana tepki verir.<br />Ücretsiz, üyelik gerekmiyor.</p>
 
 ## Dene
 
@@ -19,7 +19,28 @@
 
 Portrenin tamamı sayfa adresindeki kısa koda sığar. Bağlantıyı açan herkes aynı yüzü görür, hiçbir şey saklanmaz.
 
-Aynı portreyi kendi sitene koyabilmen için HTML, React ve Vue ile çalışan npm paketi yakında geliyor.
+## Sitende kullan
+
+Portrenin kodu sayfa adresinde, `p=` kısmından sonra yazar.
+
+```bash
+npm install portre
+```
+
+<!-- prettier-ignore -->
+```jsx
+import { Portre } from "portre/react"
+
+<Portre id="a0121142707755000230" />
+```
+
+Vue'da `portre/vue` kullan. Düz HTML'de kurulum gerekmez:
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/portre@1"></script>
+
+<portre-avatar code="a0121142707755000230"></portre-avatar>
+```
 
 ---
 
