@@ -101,6 +101,7 @@ export default [
       "packages/*/dist/**",
       "docs/**",
       ".tanstack/**",
+      ".vercel/**",
       ".output/**"
     ]
   }

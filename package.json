@@ -92,6 +92,7 @@
     "knip": "^6.44.1",
     "lint-staged": "^17.6.0",
     "msw": "^3.0.3",
+    "nitro": "3.0.261103-rc",
     "preact": "^11.3.0",
     "preact-render-to-string": "^6.8.4",
     "prettier": "^3.9.10",

@@ -13,8 +13,11 @@ const serverSchema = z.object({
   NODE_ENV: z._default(z.enum(["development", "production", "test"]), "development")
 })
 
+/** A build is for the real site, unless VITE_APP_URL says otherwise. */
+const DEFAULT_URL = import.meta.env.PROD ? "https://portre.io" : "http://localhost:3000"
+
 const clientSchema = z.object({
-  VITE_APP_URL: z._default(z.url(), "http://localhost:3000"),
+  VITE_APP_URL: z._default(z.url(), DEFAULT_URL),
   VITE_APP_NAME: z._default(z.string().check(z.minLength(1)), "Portre")
 })
 
@@ -41,14 +44,6 @@ if (!serverParsed.success || !clientParsed.success) {
     clientParsed.error && z.flattenError(clientParsed.error).fieldErrors
   )
   throw new Error("Invalid environment variables. Check src/env.ts")
-}
-
-if (
-  serverParsed.data.NODE_ENV === "production" &&
-  typeof window === "undefined" &&
-  !readEnv("VITE_APP_URL")
-) {
-  console.warn("⚠️ VITE_APP_URL is not set, so the sitemap and social links point to localhost.")
 }
 
 export const env = {
