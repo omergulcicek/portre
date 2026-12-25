@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
 import { saveImage } from "@/features/portraits/helpers/save-image"
+import { squareCorners } from "@/features/portraits/helpers/square-corners"
 import { svgToPng } from "@/features/portraits/helpers/svg-to-png"
 import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
@@ -39,6 +40,7 @@ async function drawPng(who: Pick<PortraitDownloadProps, "portrait" | "brand">, f
     flushSync(() => root.render(<PortraitOrGhost {...who} fullBody={fullBody} />))
     const svg = box.querySelector("svg")
     if (!svg) throw new Error("The portrait was not drawn")
+    squareCorners(svg)
     const height = fullBody ? FULL_BODY_SIZE : SIZE
     return await svgToPng(svg, { width: portreWidth(height, fullBody), height })
   } finally {
