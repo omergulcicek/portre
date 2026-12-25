@@ -7,7 +7,7 @@ import { DEFAULT_PORTRAIT, encodePortrait } from "@/features/portraits/helpers/p
 import { renderWithProviders } from "@/test/render"
 
 const snippet = (id: string, ...options: string[]) =>
-  `import { Portre } from "portre/react"\n\n<Portre\n${[`id="${id}"`, ...options].map((line) => `  ${line}\n`).join("")}/>`
+  `import { Portre } from "portre/react"\n\n<Portre\n${[`id="${id}"`, 'title="Portre"', ...options].map((line) => `  ${line}\n`).join("")}/>`
 
 afterEach(() => {
   vi.useRealTimers()
@@ -188,13 +188,13 @@ it("keeps the options and copies the code of the open tab", async () => {
   await user.click(screen.getByRole("tab", { name: "Vue" }))
   // At once: only an option types itself, not a tab.
   expect(shownCode()).toContain(
-    '    id="nobody"\n    pop-out\n    :size="64"\n    :follow-pointer="false"\n  />'
+    '    id="nobody"\n    title="Portre"\n    pop-out\n    :size="64"\n    :follow-pointer="false"\n  />'
   )
   expect(await copied()).toBe(shownCode())
 
   await user.click(screen.getByRole("tab", { name: "HTML" }))
   expect(shownCode()).toContain(
-    '  code="nobody"\n  pop-out\n  size="64"\n  follow-pointer="false"\n></portre-avatar>'
+    '  code="nobody"\n  label="Portre"\n  pop-out\n  size="64"\n  follow-pointer="false"\n></portre-avatar>'
   )
   expect(await copied()).toBe(shownCode())
 

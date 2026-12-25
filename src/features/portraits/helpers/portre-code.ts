@@ -3,6 +3,7 @@ import {
   OPTION_ORDER
 } from "@/features/portraits/constants/portre-options.constants"
 import { hasNoEffect } from "@/features/portraits/helpers/has-no-effect"
+import { isReadyMade } from "@/features/portraits/helpers/is-ready-made"
 import type { PortreOptions, SnippetLanguage } from "@/features/portraits/types/portre.types"
 
 /** An empty text is an option that is not in the code. */
@@ -34,6 +35,8 @@ export function optionTexts(options: PortreOptions, language: SnippetLanguage): 
  * next to the example.
  */
 export function portreCode(id: string, texts: OptionTexts, language: SnippetLanguage) {
+  // A ready-made portrait brings its own name. Any other has the name of the site, to be replaced.
+  const title = isReadyMade(id) ? [] : [`${language === "html" ? "label" : "title"}="Portre"`]
   const written = OPTION_ORDER.map((name) => texts[name]).filter(Boolean)
   const attributes = (indent: string, ...lines: string[]) =>
     [...lines, ...written].map((line) => `${indent}${line}\n`).join("")
@@ -46,12 +49,12 @@ export function portreCode(id: string, texts: OptionTexts, language: SnippetLang
 ></script>
 
 <portre-avatar
-${attributes("  ", `code="${id}"`)}></portre-avatar>`
+${attributes("  ", `code="${id}"`, ...title)}></portre-avatar>`
     case "react":
       return `import { Portre } from "portre/react"
 
 <Portre
-${attributes("  ", `id="${id}"`)}/>`
+${attributes("  ", `id="${id}"`, ...title)}/>`
     case "vue":
       return `<script setup>
 import { Portre } from "portre/vue"
@@ -59,7 +62,7 @@ import { Portre } from "portre/vue"
 
 <template>
   <Portre
-${attributes("    ", `id="${id}"`)}  />
+${attributes("    ", `id="${id}"`, ...title)}  />
 </template>`
   }
 }

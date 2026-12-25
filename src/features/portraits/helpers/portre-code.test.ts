@@ -14,7 +14,7 @@ const code = (options: Partial<PortreOptions>, language: SnippetLanguage) =>
 const CHANGED = { popOut: true, size: 200, followPointer: false, blink: false, reactions: false }
 
 describe("html", () => {
-  it("writes nothing but the code of the portrait for the defaults", () => {
+  it("writes nothing but the code of the portrait and a title for the defaults", () => {
     expect(code({}, "html")).toBe(`<script
   type="module"
   src="https://cdn.jsdelivr.net/npm/portre@1"
@@ -22,12 +22,14 @@ describe("html", () => {
 
 <portre-avatar
   code="b0"
+  label="Portre"
 ></portre-avatar>`)
   })
 
   it("writes the options as attributes", () => {
     expect(code(CHANGED, "html")).toContain(`<portre-avatar
   code="b0"
+  label="Portre"
   pop-out
   size="200"
   follow-pointer="false"
@@ -38,17 +40,19 @@ describe("html", () => {
 })
 
 describe("react", () => {
-  it("writes nothing but the code of the portrait for the defaults", () => {
+  it("writes nothing but the code of the portrait and a title for the defaults", () => {
     expect(code({}, "react")).toBe(`import { Portre } from "portre/react"
 
 <Portre
   id="b0"
+  title="Portre"
 />`)
   })
 
   it("writes the options as props", () => {
     expect(code(CHANGED, "react")).toContain(`<Portre
   id="b0"
+  title="Portre"
   popOut
   size={200}
   followPointer={false}
@@ -59,7 +63,7 @@ describe("react", () => {
 })
 
 describe("vue", () => {
-  it("writes nothing but the code of the portrait for the defaults", () => {
+  it("writes nothing but the code of the portrait and a title for the defaults", () => {
     expect(code({}, "vue")).toBe(`<script setup>
 import { Portre } from "portre/vue"
 </script>
@@ -67,6 +71,7 @@ import { Portre } from "portre/vue"
 <template>
   <Portre
     id="b0"
+    title="Portre"
   />
 </template>`)
   })
@@ -74,6 +79,7 @@ import { Portre } from "portre/vue"
   it("binds the options that are no text", () => {
     expect(code(CHANGED, "vue")).toContain(`  <Portre
     id="b0"
+    title="Portre"
     pop-out
     :size="200"
     :follow-pointer="false"
@@ -119,4 +125,12 @@ it("deletes before it writes, a letter at a time", () => {
 it("lets the head of a full body rise out as well", () => {
   expect(code({ popOut: true, fullBody: true }, "react")).toContain("popOut")
   expect(code({ popOut: true, fullBody: true }, "html")).toContain("  pop-out\n  full-body\n")
+})
+
+it("leaves out the title of a ready-made portrait, which has one", () => {
+  for (const { id } of SNIPPET_LANGUAGES) {
+    const text = portreCode("einstein", optionTexts(DEFAULT_OPTIONS, id), id)
+    expect(text).toContain('"einstein"')
+    expect(text).not.toMatch(/title=|label=/)
+  }
 })
