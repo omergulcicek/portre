@@ -19,6 +19,9 @@ type Options = {
 
 type SvgOptions = Options & Pick<PortreProps, "size" | "fullBody" | "popOut" | "title">
 
+/** Nobody sees it, but whoever opens the file finds out where it is from. */
+const CREDIT = "<!-- Made with portre.io -->"
+
 // The functions answer at once, so here the ready-made portraits can not come later.
 provideWardrobe(WARDROBE)
 
@@ -37,8 +40,9 @@ export function portreSvg(code: string, options: SvgOptions = {}) {
   const kind = fullBody ? "body" : popOut ? "out" : "bust"
   const { prefix = prefixFor(code, kind) } = options
   return drawStill({ id: idOf(code), title, popOut, fullBody }, prefix).replace(
-    "<svg",
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${portreWidth(size, fullBody)}" height="${size}"`
+    /<svg([^>]*)>/,
+    (_, attributes: string) =>
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${portreWidth(size, fullBody)}" height="${size}"${attributes}>${CREDIT}`
   )
 }
 

@@ -28,7 +28,7 @@ export function readAttributes(element: Element): PortreProps {
   })
   return {
     id: element.getAttribute("code") ?? "",
-    title: element.getAttribute("label") || undefined,
+    title: element.getAttribute("label") ?? undefined,
     size: size > 0 ? size : DEFAULT_OPTIONS.size,
     ...Object.fromEntries(switches)
   }
@@ -42,7 +42,7 @@ export function writeAttributes({ id, title, size = DEFAULT_OPTIONS.size, ...pro
   const attributes: Record<string, string | undefined> = {
     code: id,
     size: String(size),
-    label: title || undefined
+    label: title
   }
   for (const name of SWITCH_NAMES) {
     const value = props[name] ?? DEFAULT_OPTIONS[name]

@@ -26,6 +26,7 @@ export type Trait = {
 /** Everything that only the ready-made portraits need. It is a file of its own, see wardrobe.ts. */
 export type Wardrobe = {
   characters: Readonly<Record<CharacterId, string>>
+  names: Readonly<Record<CharacterId, string>>
   holding: Partial<Record<CharacterId, Holding>>
   /** Only their names. Each is loaded when it is played for the first time. */
   powers: Partial<Record<CharacterId, SignatureTrick>>

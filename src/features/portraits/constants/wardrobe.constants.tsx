@@ -8,6 +8,7 @@ import { PortraitGrayTemples } from "@/features/portraits/components/PortraitGra
 import { PortraitScar } from "@/features/portraits/components/PortraitScar"
 import { PortraitTiara } from "@/features/portraits/components/PortraitTiara"
 import { CHARACTERS } from "@/features/portraits/constants/characters.constants"
+import { FULL_NAMES } from "@/features/portraits/constants/full-names.constants"
 import { HELD, HOLDING } from "@/features/portraits/constants/held.constants"
 import { INK } from "@/features/portraits/constants/palette.constants"
 import {
@@ -22,6 +23,7 @@ const ELF: Trait = { ears: (tone) => <PortraitElfEars {...tone} /> }
 /** Never import it, or everybody loads it: `getWardrobe` has it as soon as somebody needs it. */
 export const WARDROBE: Wardrobe = {
   characters: CHARACTERS,
+  names: FULL_NAMES,
   holding: HOLDING,
   powers: SIGNATURE_TRICKS,
   closeUps: CLOSE_UPS,

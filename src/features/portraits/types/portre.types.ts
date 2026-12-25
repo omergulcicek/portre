@@ -21,6 +21,9 @@ export type PortreOptions = {
 export type PortreProps = Partial<PortreOptions> & {
   /** The portrait code, as in the address of a shared portrait. */
   id: string
-  /** What the portrait is called for screen readers. Without it, a still portrait is decorative. */
+  /**
+   * What the portrait is called for screen readers. A ready-made one has its full name by default, and
+   * any other is decorative without it. An empty text makes every portrait decorative.
+   */
   title?: string
 }

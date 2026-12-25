@@ -48,6 +48,15 @@ describe.each(Object.entries(FRAMEWORKS))("Portre for %s", (_, show) => {
     expect(avatar?.shadowRoot?.querySelector("button")).toHaveAccessibleName("Ada")
   })
 
+  it("names a ready-made portrait in full, unless the title is empty", async () => {
+    const { container, update } = show({ id: "einstein" })
+    const avatar = container.querySelector("portre-avatar")
+    expect(avatar?.shadowRoot?.querySelector("button")).toHaveAccessibleName("Albert Einstein")
+
+    await update({ id: "einstein", title: "" })
+    expect(avatar?.shadowRoot?.querySelector("button")).toBeNull()
+  })
+
   it("turns things off and changes with its props", async () => {
     const { container, update, unmount } = show({ id })
     const avatar = container.querySelector("portre-avatar")

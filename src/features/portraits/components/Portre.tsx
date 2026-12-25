@@ -8,6 +8,7 @@ import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost
 import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
 import { decodePortrait } from "@/features/portraits/helpers/portrait-code"
+import { portraitTitle } from "@/features/portraits/helpers/portrait-title"
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
 import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
 import { warnUnknownCode } from "@/features/portraits/helpers/warn-unknown-code"
@@ -23,7 +24,7 @@ type LivePortreProps = PortreProps & {
 /** The component of the npm package: a live portrait from its code, or a ghost when nobody has it. */
 export function Portre({
   id,
-  title,
+  title: ownTitle,
   popOut = DEFAULT_OPTIONS.popOut,
   fullBody = DEFAULT_OPTIONS.fullBody,
   size = DEFAULT_OPTIONS.size,
@@ -34,6 +35,7 @@ export function Portre({
   copies = 0
 }: LivePortreProps) {
   const portrait = decodePortrait(id)
+  const title = portraitTitle(portrait, ownTitle)
   // Its file is loaded when somebody holds the character down for the first time.
   const powerful = Boolean(portrait?.character && getWardrobe()?.powers[portrait.character])
   const { frame, face, press } = useLivePortrait<HTMLSpanElement>({

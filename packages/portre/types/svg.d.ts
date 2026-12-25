@@ -5,7 +5,10 @@ export type PortreSvgOptions = {
   fullBody?: boolean
   /** The head rises out of a lower background. */
   popOut?: boolean
-  /** The name for screen readers. Without it the drawing is decorative. */
+  /**
+   * The name for screen readers. A ready-made portrait has its full name by default, and any other is
+   * decorative without it. An empty text makes every portrait decorative.
+   */
   title?: string
   /** Goes in front of the ids in the drawing. By default it is made from the code. */
   prefix?: string

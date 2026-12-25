@@ -81,7 +81,7 @@ export class App {
 | React, Vue      | HTML             | Default |                                                        |
 | :-------------- | :--------------- | :------ | :----------------------------------------------------- |
 | `id`            | `code`           |         | The portrait code. A code that nobody has is a ghost.  |
-| `title`         | `label`          |         | Name for screen readers. Without it, it is decorative. |
+| `title`         | `label`          |         | Name for screen readers, see below.                    |
 | `size`          | `size`           | `160`   | Width and height in pixels.                            |
 | `fullBody`      | `full-body`      | `false` | From head to toe. `size` is the height, 0.6 the width. |
 | `popOut`        | `pop-out`        | `false` | The head rises out of a lower background.              |
@@ -89,6 +89,8 @@ export class App {
 | `followPointer` | `follow-pointer` | `true`  | The eyes follow the pointer.                           |
 | `blink`         | `blink`          | `true`  | Blinks now and then.                                   |
 | `reactions`     | `reactions`      | `true`  | Answers when it is hovered, clicked or held down.      |
+
+Without a `title` an avatar is decorative, and screen readers skip it. A ready-made portrait has its full name by default, so `einstein` is "Albert Einstein". Write `title=""` to make it decorative too.
 
 The ready-made portraits have a name for an id, such as `bob-marley`, `frida-kahlo` or `einstein`. When a drawing gets better in a new version, a name shows the new one, and a code stays as it is. Pick one on the [Portre site](https://portre.io) and copy its ID.
 

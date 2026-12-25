@@ -1,7 +1,10 @@
 export type PortreProps = {
   /** The portrait code, as in the address of a shared portrait. */
   id: string
-  /** The name for screen readers. Without it the avatar is decorative. */
+  /**
+   * The name for screen readers. A ready-made portrait has its full name by default, and any other is
+   * decorative without it. An empty text makes every portrait decorative.
+   */
   title?: string
   /** Width and height in pixels, or only the height of a full body. 160 by default. */
   size?: number
@@ -23,7 +26,10 @@ export type PortreProps = {
 export type PortreAvatarAttributes = {
   /** The portrait code, as in the address of a shared portrait. */
   code: string
-  /** The name for screen readers. Without it the avatar is decorative. */
+  /**
+   * The name for screen readers. A ready-made portrait has its full name by default, and any other is
+   * decorative without it. An empty text makes every portrait decorative.
+   */
   label?: string
   /** Width and height in pixels, or only the height of a full body. 160 by default. */
   size?: number | string

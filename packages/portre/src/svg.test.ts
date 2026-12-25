@@ -104,5 +104,17 @@ it("draws a ready-made portrait by its name", () => {
   expect(isPortreCode("bob-marley")).toBe(true)
   expect(isPortreCode("bob-marlee")).toBe(false)
   const named = portreSvg("bob-marley", { prefix: "x-" })
-  expect(named).toBe(portreSvg(CHARACTERS["bob-marley"], { prefix: "x-" }))
+  expect(named).toBe(portreSvg(CHARACTERS["bob-marley"], { prefix: "x-", title: "Bob Marley" }))
+})
+
+it("names a ready-made portrait in full, unless it has a title", () => {
+  expect(portreSvg("einstein")).toContain('aria-label="Albert Einstein"')
+  expect(portreSvg("einstein", { title: "Ada" })).toContain('aria-label="Ada"')
+  expect(portreSvg("einstein", { title: "" })).not.toContain("aria-label")
+  expect(portreSvg(code)).not.toContain("aria-label")
+})
+
+it("says where the drawing is from, once and only in a file of its own", () => {
+  expect(portreSvg(code).split("<!-- Made with portre.io -->")).toHaveLength(2)
+  expect(portreGroup(code)).not.toContain("portre.io")
 })
