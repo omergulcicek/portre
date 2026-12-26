@@ -4,7 +4,7 @@
  * never rename or remove one that is published, or it turns into a ghost.
  */
 export const CHARACTERS = {
-  "baris-manco": "a11b0111307006010200101413",
+  "baris-manco": "a11c0111307006010200101413",
   "zeki-muren": "a0120212047236140200000433",
   "fatih-sultan-mehmet": "a312111180i4100002501220435",
   "cem-karaca": "a01c01128257760002000004037",
