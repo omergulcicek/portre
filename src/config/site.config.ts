@@ -14,6 +14,6 @@ export const siteConfig: SiteConfig = {
   // Off, it hides the links to the repo and the star count, which only work while the repo is public.
   repoPublic: true,
   showSnippet: true,
-  // The npm package is not published yet. Turn this on when it is, and the "coming soon" label goes.
-  npmPublished: false
+  // Off, the code examples get a "coming soon" label, and llms.txt leaves the package out.
+  npmPublished: true
 }
