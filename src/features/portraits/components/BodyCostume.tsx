@@ -1,6 +1,7 @@
 import { GalaBody } from "@/features/portraits/components/GalaBody"
 import { GownBody } from "@/features/portraits/components/GownBody"
 import { KaftanBody } from "@/features/portraits/components/KaftanBody"
+import { StageBody } from "@/features/portraits/components/StageBody"
 import {
   capeTop,
   CLOTHES_COLORS,
@@ -331,6 +332,8 @@ export function BodyCostume(props: BodyCostumeProps) {
           size={portrait}
         />
       )
+    case "stage":
+      return <StageBody {...{ shoulder, torso }} size={portrait} />
     case "gala":
       return (
         <GalaBody

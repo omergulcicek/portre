@@ -7,6 +7,7 @@ import { KaftanChest } from "@/features/portraits/components/KaftanChest"
 import { KaftanCloak } from "@/features/portraits/components/KaftanCloak"
 import { PortraitBouffant } from "@/features/portraits/components/PortraitBouffant"
 import { PortraitBrocade } from "@/features/portraits/components/PortraitBrocade"
+import { PortraitCoiffure } from "@/features/portraits/components/PortraitCoiffure"
 import { PortraitCostume } from "@/features/portraits/components/PortraitCostume"
 import { PortraitCostumeHat } from "@/features/portraits/components/PortraitCostumeHat"
 import { PortraitElfEars } from "@/features/portraits/components/PortraitElfEars"
@@ -18,6 +19,7 @@ import { PortraitScar } from "@/features/portraits/components/PortraitScar"
 import { PortraitSequins } from "@/features/portraits/components/PortraitSequins"
 import { PortraitSultanTurban } from "@/features/portraits/components/PortraitSultanTurban"
 import { PortraitTiara } from "@/features/portraits/components/PortraitTiara"
+import { StageChest } from "@/features/portraits/components/StageChest"
 import { CHARACTERS } from "@/features/portraits/constants/characters.constants"
 import { FULL_NAMES } from "@/features/portraits/constants/full-names.constants"
 import { HELD, HOLDING } from "@/features/portraits/constants/held.constants"
@@ -45,6 +47,7 @@ export const WARDROBE: Wardrobe = {
   chest: ({ clothes, skin, ...props }) => {
     if (clothes === "kaftan") return <KaftanChest {...props} />
     if (clothes === "gown") return <GownChest {...props} skin={skin} />
+    if (clothes === "stage") return <StageChest {...props} />
     return clothes === "gala" && <GalaChest {...props} skin={skin} />
   },
   cloak: ({ clothes, ...props }) => clothes === "kaftan" && <KaftanCloak {...props} />,
@@ -57,6 +60,10 @@ export const WARDROBE: Wardrobe = {
       // Thin, and its ends hang down like a crescent.
       mustache:
         "M200 231C184 227 161 233 155 269C167 249 184 241 200 242C216 241 233 249 245 269C239 233 216 227 200 231Z"
+    },
+    "zeki-muren": {
+      ownHair: <PortraitCoiffure />,
+      eyeShadow: ["#f6bd9b", "#e2a288"]
     },
     "bulent-ersoy": {
       ownHair: <PortraitBouffant />,

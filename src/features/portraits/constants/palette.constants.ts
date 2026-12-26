@@ -73,6 +73,7 @@ const OWN_COLORS: OwnColors = {
     mantle: { clothesColor: "white", bottomsColor: "beige" },
     kaftan: { clothesColor: "red", bottomsColor: "red" },
     gown: { clothesColor: "green", bottomsColor: "green" },
+    stage: { clothesColor: "red", bottomsColor: "black" },
     gala: { clothesColor: "navy", bottomsColor: "navy" },
     tactical: { clothesColor: "black", bottomsColor: "black" },
     spySuit: { clothesColor: "black", bottomsColor: "black" },
@@ -214,6 +215,22 @@ export const GALA = {
   /** Darker than any hair of the studio, with a light on the curls. */
   hair: "#2b2530",
   lock: "#5b5168"
+}
+
+/** The jacket of a singer with its stones, the jewelry on the black collar, and the blond hair. */
+export const STAGE = {
+  cloth: "#d92b35",
+  lapel: "#ee4149",
+  sleeve: "#2f2a35",
+  rib: "#5d5368",
+  sequin: "#fff7ea",
+  yoke: "#7a1f3d",
+  blue: "#35a7e8",
+  green: "#3fbf7f",
+  crystal: "#dff3fb",
+  gold: "#f5bd42",
+  hair: "#f3e3b8",
+  lock: "#c9aa6b"
 }
 
 /** The wide collar of a kaftan. */

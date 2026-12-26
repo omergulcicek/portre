@@ -17,6 +17,7 @@ const COSTUMES = {
     mantle: "sweater",
     kaftan: "jacket",
     gown: "sweater",
+    stage: "jacket",
     gala: "sleeveless",
     cape: "sweater",
     armor: "tee"

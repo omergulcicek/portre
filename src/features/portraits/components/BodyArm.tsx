@@ -10,6 +10,7 @@ import {
   RANGER,
   ROBE,
   SKIN_TONES,
+  STAGE,
   STEEL,
   varsitySleeves
 } from "@/features/portraits/constants/palette.constants"
@@ -55,7 +56,9 @@ export function BodyArm({ portrait, size, side, held, fill }: BodyArmProps) {
                 ? DWARVEN.mail
                 : clothes === "mantle"
                   ? ROBE.base
-                  : (fill ?? CLOTHES_COLORS[clothesColor])
+                  : clothes === "stage"
+                    ? STAGE.sleeve
+                    : (fill ?? CLOTHES_COLORS[clothesColor])
   const sleeve = (end: number) =>
     `M${x - 2} ${y - 2}Q${x + 3} ${y - 3} ${x + 4.5} ${y + 3}L${x + 5} ${y + end}H${x - 1}Z`
   const cuff = (from: number, to: number) => `M${x - 1} ${y + from}H${x + 5}V${y + to}H${x - 1}Z`

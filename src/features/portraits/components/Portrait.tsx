@@ -42,7 +42,8 @@ import {
   CLOTHES_COLORS,
   HEADWEAR_COLORS,
   INK,
-  SKIN_TONES
+  SKIN_TONES,
+  STAGE
 } from "@/features/portraits/constants/palette.constants"
 import { bodyFit } from "@/features/portraits/helpers/body-fit"
 import { bodyOutline, BUST_OUTLINE } from "@/features/portraits/helpers/body-outline"
@@ -305,7 +306,9 @@ export function Portrait({
     ? HEADWEAR_COLORS[portrait.headwearColor].base
     : trait?.cloth
       ? `url(#${id}-cloth)`
-      : CLOTHES_COLORS[portrait.clothesColor]
+      : portrait.clothes === "stage"
+        ? STAGE.sleeve
+        : CLOTHES_COLORS[portrait.clothesColor]
   const bodyLines = bodyOutline(portrait)
   const outline = (name: keyof typeof BUST_OUTLINE) => ({
     bust: BUST_OUTLINE[name],

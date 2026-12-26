@@ -15,6 +15,7 @@ import {
   RANGER,
   ROBE,
   SKIN_TONES,
+  STAGE,
   STEEL
 } from "@/features/portraits/constants/palette.constants"
 import { getWardrobe } from "@/features/portraits/helpers/wardrobe"
@@ -104,7 +105,9 @@ export function PortraitClothes({
                   ? ROBE.base
                   : clothes === "sorceress"
                     ? SKIN_TONES[skin].base
-                    : top
+                    : clothes === "stage"
+                      ? STAGE.sleeve
+                      : top
 
     return (
       <>
