@@ -1,5 +1,7 @@
 import { siteConfig } from "@/config/site.config"
 
+import { localizedUrl } from "@/helpers/localized-url"
+
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 import type { Locale } from "@/paraglide/runtime.js"
@@ -55,6 +57,21 @@ export function seoHeadMeta() {
     { name: "twitter:card", content: twitter.card },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    ...shareImageMeta(`/og-${locale}.png`, m.site_image_alt())
+    ...shareImageMeta(`/og-${locale}.png`, m.site_image_alt()),
+    // Tells search engines what the page is: a free tool that runs in the browser.
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        name: siteConfig.name,
+        url: localizedUrl("/", locale),
+        description,
+        image: `${siteConfig.url}/og-${locale}.png`,
+        inLanguage: locale,
+        applicationCategory: "DesignApplication",
+        operatingSystem: "Any",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }
+      }
+    }
   ]
 }

@@ -10,12 +10,10 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const lastmod = new Date().toISOString()
         const urls = PATHS.flatMap((path) =>
           locales.map(
             (locale) => `  <url>
     <loc>${localizedUrl(path, locale)}</loc>
-    <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${path === "/" ? "1.0" : "0.5"}</priority>
   </url>`
