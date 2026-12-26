@@ -214,7 +214,7 @@ export function PortraitStudio({
               <PlayTrickButton
                 onClick={tricks.power}
                 onPrepare={tricks.prepare}
-                className="-my-2 size-8 max-md:scroll-mt-[calc(var(--mini)+2rem)]"
+                className="-my-2 size-8 max-md:scroll-mt-[calc(var(--mini)+2rem)] md:order-last"
               />
             )}
             {children && <PeopleShortcut onOpen={showFace} narrow={powerful} />}
