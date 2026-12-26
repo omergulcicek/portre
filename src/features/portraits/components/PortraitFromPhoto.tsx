@@ -2,13 +2,14 @@ import { useId } from "react"
 
 import { CheckIcon, SparklesIcon } from "lucide-react"
 
-import { localizedUrl } from "@/helpers/localized-url"
-
 import { Button } from "@/components/ui/button"
 import { LOOK_EXAMPLE, lookList } from "@/features/portraits/helpers/portrait-look"
 import { useCopy } from "@/features/portraits/hooks/use-copy"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
+import { getLocale, localizeHref } from "@/paraglide/runtime.js"
+
+/** Not the address of this page: the link is opened from the chat with an AI, where localhost means nothing. */
+const SITE = "https://portre.io"
 
 /** The photo goes to the AI of the visitor, which answers with a link in words. Nothing is uploaded here. */
 export function PortraitFromPhoto() {
@@ -18,7 +19,7 @@ export function PortraitFromPhoto() {
   const prompt = () =>
     m.photo_prompt({
       options: lookList(),
-      example: `${localizedUrl("/", getLocale())}?look=${LOOK_EXAMPLE}`
+      example: `${new URL(localizeHref("/", { locale: getLocale() }), SITE).href}?look=${LOOK_EXAMPLE}`
     })
 
   return (
@@ -28,7 +29,7 @@ export function PortraitFromPhoto() {
           <h2 id={titleId} className="font-semibold tracking-tight">
             {m.photo_title()}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{m.photo_description()}</p>
+          <p className="mt-1 text-sm text-balance text-muted-foreground">{m.photo_description()}</p>
         </div>
         <div className="relative shrink-0">
           <Button

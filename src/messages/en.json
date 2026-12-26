@@ -73,7 +73,7 @@
   "places_surprise": "It’s a surprise",
   "places_card_experience": "EXP",
   "photo_title": "A portrait from your photo",
-  "photo_description": "Copy the prompt and give it to an AI like ChatGPT, Claude or Gemini, together with your photo. It writes the link to your portrait. Portre never sees the photo.",
+  "photo_description": "Copy the prompt and give it to an AI like ChatGPT, Claude or Gemini, together with your photo. Open the link it gives you, and your portrait is ready.",
   "photo_copy": "Copy the prompt",
   "photo_copied": "Copied",
   "photo_copy_failed": "Could not copy it. Try again?",
