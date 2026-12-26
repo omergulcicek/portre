@@ -1,4 +1,4 @@
-import { SIDES } from "@/features/portraits/constants/drawing.constants"
+import { MIRROR, SIDES } from "@/features/portraits/constants/drawing.constants"
 import type { Expression } from "@/features/portraits/constants/expressions.constants"
 
 type PortraitEyeShadowProps = {
@@ -10,7 +10,7 @@ type PortraitEyeShadowProps = {
 /** Two bands of color up to the brows. They go behind the eyes, and follow the lids when those close. */
 export function PortraitEyeShadow({ expression: e, colors }: PortraitEyeShadowProps) {
   return SIDES.map((side) => {
-    const wink = side ? e.wink : 0
+    const wink = side === MIRROR ? e.wink : 0
     const upper = e.eyeUpper + (-16 - e.eyeUpper) * wink
     const lower = e.eyeLower + (-16 - e.eyeLower) * wink
     const corner = e.eyeCorner + (6 - e.eyeCorner) * wink

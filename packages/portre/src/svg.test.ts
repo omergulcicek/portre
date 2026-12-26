@@ -115,6 +115,15 @@ it("names a ready-made portrait in full, unless it has a title", () => {
   expect(portreSvg("brand")).toContain('aria-label="portre.io"')
 })
 
+it("gives every ready-made portrait as a valid file", () => {
+  for (const id of Object.keys(CHARACTERS))
+    for (const fullBody of [false, true]) {
+      const svg = portreSvg(id, { fullBody })
+      // Preact writes an empty attribute without its value, which no image viewer accepts.
+      expect(svg, id).not.toContain('=""')
+    }
+})
+
 it("says where the drawing is from, once and only in a file of its own", () => {
   expect(portreSvg(code).split("<!-- Made with portre.io -->")).toHaveLength(2)
   expect(portreGroup(code)).not.toContain("portre.io")
