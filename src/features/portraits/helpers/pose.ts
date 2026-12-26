@@ -17,6 +17,7 @@ export const AT_REST: Pose = {
   planted: 0,
   armLeft: 0,
   armRight: 0,
+  foldRight: 0,
   heldLeft: 0,
   heldRight: 0,
   empty: 0,
@@ -103,7 +104,8 @@ function toStage(point: Point, pose: Pose, body: TrickBody): Point {
 export function handAt(frame: Partial<Pose>, body: TrickBody, side: Side): Point {
   const pose = { ...AT_REST, ...frame }
   const raised = side === "left" ? pose.armLeft : pose.armRight
-  const hand = rotated({ x: 2 * BODY_SCALE, y: body.arm }, -raised)
+  const length = side === "left" ? 1 : 1 - pose.foldRight
+  const hand = rotated({ x: 2 * BODY_SCALE, y: body.arm * length }, -raised)
   const sign = side === "left" ? -1 : 1
   return toStage({ x: sign * (body.shoulder.x + hand.x), y: body.shoulder.y - hand.y }, pose, body)
 }
@@ -181,7 +183,7 @@ export function poseStyles(pose: Pose, body: TrickBody): Record<string, PartStyl
     ),
     // They are drawn on their own side, so the same turn raises both.
     "portrait-arm-left": style(0, 0, -pose.armLeft),
-    "portrait-arm-right": style(0, 0, -pose.armRight),
+    "portrait-arm-right": style(0, 0, -pose.armRight, 1, 1 - pose.foldRight),
     "portrait-held-left": { ...style(0, 0, -pose.heldLeft), opacity: (1 - pose.empty).toFixed(3) },
     "portrait-held-right": {
       ...style(0, 0, -pose.heldRight),

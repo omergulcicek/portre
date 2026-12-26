@@ -74,6 +74,8 @@ export type Pose = {
   planted: number
   armLeft: number
   armRight: number
+  /** How much shorter the right arm looks while its elbow points to the front, from 0 to 1. */
+  foldRight: number
   /** What it holds, around the hand. */
   heldLeft: number
   heldRight: number

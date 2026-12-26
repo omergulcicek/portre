@@ -103,7 +103,8 @@ export const aria = {
       turn: 2 * sway,
       pivot: 0,
       stretch: 1 + 0.02 * Math.max(high, last),
-      armRight: 30 * held,
+      armRight: 26 * held,
+      foldRight: 0.42 * held,
       armLeft: singing * (38 + 12 * sway) + 45 * high + 95 * last,
       headTurn: 3 * sway - 4 * Math.max(high, last),
       headUp: 4 * Math.max(high, last)
