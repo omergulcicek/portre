@@ -12,14 +12,21 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /**
- * Of the six columns, one for each person, so the faces are as large everywhere. Somebody alone stands
- * at the end of the row, away from the theme before.
+ * One column for each person, so the faces are as large everywhere: three of them on a phone, where
+ * the others go on in the next row, and six from there. Somebody alone stands at the end of the row,
+ * away from the theme before.
  */
 const SPANS: Record<number, string> = {
-  1: "col-span-1 col-start-6",
+  1: "col-start-3 sm:col-start-6",
   3: "col-span-3",
-  4: "col-span-4",
-  5: "col-span-5"
+  4: "col-span-2 sm:col-span-4",
+  5: "col-span-3 sm:col-span-5"
+}
+
+/** The share of a face in the row of its theme on a phone. */
+const SHARES: Record<number, string> = {
+  1: "max-sm:basis-full",
+  4: "max-sm:basis-1/2"
 }
 
 type PortraitPeopleProps = {
@@ -47,13 +54,13 @@ export function PortraitPeople({ code, onPick }: PortraitPeopleProps) {
       <h2 id={titleId} tabIndex={-1} className="font-semibold tracking-tight outline-none md:px-1">
         {m.people_title()}
       </h2>
-      <div className="grid w-full max-w-108 grid-cols-6 gap-y-7 md:max-w-none">
+      <div className="grid w-full max-w-108 grid-cols-3 gap-y-7 sm:grid-cols-6 md:max-w-none">
         {themesFor(getLocale()).map(({ id, title, people }) => (
           <div
             key={id}
             className={cn(
               "row-span-2 grid grid-cols-1 grid-rows-subgrid gap-y-2",
-              SPANS[people.length] ?? "col-span-6"
+              SPANS[people.length] ?? "col-span-3 sm:col-span-6"
             )}
           >
             {/* On the faces of its row, also when the title next to it is longer. */}
@@ -73,10 +80,16 @@ export function PortraitPeople({ code, onPick }: PortraitPeopleProps) {
             <div
               role="radiogroup"
               aria-labelledby={`${titleId}-${id}`}
-              className="flex w-full max-md:justify-center"
+              className="flex w-full max-md:justify-center max-sm:flex-wrap max-sm:gap-y-4"
             >
               {people.map((person) => (
-                <div key={person.id} className="min-w-0 flex-1 max-md:px-0.5">
+                <div
+                  key={person.id}
+                  className={cn(
+                    "min-w-0 max-md:px-0.5 sm:flex-1",
+                    SHARES[people.length] ?? "max-sm:basis-1/3"
+                  )}
+                >
                   <PortraitPerson
                     person={person}
                     drawn={drawn}
