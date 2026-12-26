@@ -40,7 +40,7 @@ export function PortraitPlaces({ code }: PortraitPlacesProps) {
             </div>
           </div>
           <div className="flex min-w-0 flex-col">
-            <PlaceLabel soon>
+            <PlaceLabel soon note={m.places_card_note()}>
               {m.places_card_before()}
               <a
                 href={GITSCOUT_URLS[getLocale()]}
@@ -56,7 +56,9 @@ export function PortraitPlaces({ code }: PortraitPlacesProps) {
             <GitscoutCardExample portrait={portrait} />
           </div>
           <div className="flex min-w-0 flex-col">
-            <PlaceLabel soon>{m.places_arasta()}</PlaceLabel>
+            <PlaceLabel soon note={m.places_arasta_note()}>
+              {m.places_arasta()}
+            </PlaceLabel>
             <ArastaSurprise />
           </div>
         </div>
