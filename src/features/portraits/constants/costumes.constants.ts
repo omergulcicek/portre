@@ -5,6 +5,7 @@ import type { PartName, Portrait } from "@/features/portraits/types/portrait.typ
  * costume. Whoever changes something about the character gets the plain option next to it instead.
  */
 const COSTUMES = {
+  hair: { curly: "lowPonytail" },
   beard: { balbo: "circle", braided: "goatee" },
   glasses: { aviator: "tinted" },
   clothes: {

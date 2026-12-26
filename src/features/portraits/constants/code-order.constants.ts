@@ -18,12 +18,13 @@ const LISTS = {
     "bob",
     "bun",
     "ponytail",
-    "curly",
+    "lowPonytail",
     "braids",
     "long",
     "wavy",
     "extraLong",
-    "sideSwept"
+    "sideSwept",
+    "curly"
   ],
   hairColor: ["black", "brown", "copper", "lightBrown", "blonde", "silver", "turquoise", "pink"],
   eyes: ["dot", "round", "lashes"],

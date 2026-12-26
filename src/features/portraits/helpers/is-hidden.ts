@@ -38,5 +38,9 @@ export function isHidden(part: PartName, portrait: Portrait) {
   if (part === "bottoms" || part === "bottomsColor") {
     return portrait.clothes === "overalls" && portrait.headwear !== "hood"
   }
+  // Every other style is inside the bonnet. This one is tied below its edge.
+  if (part === "hair" && portrait.headwear === "bonnet" && portrait.hair === "lowPonytail") {
+    return false
+  }
   return COVERED[portrait.headwear].includes(part)
 }

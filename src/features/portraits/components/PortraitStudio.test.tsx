@@ -168,14 +168,15 @@ it("keeps a beanie on when a hairstyle is picked, and takes a bonnet off", async
   }
 })
 
-it("takes the bonnet off for a hairstyle", async () => {
+it("shows a low ponytail under a bonnet, and takes the bonnet off for any other hairstyle", async () => {
   const onCodeChange = vi.fn<(code: string) => void>()
   const user = userEvent.setup()
-  const code = encodePortrait({ ...DEFAULT_PORTRAIT, headwear: "bonnet", hair: "curly" })
+  const code = encodePortrait({ ...DEFAULT_PORTRAIT, headwear: "bonnet", hair: "lowPonytail" })
   renderWithProviders(<PortraitStudio code={code} onCodeChange={onCodeChange} />)
 
   await user.click(screen.getByRole("tab", { name: "Hair" }))
-  await user.click(await screen.findByRole("radio", { name: "Long" }))
+  expect(await screen.findByRole("radio", { name: "Low ponytail" })).toBeChecked()
+  await user.click(screen.getByRole("radio", { name: "Long" }))
 
   expect(lastPortrait(onCodeChange)).toMatchObject({ headwear: "none", hair: "long" })
 })

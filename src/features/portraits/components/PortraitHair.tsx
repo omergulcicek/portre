@@ -68,6 +68,8 @@ const BACK: Partial<Record<Portrait["hair"], string>> = {
   long: "M200 80C140 80 113 124 113 190C112 240 100 285 88 318C118 340 158 336 172 326L228 326C242 336 282 340 312 318C300 285 288 240 287 190C287 124 260 80 200 80Z",
   ponytail:
     "M164 88C150 32 84 34 62 88C48 126 66 166 48 226C78 230 100 200 97 160C95 126 108 108 138 100Z",
+  lowPonytail:
+    "M212 252C230 252 246 258 261 269C290 268 312 290 312 316C312 334 306 346 300 362H272C270 340 268 306 243 291L212 284Z",
   bob: "M200 80C140 80 112 124 111 190C104 225 98 250 100 268C122 290 160 286 172 278L228 278C240 286 278 290 300 268C302 250 290 225 289 190C288 124 260 80 200 80Z"
 }
 
@@ -77,7 +79,8 @@ const BACK_UNDER_HAT: Partial<Record<Portrait["hair"], string>> = {
 }
 
 const TIES: Partial<Record<Portrait["hair"], string>> = {
-  ponytail: "translate(144 76) rotate(38)"
+  ponytail: "translate(144 76) rotate(38)",
+  lowPonytail: "translate(252 280) rotate(38)"
 }
 
 const TIES_UNDER_HAT: Partial<Record<Portrait["hair"], string>> = {
@@ -91,6 +94,7 @@ const SIDEBURNS =
 const FRONT_UNDER_HAT: Partial<Record<Portrait["hair"], string>> = {
   short: SIDEBURNS,
   spiky: SIDEBURNS,
+  lowPonytail: SIDEBURNS,
   bob: "M116 206C111 178 110 152 113 128H137C136 158 128 184 116 206ZM284 206C289 178 290 152 287 128H263C264 158 272 184 284 206Z"
 }
 
@@ -101,6 +105,8 @@ const FRONT: Partial<Record<Portrait["hair"], string>> = {
   bun: "M119 186C106 114 146 72 200 72C254 72 294 114 281 186C274 144 244 120 200 120C156 120 126 144 119 186Z",
   ponytail:
     "M281 188C296 114 254 70 200 70C146 70 104 114 119 188C122 152 144 124 186 118C228 116 268 144 281 188Z",
+  lowPonytail:
+    "M116 192C98 124 144 80 200 80C256 80 302 124 284 192C281 172 275 158 266 147C255 140 247 128 243 115C230 108 214 107 200 110C186 107 170 108 157 115C153 128 145 140 134 147C125 158 119 172 116 192Z",
   bob: "M116 206C102 116 146 68 200 68C254 68 298 116 284 206C282 178 276 158 266 143C226 149 180 138 156 112C150 144 122 160 116 206Z"
 }
 
@@ -110,7 +116,8 @@ const STRANDS: Partial<Record<Portrait["hair"], string>> = {
   bob: "M176 100C196 116 226 122 250 118M142 110C132 122 126 136 124 152",
   bun: "M172 108C152 114 138 126 130 142M228 108C248 114 262 126 270 142",
   long: "M176 100C154 110 138 124 128 144M228 98C246 106 260 120 270 140",
-  ponytail: "M250 128C232 104 204 90 174 86M204 118C188 106 170 98 154 96"
+  ponytail: "M250 128C232 104 204 90 174 86M204 118C188 106 170 98 154 96",
+  lowPonytail: "M127 144C129 120 146 102 170 94M273 144C271 120 254 102 230 94"
 }
 
 export function PortraitHair({ hair, color, layer, underHat, hatOff, cheeks }: PortraitHairProps) {
@@ -153,6 +160,16 @@ export function PortraitHair({ hair, color, layer, underHat, hatOff, cheeks }: P
     return (
       <>
         {shape && <path d={shape} {...style} />}
+        {hair === "lowPonytail" && (
+          <path
+            d="M276 288C290 296 295 310 294 330"
+            fill="none"
+            stroke={INK}
+            strokeOpacity="0.4"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+        )}
         {tie && (
           <rect
             x="-9"

@@ -15,6 +15,7 @@ type TrickArmsProps = {
 /** What falls over the shoulders, so a raised arm would come out of it. */
 const LONG_HAIR: readonly Portrait["hair"][] = [
   "bob",
+  "lowPonytail",
   "curly",
   "braids",
   "sideBraid",

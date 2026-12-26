@@ -12,7 +12,7 @@ const HEADPHONES = ["none", "none", "none", "none", "earbuds", "overEar"] as con
  */
 export const LOOKS: readonly [Look, Look] = [
   {
-    hair: ["bald", "buzz", "short", "spiky", "afro", "curly"],
+    hair: ["bald", "buzz", "short", "spiky", "afro", "lowPonytail"],
     eyes: ["round", "dot"],
     earrings: ["none"],
     necklace: ["none", "pendant"],
@@ -55,7 +55,7 @@ export const LOOKS: readonly [Look, Look] = [
       "afro",
       "ponytail",
       "wavy",
-      "curly",
+      "lowPonytail",
       "extraLong",
       "sideSwept"
     ],

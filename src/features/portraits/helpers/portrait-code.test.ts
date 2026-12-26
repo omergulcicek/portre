@@ -106,7 +106,7 @@ describe("portrait code", () => {
     expect(decodePortrait("a01c1110004056000200")).toEqual({ ...DEFAULT_PORTRAIT, hair: "wavy" })
     expect(decodePortrait("a0191110004056000200")).toEqual({
       ...DEFAULT_PORTRAIT,
-      hair: "curly"
+      hair: "lowPonytail"
     })
     expect(decodePortrait("a01d1110004056000200")).toEqual({
       ...DEFAULT_PORTRAIT,
@@ -214,4 +214,6 @@ it("leaves a costume to the name it belongs to", () => {
 
   expect(decodePortrait(encodePortrait(sultan))).toMatchObject({ clothes: "jacket" })
   expect(decodePortrait(encodePortrait(sultan))?.character).toBeUndefined()
+  expect(decodePortrait("michael-jackson")?.hair).toBe("curly")
+  expect(decodePortrait("a01f1110004056000200")?.hair).toBe("lowPonytail")
 })

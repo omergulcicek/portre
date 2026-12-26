@@ -63,7 +63,9 @@ it("opens the picked portrait in the studio, with its options selected in the ta
 
   await user.click(screen.getByRole("tab", { name: "Hair" }))
   await screen.findByRole("group", { name: "Hair" })
-  expect(option("Hair", "Curly")).toBeChecked()
+  expect(option("Hair color", "Black")).toBeChecked()
+  // His curls are his own, so the studio does not offer them.
+  expect(screen.queryByRole("radio", { name: "Curly" })).not.toBeInTheDocument()
 })
 
 it("goes to the next and the previous person with the arrow keys", async () => {

@@ -17,6 +17,7 @@ export const PARTS = {
     "afro",
     "bun",
     "ponytail",
+    "lowPonytail",
     "bob",
     "curly",
     "sideBraid",
