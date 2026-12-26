@@ -16,6 +16,7 @@ import { PortraitDownload } from "@/features/portraits/components/PortraitDownlo
 import { PortraitIdBar } from "@/features/portraits/components/PortraitIdBar"
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
 import { ShowOffButton } from "@/features/portraits/components/ShowOffButton"
+import { UndoButton } from "@/features/portraits/components/UndoButton"
 import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
 import { BODY_PARTS } from "@/features/portraits/constants/parts.constants"
 import { signatureTrick } from "@/features/portraits/helpers/next-trick"
@@ -28,6 +29,7 @@ import { changedId, portraitId } from "@/features/portraits/helpers/portrait-id"
 import { useLivePortrait } from "@/features/portraits/hooks/use-live-portrait"
 import { useShrink } from "@/features/portraits/hooks/use-shrink"
 import { useTricks } from "@/features/portraits/hooks/use-tricks"
+import { useUndo } from "@/features/portraits/hooks/use-undo"
 import type { PartName, Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -100,6 +102,7 @@ export function PortraitStudio({
   })
   const onScreen = useOnScreen(frame)
   const stage = useShrink()
+  const undo = useUndo(code, onCodeChange)
   const tricks = useTricks(frame, portrait, { active: fullBody, onScreen })
   const drawing = {
     portrait,
@@ -119,7 +122,7 @@ export function PortraitStudio({
   const change = (next: PortraitData) => onCodeChange(changedId(next))
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-4 pb-12 [--mini:clamp(4rem,20svh,7rem)] sm:px-6 md:gap-12">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-4 pb-12 [--mini:clamp(4rem,20svh,9rem)] sm:px-6 md:gap-12">
       {/* The portrait stays in the window next to the options and the ready-made portraits, so every
           choice shows at once. On a phone it stays above them, and this box is not in the way. */}
       <div className="max-md:contents md:portrait-columns md:gap-y-6 md:pt-[calc(var(--portrait)*0.261-1.5rem)] md:[--portrait:clamp(13rem,100dvh-12.75rem,var(--portrait-column))]">
@@ -130,11 +133,12 @@ export function PortraitStudio({
         <section className="flex flex-col items-center gap-6 max-md:contents md:sticky md:top-[calc(var(--portrait)*0.261+0.25rem)] md:self-start">
           <h1 className="sr-only">{m.studio_title()}</h1>
           {/* On a phone it shrinks at the top while the options scroll. Its box keeps the full height, so
-            the page does not get shorter, and the background hides what scrolls behind it. It overlaps
-            the tab bar a little, or a thin line would show between them. */}
+            the page does not get shorter, and the background hides what scrolls behind it and takes the
+            taps on it. The rest of the box lets them through. It overlaps the tab bar a little, or a
+            thin line would show between them. */}
           <div
             ref={stage}
-            className="flex w-full justify-center max-md:pointer-events-none max-md:sticky max-md:top-2 max-md:z-20 max-md:h-64 max-md:shrink-0 max-md:[--portrait:max(var(--mini),16rem-var(--shrunk,0px))] max-md:before:absolute max-md:before:-inset-x-4 max-md:before:-top-2 max-md:before:h-[calc(var(--portrait)+1.125rem)] max-md:before:bg-background"
+            className="flex w-full justify-center max-md:pointer-events-none max-md:sticky max-md:top-2 max-md:z-20 max-md:h-64 max-md:shrink-0 max-md:[--portrait:max(var(--mini),16rem-var(--shrunk,0px))] max-md:before:pointer-events-auto max-md:before:absolute max-md:before:-inset-x-4 max-md:before:-top-2 max-md:before:h-[calc(var(--portrait)+1.125rem)] max-md:before:bg-background"
           >
             <div className="@container relative w-full max-w-(--portrait) self-start max-md:mt-[calc(var(--portrait)*0.261)]">
               <button
@@ -160,17 +164,24 @@ export function PortraitStudio({
                 />
               </button>
               {fullBody && portrait && !powerful && <ShowOffButton onClick={tricks.showOff} />}
-              {/* Next to the small portrait of a scrolled phone, where the buttons below are out of sight. */}
+              {/* On both sides of the small portrait of a scrolled phone, where the buttons below are out of sight. */}
               <FullBodyToggle
                 small
                 pressed={fullBody}
                 onClick={toggleFullBody}
-                className="pointer-events-auto absolute top-1/2 left-full ml-4 size-11 -translate-y-1/2 md:hidden @[11rem]:hidden"
+                className="pointer-events-auto absolute top-1/2 right-full mr-4 size-11 -translate-y-1/2 md:hidden @[11rem]:hidden"
               />
+              {powerful && (
+                <PlayTrickButton
+                  onClick={tricks.power}
+                  onPrepare={tricks.prepare}
+                  className="pointer-events-auto absolute top-1/2 left-full ml-4 size-11 -translate-y-1/2 md:hidden @[11rem]:hidden"
+                />
+              )}
             </div>
           </div>
           {/* On a phone the background of the portrait covers the first 0.625rem of the gap. */}
-          <div className="relative mt-2.5 flex w-full justify-center gap-3">
+          <div className="relative mt-2.5 flex w-full justify-center gap-3 max-[359px]:gap-1.5 max-[359px]:[&>button]:px-2.5">
             {/* In the gap above the buttons, so it moves nothing when it comes and goes. */}
             <p
               role="status"
@@ -178,6 +189,9 @@ export function PortraitStudio({
             >
               {!portrait && !brand && m.ghost_message()}
             </p>
+            <UndoButton onUndo={undo} />
+            <PortraitDownload portrait={portrait} brand={brand} fullBody={fullBody} />
+            {/* On the right, where the thumb is on a phone: it is the button that is pressed again and again. */}
             <Button
               size="lg"
               onClick={() => change(randomPortrait())}
@@ -186,16 +200,22 @@ export function PortraitStudio({
               <ShuffleIcon aria-hidden />
               {m.studio_shuffle()}
             </Button>
-            <PortraitDownload portrait={portrait} brand={brand} fullBody={fullBody} />
-            {powerful && <PlayTrickButton onClick={tricks.power} onPrepare={tricks.prepare} />}
           </div>
-          <div className="flex justify-center gap-2">
+          <div className="flex justify-center gap-2 max-[359px]:gap-1.5">
             <FullBodyToggle
               pressed={fullBody}
               onClick={toggleFullBody}
               className="-my-2 max-md:scroll-mt-[calc(var(--mini)+2rem)]"
             />
-            {children && <PeopleShortcut onOpen={showFace} />}
+            {/* Not next to Shuffle, which would move under the finger when the next portrait has no trick. */}
+            {powerful && (
+              <PlayTrickButton
+                onClick={tricks.power}
+                onPrepare={tricks.prepare}
+                className="-my-2 size-8 max-md:scroll-mt-[calc(var(--mini)+2rem)]"
+              />
+            )}
+            {children && <PeopleShortcut onOpen={showFace} narrow={powerful} />}
           </div>
         </section>
 

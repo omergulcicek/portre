@@ -12,10 +12,12 @@ import * as m from "@/paraglide/messages.js"
 
 type PeopleShortcutProps = {
   onOpen: () => void
+  /** On a phone it leaves room for one more button. */
+  narrow?: boolean
 }
 
 /** Leads to the ready-made portraits, which are below the options and easy to miss. */
-export function PeopleShortcut({ onOpen }: PeopleShortcutProps) {
+export function PeopleShortcut({ onOpen, narrow }: PeopleShortcutProps) {
   const isAbove = useIsAbove(PEOPLE_ID)
 
   return (
@@ -28,9 +30,15 @@ export function PeopleShortcut({ onOpen }: PeopleShortcutProps) {
         onOpen()
         scrollToSection(PEOPLE_ID)
       }}
-      className="-my-2 rounded-full max-md:scroll-mt-[calc(var(--mini)+2rem)] min-[360px]:pl-1.5"
+      className={cn(
+        "-my-2 rounded-full max-md:scroll-mt-[calc(var(--mini)+2rem)]",
+        narrow ? "min-[430px]:pl-1.5" : "min-[360px]:pl-1.5"
+      )}
     >
-      <span aria-hidden className="flex -space-x-1.5 max-[359px]:hidden">
+      <span
+        aria-hidden
+        className={cn("flex -space-x-1.5 max-[359px]:hidden", narrow && "max-[429px]:hidden")}
+      >
         {Object.values(SHORTCUT_FACES).map((id) => (
           <span key={id} className="w-6 rounded-md">
             <Portrait portrait={decodePortrait(id) ?? DEFAULT_PORTRAIT} className="w-full" />

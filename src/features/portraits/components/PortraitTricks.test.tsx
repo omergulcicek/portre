@@ -160,7 +160,10 @@ it("shows the power of a character that is held down, and goes back to the bust"
 it("plays the trick of its own from the button, and goes back to the bust", async () => {
   const clicks = userEvent.setup()
   renderWithProviders(<PortraitStudio code="legolas" onCodeChange={() => {}} />)
-  await clicks.click(screen.getByRole("button", { name: "Play the animation" }))
+  // The first one is next to the small portrait of a scrolled phone, the second one below the portrait.
+  const [small, large] = screen.getAllByRole("button", { name: "Play the animation" })
+  expect(small).toBeInTheDocument()
+  await clicks.click(large ?? document.body)
   await act(() => new Promise((done) => setTimeout(done, 800)))
   await act(() => vi.dynamicImportSettled())
   await pass(100)
@@ -175,7 +178,7 @@ it.each([
   [portraitId(DEFAULT_PORTRAIT), "Show off", "Play the animation"]
 ])("has one button for the tricks of %s", async (code, shown, missing) => {
   await open(decodePortrait(code) ?? DEFAULT_PORTRAIT)
-  expect(screen.getByRole("button", { name: shown })).toBeInTheDocument()
+  expect(screen.getAllByRole("button", { name: shown })).not.toHaveLength(0)
   expect(screen.queryByRole("button", { name: missing })).not.toBeInTheDocument()
 })
 
