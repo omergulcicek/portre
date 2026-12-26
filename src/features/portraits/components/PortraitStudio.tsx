@@ -138,7 +138,9 @@ export function PortraitStudio({
             thin line would show between them. */}
           <div
             ref={stage}
-            className="flex w-full justify-center max-md:pointer-events-none max-md:sticky max-md:top-2 max-md:z-20 max-md:h-64 max-md:shrink-0 max-md:[--portrait:max(var(--mini),16rem-var(--shrunk,0px))] max-md:before:pointer-events-auto max-md:before:absolute max-md:before:-inset-x-4 max-md:before:-top-2 max-md:before:h-[calc(var(--portrait)+1.125rem)] max-md:before:bg-background"
+            // A small portrait grows for its trick, over the options, and goes back when it ends.
+            data-grown={tricks.powered || tricks.playing || undefined}
+            className="flex w-full justify-center max-md:pointer-events-none max-md:sticky max-md:top-2 max-md:z-20 max-md:h-64 max-md:shrink-0 max-md:portrait-stage max-md:before:pointer-events-auto max-md:before:absolute max-md:before:-inset-x-4 max-md:before:-top-2 max-md:before:h-[calc(var(--portrait)+1.125rem)] max-md:before:bg-background"
           >
             <div className="@container relative w-full max-w-(--portrait) self-start max-md:mt-[calc(var(--portrait)*0.261)]">
               <button

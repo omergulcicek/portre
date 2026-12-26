@@ -125,6 +125,22 @@
   border-radius: calc((100% - 2 * var(--portrait-gap)) * 80 / 360 + var(--portrait-gap));
 }
 
+/* The big portrait on a phone. It shrinks to `--mini` as far as `--shrunk` says, see use-shrink.ts, and
+   with `data-grown` it is as large as ever, wherever the page is. */
+@utility portrait-stage {
+  --portrait-now: max(var(--mini), 16rem - var(--shrunk, 0px));
+  --portrait: calc(var(--portrait-now) + (16rem - var(--portrait-now)) * var(--portrait-grown));
+  transition: --portrait-grown 520ms cubic-bezier(0.65, 0, 0.35, 1);
+
+  &[data-grown] {
+    --portrait-grown: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 /* The big portrait and the options next to it. The first column is as wide as the portrait gets, and
    the options keep five to a row from `lg` up. */
 /* The curve of use-frame.ts, so a size changes together with the drawing inside it. */
@@ -195,6 +211,12 @@
 /* The light on the Gitscout card, as on gitscout.io. The properties have a type so that the sweep can
    animate them, and do not inherit, so a frame restyles only the two layers that use-card-tilt.ts
    writes them on. */
+@property --portrait-grown {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @property --light-x {
   syntax: "<percentage>";
   inherits: false;
