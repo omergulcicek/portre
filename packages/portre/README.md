@@ -1,5 +1,9 @@
 # portre
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/omergulcicek/portre/master/.github/assets/portre-hero.webp" alt="A wall of illustrated portraits. The one in the middle winks and laughs, and the others turn their eyes to it and smile" width="840" />
+</p>
+
 Live avatars that blink, follow your cursor and react to clicks. For React, Vue, HTML and any other framework.
 
 Make a portrait on the [Portre site](https://portre.io) and copy its ID.
@@ -7,6 +11,12 @@ Make a portrait on the [Portre site](https://portre.io) and copy its ID.
 ```bash
 npm install portre
 ```
+
+There are ready-made portraits too, and some have a move of their own. Press and hold to see it:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/omergulcicek/portre/master/.github/assets/portre-moves.webp" alt="Tony Stark puts on his suit and flies, Gandalf lights his staff, Mehmed II smells a rose, Jack Sparrow lifts his hat and Michael Jackson leans over" width="840" />
+</p>
 
 ## React
 
@@ -80,6 +90,17 @@ export class App {
 }
 ```
 
+## Ready-made portraits
+
+<!-- prettier-ignore -->
+```jsx
+<Portre id="einstein" />
+```
+
+The ready-made portraits have a name for an id, such as `bob-marley`, `frida-kahlo` or `einstein`. When a drawing gets better in a new version, a name shows the new one, and a code stays as it is. Pick one on the [Portre site](https://portre.io) and copy its ID.
+
+Their drawings are in a separate file, which a browser loads only when a page shows one of them. The special moves of some characters are in more files, for the first time somebody holds one down. An avatar of your own loads none of this. Only `portre/svg` always has the drawings, because its functions answer at once.
+
 ## Random portraits
 
 <!-- prettier-ignore -->
@@ -106,10 +127,6 @@ The value can be anything, such as a user ID. An `id` goes first, so `random` ca
 | `reactions`     | `reactions`      | `true`  | Answers when it is hovered, clicked or held down.      |
 
 Without a `title` an avatar is decorative, and screen readers skip it. A ready-made portrait has its full name by default, so `einstein` is "Albert Einstein". Write `title=""` to make it decorative too.
-
-The ready-made portraits have a name for an id, such as `bob-marley`, `frida-kahlo` or `einstein`. When a drawing gets better in a new version, a name shows the new one, and a code stays as it is. Pick one on the [Portre site](https://portre.io) and copy its ID.
-
-Their drawings are in a separate file, which a browser loads only when a page shows one of them. The special moves of some characters are in more files, for the first time somebody holds one down. An avatar of your own loads none of this. Only `portre/svg` always has the drawings, because its functions answer at once.
 
 The id `brand` is always the ghost of Portre itself, for a link or a credit. Its title is "portre.io" by default.
 
