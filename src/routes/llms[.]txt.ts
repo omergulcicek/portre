@@ -15,7 +15,7 @@ import { Portre } from "portre/react"
 <Portre id="einstein" size={80} />
 \`\`\`
 
-Vue has the same component in \`portre/vue\`. Without a framework:
+Vue has the same component in \`portre/vue\`. All options are on [the npm page](https://www.npmjs.com/package/portre). Without a framework:
 
 \`\`\`html
 <script type="module" src="https://cdn.jsdelivr.net/npm/portre@1"></script>
@@ -29,8 +29,8 @@ const body = () => `# ${siteConfig.name}
 
 > A free avatar maker. The portraits blink, look around and follow the pointer. No account, no uploads and no API: a portrait lives in its link.
 
-- English: ${siteConfig.url}/
-- Turkish: ${siteConfig.url}/tr
+- [${siteConfig.name} in English](${siteConfig.url}/): the avatar maker
+- [${siteConfig.name} in Turkish](${siteConfig.url}/tr): the same page in Turkish
 
 ## Make a portrait for somebody
 
@@ -50,7 +50,7 @@ ${THEMES.flatMap(({ people }) => people.map(({ id }) => id)).join(", ")}
 
 ${siteConfig.npmPublished ? usage : ""}## Source
 
-${siteConfig.links.github}
+- [${siteConfig.name} on GitHub](${siteConfig.links.github}): the code of the site and of the npm package
 `
 
 export const Route = createFileRoute("/llms.txt")({
