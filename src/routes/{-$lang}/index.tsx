@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import * as z from "zod/mini"
 
 import { shareImageMeta } from "@/config/seo.config"
@@ -9,6 +9,7 @@ import { siteConfig } from "@/config/site.config"
 import { hreflangLinks, localizedUrl } from "@/helpers/localized-url"
 
 import { Pending } from "@/components/shared/Pending"
+import { PortraitFromPhoto } from "@/features/portraits/components/PortraitFromPhoto"
 import { PortraitPeople } from "@/features/portraits/components/PortraitPeople"
 import { PortraitPlaces } from "@/features/portraits/components/PortraitPlaces"
 import { PortraitRandom } from "@/features/portraits/components/PortraitRandom"
@@ -16,6 +17,7 @@ import { PortraitSnippet } from "@/features/portraits/components/PortraitSnippet
 import { PortraitStudio } from "@/features/portraits/components/PortraitStudio"
 import { isReadyMade } from "@/features/portraits/helpers/is-ready-made"
 import { needsWardrobe } from "@/features/portraits/helpers/needs-wardrobe"
+import { codeOfLook } from "@/features/portraits/helpers/portrait-look"
 import { shareImagePath } from "@/features/portraits/helpers/share-image-path"
 import { loadWardrobe } from "@/features/portraits/helpers/wardrobe"
 import * as m from "@/paraglide/messages.js"
@@ -24,11 +26,17 @@ import { getLocale } from "@/paraglide/runtime.js"
 export const Route = createFileRoute("/{-$lang}/")({
   // The whole portrait lives in `p`, so the address bar is already the share link.
   // The router reads `?p=123` as a number. It is a broken code like any other.
+  // `look` is the same in words, for an AI that writes a link: it moves to the one with the code.
   validateSearch: z.object({
+    look: z.catch(z.optional(z.string()), undefined),
     p: z.catch(z.optional(z.union([z.string(), z.number(), z.boolean()])), undefined)
   }),
   // The drawing of a name is on the page from the start. While that page comes alive, client.tsx waits for it.
-  beforeLoad: async ({ search }) => {
+  beforeLoad: async ({ search, params }) => {
+    if (search.look !== undefined) {
+      const p = codeOfLook(search.look) ?? search.p
+      throw redirect({ to: "/{-$lang}", params, search: { p }, replace: true })
+    }
     if (needsWardrobe(search.p?.toString())) await loadWardrobe()
   },
   head: ({ match }) => {
@@ -77,6 +85,7 @@ function Home() {
           }
         />
       </PortraitStudio>
+      <PortraitFromPhoto />
       {siteConfig.showSnippet && (
         <PortraitSnippet code={portraitCode} copies={copies} onCopy={countCopy} />
       )}
