@@ -1,0 +1,69 @@
+name: Release
+
+# The version in packages/portre/package.json goes to npm when its tag is pushed, such as v1.0.0.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1+. Pinned to a major so a new npm cannot change publishing.
+      - name: Update npm
+        run: npm install -g npm@11
+
+      - name: Check tag matches package version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./packages/portre/package.json').version")"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm run test
+
+      # prepublishOnly builds the package. A prerelease (v1.1.0-beta.1) goes to `next`, never `latest`.
+      - name: Publish
+        working-directory: packages/portre
+        run: |
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            npm publish --access public --tag next
+          else
+            npm publish --access public
+          fi
+
+  # A job of its own, so install and publish scripts never hold the write token.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Create GitHub release
+        run: |
+          flags=""
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag $flags --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
