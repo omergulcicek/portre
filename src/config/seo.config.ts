@@ -49,6 +49,11 @@ export function seoHeadMeta() {
     { name: "author", content: defaultSeo.creator },
     { name: "creator", content: defaultSeo.creator },
     { name: "robots", content: "index, follow" },
+    // Proves to Google Search Console whose site this is. It has to stay.
+    {
+      name: "google-site-verification",
+      content: "AJ6m1YFvIhTJjMwRXglzBzCuWFA1NezCpksTDg2P04Y"
+    },
     { property: "og:type", content: og.type },
     { property: "og:locale", content: OG_LOCALES[locale] },
     { property: "og:title", content: title },
