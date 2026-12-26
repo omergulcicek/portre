@@ -29,6 +29,7 @@ export type ExpressionName =
   | "tongueOut"
   | "frightened"
   | "confident"
+  | "languid"
   | "languidClosed"
   | "angry"
   | "roaring"

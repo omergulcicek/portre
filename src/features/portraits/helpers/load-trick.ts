@@ -8,6 +8,8 @@ const heroes = () => import("@/features/portraits/constants/trick-heroes.constan
 const SIGNATURES: Record<SignatureTrick, () => Promise<Trick>> = {
   tongueOut: async () =>
     (await import("@/features/portraits/constants/trick-tongue.constants")).tongueOut,
+  longLashes: async () =>
+    (await import("@/features/portraits/constants/trick-lashes.constants")).longLashes,
   encore: async () =>
     (await import("@/features/portraits/constants/trick-encore.constants")).encore,
   aria: async () => (await import("@/features/portraits/constants/trick-aria.constants")).aria,

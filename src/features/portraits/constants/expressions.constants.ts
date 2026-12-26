@@ -322,6 +322,22 @@ export const EXPRESSIONS: Record<ExpressionName, Expression> = {
     mouthLower: 272,
     teeth: 0.3
   },
+  // Heavy lids, and closed ones: they glide into each other for a slow blink.
+  languid: {
+    ...CALM,
+    leftBrowOuter: 163,
+    leftBrowMiddle: 150,
+    leftBrowInner: 157,
+    rightBrowInner: 157,
+    rightBrowMiddle: 150,
+    rightBrowOuter: 163,
+    eyeUpper: -10,
+    eyeLower: 25,
+    gaze: 0,
+    mouthWidth: 18,
+    mouthLeft: 247,
+    mouthRight: 246
+  },
   languidClosed: {
     ...CALM,
     leftBrowOuter: 164,

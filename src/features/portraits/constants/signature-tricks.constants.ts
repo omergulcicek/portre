@@ -5,6 +5,7 @@ import type { SignatureTrick } from "@/features/portraits/types/trick.types"
 export const SIGNATURE_TRICKS: Partial<Record<CharacterId, SignatureTrick>> = {
   einstein: "tongueOut",
   "freddie-mercury": "encore",
+  "turkan-soray": "longLashes",
   "bulent-ersoy": "aria",
   "steve-jobs": "lensGlow",
   "fatih-sultan-mehmet": "roseScent",
@@ -36,6 +37,7 @@ export const SIGNATURE_TRICKS: Partial<Record<CharacterId, SignatureTrick>> = {
 export const CLOSE_UPS: readonly SignatureTrick[] = [
   "tongueOut",
   "ringSign",
+  "longLashes",
   "lensGlow",
   "brushwork",
   "cubism"

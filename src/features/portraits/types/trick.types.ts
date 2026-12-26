@@ -9,6 +9,7 @@ export type SignatureTrick =
   | "tongueOut"
   | "highVoltage"
   | "lensGlow"
+  | "longLashes"
   | "encore"
   | "aria"
   | "smoothLean"
