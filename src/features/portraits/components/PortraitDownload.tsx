@@ -66,7 +66,7 @@ export function PortraitDownload({ portrait, brand, fullBody }: PortraitDownload
       <Button
         size="lg"
         onClick={() => void download()}
-        className="h-11 rounded-2xl border-3 border-ink bg-white font-semibold text-ink shadow-none hover:bg-neutral-100 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:bg-neutral-100 max-md:scroll-mt-[calc(var(--mini)+2rem)] dark:border-input dark:bg-background dark:text-foreground dark:hover:bg-accent dark:active:bg-accent"
+        className="h-11 rounded-2xl border-2 border-ink bg-white font-semibold text-ink shadow-none hover:bg-neutral-100 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:bg-neutral-100 max-md:scroll-mt-[calc(var(--mini)+2rem)] dark:border-input dark:bg-background dark:text-foreground dark:hover:bg-accent dark:active:bg-accent"
       >
         <DownloadIcon aria-hidden />
         {m.studio_download()}

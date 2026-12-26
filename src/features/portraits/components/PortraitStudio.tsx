@@ -197,7 +197,7 @@ export function PortraitStudio({
             <Button
               size="lg"
               onClick={() => change(randomPortrait())}
-              className="h-11 rounded-2xl border-3 border-ink bg-turquoise font-semibold text-ink shadow-none hover:bg-turquoise-strong focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:bg-turquoise-strong max-md:scroll-mt-[calc(var(--mini)+2rem)]"
+              className="h-11 rounded-2xl border-2 border-ink bg-turquoise font-semibold text-ink shadow-none hover:bg-turquoise-strong focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:bg-turquoise-strong max-md:scroll-mt-[calc(var(--mini)+2rem)]"
             >
               <ShuffleIcon aria-hidden />
               {m.studio_shuffle()}
@@ -265,7 +265,7 @@ export function PortraitStudio({
                   <TabsTrigger
                     key={id}
                     value={id}
-                    className="h-full rounded-2xl border-3 border-transparent px-1 font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background max-[359px]:px-0.5 max-[359px]:text-[0.8125rem] data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
+                    className="h-full rounded-2xl border-2 border-transparent px-1 font-semibold transition-colors hover:text-foreground focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background max-[359px]:px-0.5 max-[359px]:text-[0.8125rem] data-active:border-ink data-active:bg-turquoise data-active:text-ink data-active:shadow-none data-active:hover:text-ink"
                   >
                     {label()}
                   </TabsTrigger>
