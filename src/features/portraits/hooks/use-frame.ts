@@ -32,6 +32,7 @@ export function useFrame(
 ): Move | undefined {
   const current = useRef(target)
   const latestFit = useRef(fit)
+  const onTheWay = useRef(false)
   const [last, setLast] = useState(target)
   const [moving, setMoving] = useState<Move>()
 
@@ -49,11 +50,13 @@ export function useFrame(
   // Before the browser paints, or the end of the way would flash up at its start.
   useLayoutEffect(() => {
     const drawing = svg.current
-    if (!drawing || current.current === target) return
+    // Who changes their mind before the first step is there already, but still shows both bodies.
+    if (!drawing || (current.current === target && !onTheWay.current)) return
+    onTheWay.current = true
     const from = isSameView(current.current, target)
       ? { ...current.current, drop: target.drop }
       : current.current
-    const still = !animated || prefersStill()
+    const still = !animated || current.current === target || prefersStill()
     const show = (frame: Frame) => {
       current.current = frame
       drawFrame(drawing, frame, latestFit.current)
@@ -65,7 +68,10 @@ export function useFrame(
       const progress = still ? 1 : Math.min(1, Math.max(0, (now - startedAt) / FRAME_TIME))
       show(progress === 1 ? target : mixFrames(from, target, easeInOut(progress)))
       if (progress < 1) request = requestAnimationFrame(step)
-      else setMoving(undefined)
+      else {
+        onTheWay.current = false
+        setMoving(undefined)
+      }
     })
     return () => cancelAnimationFrame(request)
   }, [svg, target, animated])

@@ -35,13 +35,6 @@ function measureTop(frame: HTMLElement) {
 
 const STYLES = ["translate", "rotate", "scale", "opacity"] as const
 
-function write(element: SVGElement, styles: PartStyle) {
-  for (const name of STYLES) {
-    const value = styles[name]
-    if (value !== undefined) element.style[name] = value
-  }
-}
-
 /** Plays one trick after the other on the character in `frame`, without rendering it again. */
 export function createTrickPlayer({ frame, portrait, onShow }: PlayerOptions) {
   let request: number | undefined
@@ -51,6 +44,17 @@ export function createTrickPlayer({ frame, portrait, onShow }: PlayerOptions) {
   let shown: TrickFrame = {}
   let leaving: { from: TrickFrame; next: Trick } | undefined
   let measured: { portrait: Portrait; top: number } | undefined
+
+  /** Everything a trick has moved. Another tab takes the class names away before the trick ends. */
+  const moved = new Set<SVGElement>()
+
+  const write = (element: SVGElement, styles: PartStyle) => {
+    moved.add(element)
+    for (const name of STYLES) {
+      const value = styles[name]
+      if (value !== undefined) element.style[name] = value
+    }
+  }
 
   const elements = (selector: string) => frame.querySelectorAll<SVGElement>(selector)
 
@@ -79,9 +83,8 @@ export function createTrickPlayer({ frame, portrait, onShow }: PlayerOptions) {
     request = undefined
     trick = undefined
     leaving = undefined
-    for (const part of Object.keys(poseStyles(fullPose({}), trickBody(portrait(), 0))))
-      for (const element of elements(`.${part}`))
-        for (const name of STYLES) element.style.removeProperty(name)
+    for (const element of moved) for (const name of STYLES) element.style.removeProperty(name)
+    moved.clear()
     onShow(null)
   }
 
