@@ -19,7 +19,7 @@
 
 ## Paylaş
 
-Portrenin tamamı sayfa adresindeki kısa koda sığar. Bağlantıyı açan herkes aynı yüzü görür, hiçbir şey saklanmaz.
+Portrenin tamamı sayfa adresindeki kısa koda sığar. Bağlantıyı açan herkes aynı yüzü görür, portre hiçbir yerde saklanmaz.
 
 ## Hazır portreler
 

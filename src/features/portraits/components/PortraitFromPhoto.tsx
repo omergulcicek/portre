@@ -2,6 +2,8 @@ import { useId } from "react"
 
 import { CheckIcon, SparklesIcon } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
+
 import { Button } from "@/components/ui/button"
 import { LOOK_EXAMPLE, lookList } from "@/features/portraits/helpers/portrait-look"
 import { useCopy } from "@/features/portraits/hooks/use-copy"
@@ -14,7 +16,7 @@ const SITE = "https://portre.io"
 /** The photo goes to the AI of the visitor, which answers with a link in words. Nothing is uploaded here. */
 export function PortraitFromPhoto() {
   const titleId = useId()
-  const { status, copy } = useCopy()
+  const { status, copy } = useCopy(() => trackEvent("prompt_copy"))
   const copied = status === "copied"
   const prompt = () =>
     m.photo_prompt({

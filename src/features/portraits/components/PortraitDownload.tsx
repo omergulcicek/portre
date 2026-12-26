@@ -4,6 +4,8 @@ import { DownloadIcon } from "lucide-react"
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
+import { trackEvent } from "@/lib/analytics"
+
 import { Button } from "@/components/ui/button"
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
@@ -55,6 +57,7 @@ export function PortraitDownload({ portrait, brand, fullBody }: PortraitDownload
     setFailed(false)
     try {
       await saveImage(await drawPng({ portrait, brand }, fullBody), fileName(portrait))
+      trackEvent("portrait_download")
     } catch (error) {
       reportError(error)
       setFailed(true)

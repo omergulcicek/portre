@@ -6,6 +6,7 @@ import * as z from "zod/mini"
 import { shareImageMeta } from "@/config/seo.config"
 import { siteConfig } from "@/config/site.config"
 
+import { trackCreate, trackEvent } from "@/lib/analytics"
 import { hreflangLinks, localizedUrl } from "@/helpers/localized-url"
 
 import { Pending } from "@/components/shared/Pending"
@@ -67,10 +68,14 @@ function Home() {
       <PortraitStudio
         code={portraitCode}
         copies={copies}
-        onCopy={countCopy}
-        onCodeChange={(code) =>
+        onCopy={() => {
+          countCopy()
+          trackEvent("id_copy")
+        }}
+        onCodeChange={(code) => {
+          trackCreate()
           void navigate({ search: { p: code }, replace: true, resetScroll: false })
-        }
+        }}
       >
         <PortraitPeople
           code={portraitCode}
@@ -87,7 +92,14 @@ function Home() {
       </PortraitStudio>
       <PortraitFromPhoto />
       {siteConfig.showSnippet && (
-        <PortraitSnippet code={portraitCode} copies={copies} onCopy={countCopy} />
+        <PortraitSnippet
+          code={portraitCode}
+          copies={copies}
+          onCopy={() => {
+            countCopy()
+            trackEvent("snippet_copy")
+          }}
+        />
       )}
       {siteConfig.showSnippet && <PortraitRandom />}
       <PortraitPlaces code={portraitCode} />

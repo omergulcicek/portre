@@ -19,7 +19,7 @@
 
 ## Share it
 
-The whole portrait fits in a short code in the page address. Anyone who opens the link sees the same face, and nothing is stored.
+The whole portrait fits in a short code in the page address. Anyone who opens the link sees the same face, and the portrait is not stored anywhere.
 
 ## Ready-made portraits
 
