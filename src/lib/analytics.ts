@@ -40,12 +40,14 @@ export function startAnalytics(host = window.location.hostname) {
     ad_user_data: "denied",
     ad_personalization: "denied"
   })
-  gtag("js", new Date())
-  gtag("config", MEASUREMENT_ID, {
+  // Before `js`, or the first page view goes out with the real address.
+  gtag("set", {
     page_location: pageAddress(),
     allow_google_signals: false,
     allow_ad_personalization_signals: false
   })
+  gtag("js", new Date())
+  gtag("config", MEASUREMENT_ID)
 
   // Safari has no requestIdleCallback.
   if ("requestIdleCallback" in window) window.requestIdleCallback(loadScript, { timeout: 3000 })

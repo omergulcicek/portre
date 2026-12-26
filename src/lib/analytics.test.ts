@@ -32,8 +32,11 @@ it("counts the page without the portrait in its address", () => {
   vi.runAllTimers()
 
   expect(script()).not.toBeNull()
-  const config = queue().find(([command]) => command === "config")
-  expect(config?.[2]).toMatchObject({ page_location: `${window.location.origin}/tr?utm_source=x` })
+  const commands = queue().map(([command]) => command)
+  expect(commands).toEqual(["consent", "set", "js", "config"])
+  expect(queue()[1]?.[1]).toMatchObject({
+    page_location: `${window.location.origin}/tr?utm_source=x`
+  })
 })
 
 it("queues arguments objects, because gtag.js skips arrays", () => {
