@@ -31,18 +31,20 @@ export function PortraitIdBar({ id, readyMade, disabled, onCopy }: PortraitIdBar
   const failed = status === "failed"
 
   return (
-    <div className="flex h-14 min-w-0 items-center gap-2 rounded-2xl border bg-muted/50 pr-1.5 pl-3.5">
-      {/* On two lines, because a long ID needs the whole width of a phone. */}
+    <div className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-2xl border bg-muted/50 pr-1.5 pl-3.5">
+      {/* On two lines, because half a row is narrow for a long ID. */}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-xs text-muted-foreground">
-          {readyMade ? m.studio_ready_id_label() : m.studio_id_label()}
-        </span>
         {failed ? (
-          <span className="truncate text-xs text-destructive">{m.studio_copy_failed()}</span>
+          <span className="text-xs leading-tight text-destructive">{m.studio_copy_failed()}</span>
         ) : (
-          <code translate="no" className="truncate font-mono text-xs font-medium select-all">
-            {id}
-          </code>
+          <>
+            <span className="truncate text-xs text-muted-foreground">
+              {readyMade ? m.studio_ready_id_label() : m.studio_id_label()}
+            </span>
+            <code translate="no" className="truncate font-mono text-xs font-medium select-all">
+              {id}
+            </code>
+          </>
         )}
       </div>
       <Button

@@ -18,6 +18,7 @@ import { PlayTrickButton } from "@/features/portraits/components/PlayTrickButton
 import { PortraitDownload } from "@/features/portraits/components/PortraitDownload"
 import { PortraitIdBar } from "@/features/portraits/components/PortraitIdBar"
 import { PortraitOrGhost } from "@/features/portraits/components/PortraitOrGhost"
+import { PortraitShare } from "@/features/portraits/components/PortraitShare"
 import { ShowOffButton } from "@/features/portraits/components/ShowOffButton"
 import { UndoButton } from "@/features/portraits/components/UndoButton"
 import { BRAND_ID } from "@/features/portraits/constants/brand.constants"
@@ -43,6 +44,8 @@ type PortraitStudioProps = {
   copies?: number
   /** Runs after the ID is on the clipboard. */
   onCopy?: () => void
+  /** Runs when a share window opens. */
+  onShare?: () => void
   /** Shown below the options, where the portrait is still in the window. */
   children?: ReactNode
 }
@@ -83,6 +86,7 @@ export function PortraitStudio({
   onCodeChange,
   copies = 0,
   onCopy,
+  onShare,
   children
 }: PortraitStudioProps) {
   const [tab, setTab] = useState("face")
@@ -95,6 +99,8 @@ export function PortraitStudio({
   const tabs = useRef<HTMLDivElement>(null)
   const portrait = decodePortrait(code)
   const brand = code === BRAND_ID
+  const shownId = portrait ? portraitId(portrait) : (code ?? "")
+  const readyMade = portrait?.character !== undefined
   const powerful = portrait !== null && signatureTrick(portrait) !== undefined
   const { frame, face, press } = useLivePortrait<HTMLButtonElement>({
     portrait,
@@ -246,12 +252,18 @@ export function PortraitStudio({
               )}
             >
               {/* The padding keeps the focus ring from being cut off. */}
-              <div className="-m-1 min-h-0 overflow-hidden p-1">
+              <div className="-m-1 flex min-h-0 gap-2 overflow-hidden p-1">
                 <PortraitIdBar
-                  id={portrait ? portraitId(portrait) : code}
-                  readyMade={portrait?.character !== undefined}
+                  id={shownId}
+                  readyMade={readyMade}
                   disabled={!portrait}
                   onCopy={onCopy}
+                />
+                <PortraitShare
+                  id={shownId}
+                  readyMade={readyMade}
+                  disabled={!portrait}
+                  onShare={onShare}
                 />
               </div>
             </div>

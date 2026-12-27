@@ -72,6 +72,7 @@ function Home() {
           countCopy()
           trackEvent("id_copy")
         }}
+        onShare={() => trackEvent("portrait_share")}
         onCodeChange={(code) => {
           trackCreate()
           void navigate({ search: { p: code }, replace: true, resetScroll: false })

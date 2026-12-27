@@ -9,7 +9,12 @@ const HOST = "portre.io"
 const MEASUREMENT_ID = "G-64ESQ4F5MC"
 
 type AnalyticsEvent =
-  "portrait_create" | "portrait_download" | "id_copy" | "snippet_copy" | "prompt_copy"
+  | "portrait_create"
+  | "portrait_download"
+  | "portrait_share"
+  | "id_copy"
+  | "snippet_copy"
+  | "prompt_copy"
 
 /** gtag.js reads only `arguments` objects from the queue, and skips an array. */
 function gtag(..._command: unknown[]) {
