@@ -1,5 +1,6 @@
 import { useLocation } from "@tanstack/react-router"
 import { LanguagesIcon } from "lucide-react"
+import { cn } from "cn"
 
 import { buttonVariants } from "@/components/ui/button"
 import * as m from "@/paraglide/messages.js"
@@ -16,7 +17,10 @@ export function LanguageSwitcher() {
       href={localizeHref(href, { locale: target })}
       hrefLang={target}
       aria-label={`${code}: ${m.language_switch()}`}
-      className={buttonVariants({ variant: "ghost", size: "sm" })}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        "px-2 text-muted-foreground has-[>svg]:px-2"
+      )}
     >
       <LanguagesIcon aria-hidden />
       {code}

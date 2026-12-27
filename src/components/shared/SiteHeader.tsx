@@ -4,7 +4,7 @@ import { siteConfig } from "@/config/site.config"
 
 import { getLangParam } from "@/helpers/localized-url"
 
-import { GithubLink } from "@/components/shared/GithubLink"
+import { GithubStarButton } from "@/components/shared/GithubStarButton"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 
@@ -15,13 +15,20 @@ export function SiteHeader() {
         <Link
           to="/{-$lang}"
           params={{ lang: getLangParam() }}
-          className="flex h-10 items-center rounded-md text-xl font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="group flex h-10 items-center gap-2.5 rounded-md text-xl font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
+          <img
+            src="/logo.svg?v=10"
+            alt=""
+            width={32}
+            height={32}
+            className="size-8 transition-[rotate] duration-300 ease-out motion-safe:group-hover:-rotate-6"
+          />
           {siteConfig.shortName}
         </Link>
         <div className="flex items-center gap-1">
+          {siteConfig.repoPublic && <GithubStarButton />}
           <LanguageSwitcher />
-          {siteConfig.repoPublic && <GithubLink />}
           <ThemeToggle />
         </div>
       </div>

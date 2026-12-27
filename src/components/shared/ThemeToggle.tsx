@@ -28,7 +28,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="size-8"
+      className="size-8 text-muted-foreground"
       aria-label={isDark ? m.theme_to_light() : m.theme_to_dark()}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
