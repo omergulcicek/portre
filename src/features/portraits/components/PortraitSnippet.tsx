@@ -126,9 +126,8 @@ export function PortraitSnippet({ code, copies = 0, onCopy }: PortraitSnippetPro
               </TabsContent>
             ))}
           </Tabs>
-          {/* Level with the last options, however short the code is. */}
           {siteConfig.repoPublic && (
-            <div className="mt-auto flex justify-center md:pb-1.5">
+            <div className="-mt-2 flex px-3">
               <GithubStarLink />
             </div>
           )}

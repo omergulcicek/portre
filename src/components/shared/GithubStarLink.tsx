@@ -1,4 +1,5 @@
 import { Star } from "lucide-react"
+import { cn } from "cn"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -23,17 +24,13 @@ export function GithubStarLink() {
         aria-hidden
         className="size-3.5 fill-github-star text-github-star transition-[rotate,scale] duration-300 ease-out motion-safe:group-hover:scale-115 motion-safe:group-hover:rotate-72"
       />
-      {stars !== null ? (
-        <>
-          <span
-            aria-hidden
-            className="tabular-nums transition-opacity duration-300 starting:opacity-0"
-          >
-            {stars.toLocaleString(getLocale())}
-          </span>
-          <span className="sr-only">, {m.github_stars({ count: stars })}</span>
-        </>
-      ) : null}
+      {/* An invisible "0" keeps the place of the count, so the line does not move. */}
+      <span aria-hidden className={cn("min-w-[1ch] tabular-nums", stars === null && "invisible")}>
+        {stars === null ? "0" : stars.toLocaleString(getLocale())}
+      </span>
+      {stars === null ? null : (
+        <span className="sr-only">, {m.github_stars({ count: stars })}</span>
+      )}
       <span className="sr-only"> {m.new_tab()}</span>
     </a>
   )

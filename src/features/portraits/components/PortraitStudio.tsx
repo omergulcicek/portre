@@ -4,8 +4,11 @@ import type { ReactNode } from "react"
 import { ShuffleIcon } from "lucide-react"
 import { cn } from "cn"
 
+import { siteConfig } from "@/config/site.config"
+
 import { useOnScreen } from "@/hooks/use-on-screen"
 
+import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FullBodyToggle } from "@/features/portraits/components/FullBodyToggle"
@@ -125,7 +128,7 @@ export function PortraitStudio({
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-4 pb-12 [--mini:clamp(4rem,20svh,9rem)] sm:px-6 md:gap-12">
       {/* The portrait stays in the window next to the options and the ready-made portraits, so every
           choice shows at once. On a phone it stays above them, and this box is not in the way. */}
-      <div className="max-md:contents md:portrait-columns md:gap-y-6 md:pt-[calc(var(--portrait)*0.261-1.5rem)] md:[--portrait:clamp(13rem,100dvh-12.75rem,var(--portrait-column))]">
+      <div className="max-md:contents md:portrait-columns md:gap-y-6 md:pt-[calc(var(--portrait)*0.261-1.5rem)] md:[--portrait:clamp(13rem,100dvh-15.25rem,var(--portrait-column))]">
         {/* The background and the hair above it fill a square of `--portrait` together: 0.261 of it is for
           the hair, and that room is always there. The background is level with the tabs. On a wide screen
           it fills its column, unless the header and the buttons need the height: the whole column fits in
@@ -223,6 +226,11 @@ export function PortraitStudio({
 
         <div className="relative min-w-0 max-md:contents md:flex md:flex-col md:gap-10">
           {/* Not before the first choice: until then there is no portrait of their own to use. It is in the room
+          {siteConfig.repoPublic && (
+            <div className="-mt-2 flex justify-center max-md:[&>a]:scroll-mt-[calc(var(--mini)+2rem)]">
+              <GithubStarLink />
+            </div>
+          )}
             that the hair of the portrait needs, so the tabs stay level with its background. */}
           {code !== undefined && (
             <div
