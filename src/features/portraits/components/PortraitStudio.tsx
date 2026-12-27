@@ -125,7 +125,11 @@ export function PortraitStudio({
   const change = (next: PortraitData) => onCodeChange(changedId(next))
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-4 pb-12 [--mini:clamp(4rem,20svh,9rem)] sm:px-6 md:gap-12">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-4 pb-12 outline-none [--mini:clamp(4rem,20svh,9rem)] sm:px-6 md:gap-12"
+    >
       {/* The portrait stays in the window next to the options and the ready-made portraits, so every
           choice shows at once. On a phone it stays above them, and this box is not in the way. */}
       <div className="max-md:contents md:portrait-columns md:gap-y-6 md:pt-[calc(var(--portrait)*0.261-1.5rem)] md:[--portrait:clamp(13rem,100dvh-15.25rem,var(--portrait-column))]">
@@ -222,15 +226,15 @@ export function PortraitStudio({
             )}
             {children && <PeopleShortcut onOpen={showFace} narrow={powerful} />}
           </div>
-        </section>
-
-        <div className="relative min-w-0 max-md:contents md:flex md:flex-col md:gap-10">
-          {/* Not before the first choice: until then there is no portrait of their own to use. It is in the room
           {siteConfig.repoPublic && (
             <div className="-mt-2 flex justify-center max-md:[&>a]:scroll-mt-[calc(var(--mini)+2rem)]">
               <GithubStarLink />
             </div>
           )}
+        </section>
+
+        <div className="relative min-w-0 max-md:contents md:flex md:flex-col md:gap-10">
+          {/* Not before the first choice: until then there is no portrait of their own to use. It is in the room
             that the hair of the portrait needs, so the tabs stay level with its background. */}
           {code !== undefined && (
             <div

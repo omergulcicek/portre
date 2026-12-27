@@ -1,8 +1,15 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router"
+import {
+  createRootRoute,
+  HeadContent,
+  Outlet,
+  Scripts,
+  useRouterState
+} from "@tanstack/react-router"
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url"
 import interCss from "@fontsource-variable/inter/index.css?url"
 
 import { seoHeadMeta } from "@/config/seo.config"
+import { siteConfig } from "@/config/site.config"
 
 import appCss from "@/styles/tailwind.css?url"
 
@@ -12,15 +19,28 @@ import { DefaultCatchBoundary } from "@/components/shared/DefaultCatchBoundary"
 import { NotFound } from "@/components/shared/NotFound"
 import { SiteFooter } from "@/components/shared/SiteFooter"
 import { SiteHeader } from "@/components/shared/SiteHeader"
+import { SkipLink } from "@/components/shared/SkipLink"
 import { FooterFriend } from "@/features/portraits/components/FooterFriend"
+import { LostGhost } from "@/features/portraits/components/LostGhost"
+import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
+/** An address that no route has, or one whose page said that it does not exist. */
+const isNotFound = (match: { status: string; _notFound?: boolean }) =>
+  match.status === "notFound" || match._notFound === true
+
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      ...seoHeadMeta()
+      ...seoHeadMeta(),
+      ...(matches.some(isNotFound)
+        ? [
+            { title: `${m.not_found_title()} · ${siteConfig.shortName}` },
+            { name: "robots", content: "noindex" }
+          ]
+        : [])
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -41,19 +61,25 @@ export const Route = createRootRoute({
     ]
   }),
   errorComponent: DefaultCatchBoundary,
-  notFoundComponent: () => <NotFound />,
+  notFoundComponent: () => (
+    <NotFound>
+      <LostGhost />
+    </NotFound>
+  ),
   shellComponent: RootDocument,
   component: RootComponent
 })
 
 function RootComponent() {
+  // One ghost is enough on a page that nobody has.
+  const lost = useRouterState({ select: ({ matches }) => matches.some(isNotFound) })
+
   return (
     <Providers>
+      <SkipLink />
       <SiteHeader />
       <Outlet />
-      <SiteFooter>
-        <FooterFriend />
-      </SiteFooter>
+      <SiteFooter>{!lost && <FooterFriend />}</SiteFooter>
     </Providers>
   )
 }
