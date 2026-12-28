@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site.config"
 
 import { hreflangLinks, localizedUrl } from "@/helpers/localized-url"
 
+import { AppStoreCard } from "@/components/shared/AppStoreCard"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -56,6 +57,7 @@ function Privacy() {
         <h1 className="text-3xl font-bold tracking-tight">{m.privacy_title()}</h1>
         <p>{m.privacy_intro()}</p>
       </header>
+      <AppStoreCard />
       {sections.map(({ title, items }) => (
         <section key={title} className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{title}</h2>

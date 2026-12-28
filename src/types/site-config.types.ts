@@ -6,6 +6,8 @@ export type SiteConfig = {
   links: {
     github: string
     buyMeACoffee: string
+    /** Set it when the app is in the App Store. */
+    appStore?: string
   }
   /** Off, nothing links to the repo, because GitHub shows visitors a missing page. */
   repoPublic: boolean
