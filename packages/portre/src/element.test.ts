@@ -148,9 +148,9 @@ describe("the attributes", () => {
   })
 
   it("keep the usual size for one that is no size", () => {
-    expect(["64", "64px", "0", "-1", "big"].map((size) => read({ size }).size)).toEqual([
-      64, 64, 160, 160, 160
-    ])
+    expect(["64", "64px", "0", "-1", "big", "Infinity"].map((size) => read({ size }).size)).toEqual(
+      [64, 64, 160, 160, 160, 160]
+    )
   })
 
   it("come back as the props they were written from", () => {

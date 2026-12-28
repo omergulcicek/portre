@@ -1,4 +1,5 @@
 import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
+import { portreSize } from "@/features/portraits/helpers/portre-size"
 import type {
   PortreIdProps,
   PortreOptions,
@@ -42,7 +43,7 @@ export function readAttributes(element: Element, anybody: () => string): PortreI
         element.getAttribute("random") ?? undefined
       ) ?? anybody(),
     title: element.getAttribute("label") ?? undefined,
-    size: size > 0 ? size : DEFAULT_OPTIONS.size,
+    size: portreSize(size),
     ...Object.fromEntries(switches)
   }
 }

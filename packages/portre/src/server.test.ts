@@ -36,6 +36,16 @@ describe.each(Object.entries(FRAMEWORKS))("Portre for %s on a server", (_, rende
     expect(html).toContain('role="img" aria-label="Ada &quot;A&quot;"')
   })
 
+  it("sends the usual size for one that is no size, as the live one draws it", async () => {
+    for (const size of [0, -50, Number.NaN, Infinity]) {
+      const html = await render({ id, size })
+
+      expect(html).toMatch(/width:\s*160px/)
+      expect(html).toMatch(/height:\s*160px/)
+      expect(html).toContain('<svg width="160" height="160"')
+    }
+  })
+
   it("sends a decorative drawing without a name", async () => {
     const html = await render({ id })
 

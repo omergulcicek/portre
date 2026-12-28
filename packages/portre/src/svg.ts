@@ -4,9 +4,9 @@ import {
   SHOULDERS,
   STREET_SCALE
 } from "@/features/portraits/constants/body.constants"
-import { DEFAULT_OPTIONS } from "@/features/portraits/constants/portre-options.constants"
 import { WARDROBE } from "@/features/portraits/constants/wardrobe.constants"
 import { decodePortrait, DEFAULT_PORTRAIT } from "@/features/portraits/helpers/portrait-code"
+import { portreSize } from "@/features/portraits/helpers/portre-size"
 import { portreWidth } from "@/features/portraits/helpers/portre-width"
 import { provideWardrobe } from "@/features/portraits/helpers/wardrobe"
 import type { PortreIdProps } from "@/features/portraits/types/portre.types"
@@ -38,8 +38,7 @@ const prefixFor = (code: string, kind: string) => `portre-${kind}-${code}-`
 export function portreSvg(code: string, options: SvgOptions = {}) {
   const { fullBody = false, popOut = false, title } = options
   // It is written into markup, and without types it can be any text, such as one from an address.
-  const asked = Number(options.size ?? DEFAULT_OPTIONS.size)
-  const size = asked > 0 && Number.isFinite(asked) ? asked : DEFAULT_OPTIONS.size
+  const size = portreSize(options.size)
   const kind = fullBody ? "body" : popOut ? "out" : "bust"
   const { prefix = prefixFor(code, kind) } = options
   return drawStill({ id: idOf(code), title, popOut, fullBody }, prefix).replace(
