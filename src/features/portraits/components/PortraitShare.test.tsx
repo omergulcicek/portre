@@ -40,7 +40,35 @@ it("does not call a ready-made portrait the visitor's own", async () => {
   expect(text).toMatch(/\/\?p=gandalf$/)
 })
 
+it("copies only the link", async () => {
+  const user = userEvent.setup()
+  const onShare = vi.fn()
+  renderWithProviders(
+    <PortraitShare id="a0121" readyMade={false} disabled={false} onShare={onShare} />
+  )
+
+  await user.click(screen.getByRole("button", { name: m.share_copy_link() }))
+  expect(await screen.findByRole("button", { name: m.snippet_copied() })).toBeVisible()
+  expect(await navigator.clipboard.readText()).toMatch(/^https?:\/\/\S+\/\?p=a0121$/)
+  expect(onShare).toHaveBeenCalledOnce()
+})
+
+it("says so when the link cannot be copied", async () => {
+  const user = userEvent.setup()
+  const onShare = vi.fn()
+  vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"))
+  renderWithProviders(
+    <PortraitShare id="a0121" readyMade={false} disabled={false} onShare={onShare} />
+  )
+
+  await user.click(screen.getByRole("button", { name: m.share_copy_link() }))
+  expect(await screen.findByRole("button", { name: m.share_copy_link_failed() })).toBeVisible()
+  expect(onShare).not.toHaveBeenCalled()
+})
+
 it("has nothing to share for the ghost", () => {
   renderWithProviders(<PortraitShare id="nobody" readyMade={false} disabled />)
-  for (const label of LABELS) expect(screen.getByRole("button", { name: label() })).toBeDisabled()
+  for (const label of [...LABELS, m.share_copy_link]) {
+    expect(screen.getByRole("button", { name: label() })).toBeDisabled()
+  }
 })

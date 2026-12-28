@@ -32,6 +32,8 @@
   "share_on_whatsapp": "Share on WhatsApp",
   "share_on_x": "Share on X",
   "share_on_linkedin": "Share on LinkedIn",
+  "share_copy_link": "Copy link",
+  "share_copy_link_failed": "Couldn’t copy. The link is in the address bar.",
   "share_text": "My portrait ID is {id}. What’s yours?\n{url}",
   "share_text_ready": "This portrait blinks and looks around. What would yours look like?\n{url}",
   "ghost_label": "A sheepish ghost under a sheet",
