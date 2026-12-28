@@ -11,12 +11,13 @@ const DEFAULT = encodePortrait(DEFAULT_PORTRAIT)
 function setup() {
   const { result } = renderHook(() => {
     const [code, setCode] = useState<string>()
-    return { code, setCode, undo: useUndo(code, setCode) }
+    return { code, setCode, ...useUndo(code, setCode) }
   })
   return {
     result,
     show: (code: string) => act(() => result.current.setCode(code)),
-    undo: () => act(() => result.current.undo?.())
+    undo: () => act(() => result.current.undo?.()),
+    redo: () => act(() => result.current.redo?.())
   }
 }
 
@@ -42,4 +43,34 @@ it("forgets the way it came back from", () => {
   show("three")
   undo()
   expect(result.current.code).toBe("one")
+})
+
+it("goes forward again through what was taken back", () => {
+  const { result, show, undo, redo } = setup()
+  expect(result.current.redo).toBeUndefined()
+
+  show("one")
+  show("two")
+  undo()
+  undo()
+  redo()
+  expect(result.current.code).toBe("one")
+  redo()
+  expect(result.current.code).toBe("two")
+  expect(result.current.redo).toBeUndefined()
+
+  undo()
+  expect(result.current.code).toBe("one")
+})
+
+it("has no way forward after a new portrait", () => {
+  const { result, show, undo, redo } = setup()
+
+  show("one")
+  show("two")
+  undo()
+  show("three")
+  expect(result.current.redo).toBeUndefined()
+  redo()
+  expect(result.current.code).toBe("three")
 })

@@ -34,6 +34,7 @@ import { useLivePortrait } from "@/features/portraits/hooks/use-live-portrait"
 import { useShrink } from "@/features/portraits/hooks/use-shrink"
 import { useTricks } from "@/features/portraits/hooks/use-tricks"
 import { useUndo } from "@/features/portraits/hooks/use-undo"
+import { useUndoKeys } from "@/features/portraits/hooks/use-undo-keys"
 import type { PartName, Portrait as PortraitData } from "@/features/portraits/types/portrait.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -111,7 +112,8 @@ export function PortraitStudio({
   })
   const onScreen = useOnScreen(frame)
   const stage = useShrink()
-  const undo = useUndo(code, onCodeChange)
+  const { undo, redo } = useUndo(code, onCodeChange)
+  useUndoKeys({ undo, redo })
   const tricks = useTricks(frame, portrait, { active: fullBody, onScreen })
   const drawing = {
     portrait,
