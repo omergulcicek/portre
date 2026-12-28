@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import { act, fireEvent, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -490,4 +492,23 @@ it("shows the shoes from close up in a square, also under a long skirt", async (
     expect(width).toBe(height)
     expect(drawing.querySelector(".portrait-skirt")).toBeNull()
   }
+})
+
+it("takes a choice back and brings it again from the keyboard", async () => {
+  const user = userEvent.setup()
+  function Studio() {
+    const [code, setCode] = useState<string>()
+    return <PortraitStudio code={code} onCodeChange={setCode} />
+  }
+  renderWithProviders(<Studio />)
+  const heart = () => screen.getByRole("radio", { name: "Heart" })
+
+  await user.click(heart())
+  expect(heart()).toBeChecked()
+
+  await user.keyboard("{Control>}z{/Control}")
+  expect(heart()).not.toBeChecked()
+
+  await user.keyboard("{Control>}{Shift>}z{/Shift}{/Control}")
+  expect(heart()).toBeChecked()
 })
