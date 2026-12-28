@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { Link } from "@tanstack/react-router"
 
 import { siteConfig } from "@/config/site.config"
@@ -8,7 +10,12 @@ import { GithubStarButton } from "@/components/shared/GithubStarButton"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  /** Stands before the other buttons. */
+  children?: ReactNode
+}
+
+export function SiteHeader({ children }: SiteHeaderProps) {
   return (
     <header>
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -27,7 +34,9 @@ export function SiteHeader() {
           {siteConfig.shortName}
         </Link>
         <div className="flex items-center gap-1">
-          {siteConfig.repoPublic && <GithubStarButton />}
+          {children}
+          {/* No room for it on a narrow phone. The home page has the same link below the portrait. */}
+          <div className="max-[399px]:hidden">{siteConfig.repoPublic && <GithubStarButton />}</div>
           <LanguageSwitcher />
           <ThemeToggle />
         </div>

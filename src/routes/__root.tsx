@@ -22,6 +22,7 @@ import { SiteHeader } from "@/components/shared/SiteHeader"
 import { SkipLink } from "@/components/shared/SkipLink"
 import { FooterFriend } from "@/features/portraits/components/FooterFriend"
 import { LostGhost } from "@/features/portraits/components/LostGhost"
+import { OpenIdButton } from "@/features/portraits/components/OpenIdButton"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -77,7 +78,9 @@ function RootComponent() {
   return (
     <Providers>
       <SkipLink />
-      <SiteHeader />
+      <SiteHeader>
+        <OpenIdButton />
+      </SiteHeader>
       <Outlet />
       <SiteFooter>{!lost && <FooterFriend />}</SiteFooter>
     </Providers>
