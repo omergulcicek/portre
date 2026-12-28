@@ -42,3 +42,12 @@ it("has a link to buy the author a coffee", () => {
     "https://buymeacoffee.com/omergulcicek"
   )
 })
+
+it("links to the privacy page in the same language", () => {
+  renderAt("/tr")
+
+  expect(screen.getByRole("link", { name: "Gizlilik ve iletişim" })).toHaveAttribute(
+    "href",
+    "/tr/privacy"
+  )
+})

@@ -7,6 +7,7 @@ import { siteConfig } from "@/config/site.config"
 import { FooterProjects } from "@/components/shared/FooterProjects"
 import { ViraStackMark } from "@/components/shared/ViraStackMark"
 import * as m from "@/paraglide/messages.js"
+import { localizeHref } from "@/paraglide/runtime.js"
 
 type SiteFooterProps = {
   /** Stands on the top edge of the footer. */
@@ -45,6 +46,9 @@ export function SiteFooter({ children }: SiteFooterProps) {
               <Coffee aria-hidden className="size-3.5" />
               {m.footer_support()}
               <span className="sr-only"> {m.new_tab()}</span>
+            </a>
+            <a href={localizeHref("/privacy")} className={linkClass}>
+              {m.footer_privacy()}
             </a>
             {/* Word order differs between languages: "Built with X" / "X ile geliştirildi". */}
             <p className="flex items-center gap-1 sm:ml-auto">

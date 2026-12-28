@@ -4,7 +4,7 @@ import { localizedUrl } from "@/helpers/localized-url"
 
 import { locales } from "@/paraglide/runtime.js"
 
-const PATHS = ["/"]
+const PATHS = ["/", "/privacy"]
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
